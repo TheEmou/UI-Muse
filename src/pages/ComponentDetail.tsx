@@ -422,9 +422,9 @@ export function ComponentDetailPage() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {interactions.map((item) => (
               <article key={item.id} className="overflow-hidden rounded-2xl border border-line bg-surface">
-                <div className="relative flex h-[190px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-3">
+                <div className="relative flex h-[220px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-3">
                   <div className="h-full w-full max-w-[260px] overflow-hidden rounded-lg border border-line bg-surface">
-                    <InteractionPreview id={item.id} styleId={style.id} scale={1.02} />
+                    <InteractionPreview id={item.id} styleId={style.id} />
                   </div>
                   <span className="absolute left-2 top-2 rounded bg-canvas/75 px-1.5 py-0.5 text-[9.5px] text-ink/70 backdrop-blur-sm">
                     {interactionCategoryLabels[item.category]}

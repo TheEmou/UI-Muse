@@ -210,7 +210,7 @@ export function HomePage() {
                   to="/variants"
                   className="group overflow-hidden rounded-2xl border border-line bg-surface transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lift"
                 >
-                  <div className="relative h-[176px] overflow-hidden border-b border-line">
+                  <div className="relative h-[196px] overflow-hidden border-b border-line">
                     <VariantPreview id={variant.id} styleId="business" scale={0.92} />
                     {variant.animated && (
                       <span className="absolute right-2 top-2 rounded bg-accent/90 px-1.5 py-0.5 text-[9.5px] font-semibold text-white">
@@ -256,7 +256,7 @@ export function HomePage() {
                 to="/interactions"
                 className="group overflow-hidden rounded-2xl border border-line bg-surface transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lift"
               >
-                <div className="relative h-[176px] overflow-hidden border-b border-line">
+                <div className="relative h-[190px] overflow-hidden border-b border-line">
                   <InteractionPreview id={item.id} styleId="business" scale={0.9} />
                   <span className="absolute left-2 top-2 rounded bg-canvas/75 px-1.5 py-0.5 text-[9.5px] text-ink/70 backdrop-blur-sm">
                     {interactionCategoryLabels[item.category]}

@@ -81,9 +81,9 @@ export function InteractionsPage() {
             key={item.id}
             className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift"
           >
-            <div className="relative flex h-[220px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-4">
+            <div className="relative flex h-[236px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-4">
               <div className="h-full w-full max-w-[290px] overflow-hidden rounded-xl border border-line bg-surface shadow-card">
-                <InteractionPreview id={item.id} styleId="business" scale={1.12} />
+                <InteractionPreview id={item.id} styleId="business" scale={1.02} />
               </div>
               <span className="absolute left-2.5 top-2.5 rounded-md bg-canvas/75 px-1.5 py-0.5 text-[10px] font-medium text-ink/70 backdrop-blur-sm">
                 {interactionCategoryLabels[item.category]}

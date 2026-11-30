@@ -273,8 +273,8 @@ export function WizardPage() {
                       active ? 'border-accent bg-accent-soft/50' : 'border-line bg-surface hover:border-accent/40',
                     )}
                   >
-                    <div className="relative h-[64px] w-[96px] shrink-0 overflow-hidden rounded-lg border border-line">
-                      <InteractionPreview id={item.id} styleId="business" scale={0.42} />
+                    <div className="relative h-[84px] w-[96px] shrink-0 overflow-hidden rounded-lg border border-line">
+                      <InteractionPreview id={item.id} styleId="business" scale={0.34} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">

@@ -60,9 +60,9 @@ function VariantRow({
               key={variant.id}
               className="w-[286px] shrink-0 snap-start overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift sm:w-[300px]"
             >
-              <div className="relative flex h-[178px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-3">
+              <div className="relative flex h-[192px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-3">
                 <div className="h-full w-[260px] overflow-hidden rounded-lg border border-line bg-surface">
-                  <VariantPreview id={variant.id} styleId="business" scale={1.02} />
+                  <VariantPreview id={variant.id} styleId="business" scale={0.9} />
                 </div>
                 {variant.animated && (
                   <span className="absolute right-2 top-2 rounded bg-accent/90 px-1.5 py-0.5 text-[9px] font-semibold text-white">
@@ -214,12 +214,12 @@ export function VariantsPage() {
         )}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[168px_minmax(0,1fr)]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[184px_minmax(0,1fr)]">
         {/* 左侧组件竖向导航 */}
         <aside className="hidden lg:block">
           <div className="sticky top-24">
             <p className="label-xs mb-2">组件</p>
-            <nav className="space-y-0.5">
+            <nav className="max-h-[calc(100vh-11rem)] space-y-0.5 overflow-y-auto pr-1 [scrollbar-width:thin]">
               {grouped.map(([componentId, list]) => {
                 const component = componentMap[componentId]
                 const active = activeComponent === componentId
