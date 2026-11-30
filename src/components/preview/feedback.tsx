@@ -1,4 +1,4 @@
-import { Bell, Check, Info, MoreHorizontal, Search, X } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Bell, Check, Info, MoreHorizontal, MousePointer2, Search, Trash2, X } from 'lucide-react'
 
 /** 反馈类 + 业务模块的示意预览 */
 export const feedbackPreviews: Record<string, () => JSX.Element> = {
@@ -236,6 +236,107 @@ export const feedbackPreviews: Record<string, () => JSX.Element> = {
       <span className="pv-btn pv-btn--ghost mt-2 inline-flex" style={{ padding: '3px 10px', fontSize: 9 }}>
         清空筛选
       </span>
+    </div>
+  ),
+
+  alert: () => (
+    <div className="w-[228px] space-y-2">
+      <div
+        className="flex items-start gap-2 p-2.5"
+        style={{
+          background: 'var(--pv-primary-soft)',
+          border: '1px solid var(--pv-line)',
+          borderRadius: 'var(--pv-radius)',
+        }}
+      >
+        <Info size={13} style={{ color: 'var(--pv-primary)' }} />
+        <div className="min-w-0 flex-1">
+          <div className="text-[9.5px] font-semibold" style={{ color: 'var(--pv-primary)' }}>发现新版本</div>
+          <p className="mt-0.5 text-[8.5px] leading-3.5 pv-muted">组件库已更新，刷新后可查看新增变体。</p>
+          <div className="mt-1.5 flex items-center gap-2 text-[8px] font-semibold" style={{ color: 'var(--pv-primary)' }}>
+            查看更新 <ArrowRight size={8} />
+          </div>
+        </div>
+        <X size={10} style={{ color: 'var(--pv-muted)' }} />
+      </div>
+      <div
+        className="flex items-start gap-2 p-2.5"
+        style={{
+          background: 'var(--pv-surface)',
+          border: '1px solid var(--pv-line)',
+          borderRadius: 'var(--pv-radius)',
+        }}
+      >
+        <AlertTriangle size={13} style={{ color: 'var(--pv-primary)' }} />
+        <div className="min-w-0 flex-1">
+          <div className="text-[9.5px] font-semibold">当前配置尚未发布</div>
+          <p className="mt-0.5 text-[8.5px] leading-3.5 pv-muted">配置已自动保存，发布后才会对协作者生效。</p>
+        </div>
+      </div>
+    </div>
+  ),
+
+  popconfirm: () => (
+    <div className="w-[228px]">
+      <div className="flex justify-center">
+        <span className="pv-btn pv-btn--ghost" style={{ padding: '4px 10px', fontSize: 9 }}>
+          <Trash2 size={10} /> 删除组件
+        </span>
+      </div>
+      <div className="relative mt-2">
+        <div
+          className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45"
+          style={{ background: 'var(--pv-surface)', borderLeft: '1px solid var(--pv-line)', borderTop: '1px solid var(--pv-line)' }}
+        />
+        <div className="pv-pop p-2.5">
+          <div className="flex items-start justify-between">
+            <span className="text-[10px] font-semibold">确认删除 TreeSelect？</span>
+            <X size={9} style={{ color: 'var(--pv-muted)' }} />
+          </div>
+          <p className="mt-1 text-[8.5px] leading-3.5 pv-muted">删除后无法恢复，关联页面中的引用也会失效。</p>
+          <div className="mt-2 flex justify-end gap-1.5">
+            <span className="pv-btn pv-btn--ghost" style={{ padding: '3px 8px', fontSize: 8.5 }}>取消</span>
+            <span className="pv-btn" style={{ padding: '3px 8px', fontSize: 8.5 }}>确认删除</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  ),
+
+  tour: () => (
+    <div
+      className="relative w-[236px] overflow-hidden"
+      style={{ height: 142, background: 'var(--pv-surface-2)', borderRadius: 'var(--pv-radius)' }}
+    >
+      <div className="space-y-1.5 p-2.5 opacity-60">
+        <div className="h-2 w-[42%] rounded" style={{ background: 'var(--pv-line)' }} />
+        <div className="h-1.5 w-full rounded" style={{ background: 'var(--pv-line)' }} />
+        <div className="h-1.5 w-[72%] rounded" style={{ background: 'var(--pv-line)' }} />
+      </div>
+      <div className="pv-overlay absolute inset-0" />
+      <div
+        className="absolute left-3 top-3 flex items-center gap-1.5 px-2 py-1 text-[8.5px] font-semibold"
+        style={{
+          background: 'var(--pv-surface)',
+          border: '1px solid var(--pv-primary)',
+          borderRadius: 'var(--pv-radius-sm)',
+          boxShadow: '0 0 0 3px var(--pv-primary-soft)',
+        }}
+      >
+        <MousePointer2 size={9} style={{ color: 'var(--pv-primary)' }} /> 保存草稿
+      </div>
+      <div className="pv-pop absolute bottom-2.5 right-2.5 w-[158px] p-2.5">
+        <div className="flex items-start justify-between">
+          <span className="pv-chip" style={{ padding: '0 4px', fontSize: 7 }}>2 / 3</span>
+          <X size={9} style={{ color: 'var(--pv-muted)' }} />
+        </div>
+        <div className="mt-1.5 text-[10px] font-semibold">随时保存进度</div>
+        <p className="mt-1 text-[8px] leading-3.5 pv-muted">草稿会自动保存，你也可以在这里手动保存。</p>
+        <div className="mt-2 flex items-center justify-between">
+          <span className="text-[8px] pv-muted">上一步</span>
+          <span className="pv-btn" style={{ padding: '2px 7px', fontSize: 8 }}>下一步</span>
+        </div>
+      </div>
     </div>
   ),
 

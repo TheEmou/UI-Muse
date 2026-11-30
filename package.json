@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/validate-content.mjs",
+    "check": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
     "clsx": "^2.1.1",

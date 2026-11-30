@@ -8,10 +8,10 @@ export function StylesPage() {
     <div className="shell py-10">
       <div className="max-w-2xl">
         <p className="label-xs">Design Styles</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[34px]">八种设计语言</h1>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[34px]">{designStyles.length} 种设计语言</h1>
         <p className="mt-3 text-[13.5px] leading-7 text-muted">
           风格不是贴图皮肤，而是圆角、边框、投影、字体与留白共同形成的语法。这里用同一批组件，
-          展示 8 种风格在细节决策上的差异，方便你在立项时快速选定方向。
+          展示 {designStyles.length} 种风格在细节决策上的差异，方便你在立项时快速选定方向。
         </p>
       </div>
 
@@ -46,7 +46,9 @@ export function StylesPage() {
               <p className="mt-2.5 text-[12.5px] leading-6 text-muted">{style.description}</p>
 
               <div className="mt-4 flex flex-wrap gap-1.5">
-                {style.features.slice(0, 3).map((feature) => (
+                <span className="chip">{style.category === 'system' ? '设计体系' : style.category === 'aesthetic' ? '视觉美学' : '产品调性'}</span>
+                <span className="chip">{style.accessibility}</span>
+                {style.features.slice(0, 2).map((feature) => (
                   <span key={feature} className="chip">
                     {feature}
                   </span>

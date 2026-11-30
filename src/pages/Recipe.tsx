@@ -156,6 +156,12 @@ export function RecipePage() {
                 >
                   <Download size={12} /> .md
                 </button>
+                <button
+                  onClick={() => downloadFile('ui-muse-recipe.json', JSON.stringify({ ...recipe, note }, null, 2), 'application/json;charset=utf-8')}
+                  className="btn-ghost !px-2.5 !py-1.5 !text-[11.5px]"
+                >
+                  <Download size={12} /> .json
+                </button>
               </div>
             </div>
             <pre className="max-h-[640px] overflow-auto whitespace-pre-wrap break-words px-4 py-4 font-mono text-[11.5px] leading-6 text-muted">

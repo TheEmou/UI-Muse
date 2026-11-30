@@ -1,9 +1,9 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, MousePointerClick, Timer, Waypoints } from 'lucide-react'
 import type { InteractionCategory, PlatformScope } from '@/types'
 import { interactions, interactionCategoryLabels } from '@/data/interactions'
-import { InteractionPreview } from '@/components/preview'
+import { InteractionDemo } from '@/components/preview/InteractionDemo'
 import { CopyButton } from '@/components/ui/CopyButton'
 import { RecipeToggle } from '@/components/ui/RecipeToggle'
 import { ScopeSwitch } from '@/components/ui/ScopeSwitch'
@@ -25,12 +25,33 @@ const anatomy = [
 ]
 
 export function InteractionsPage() {
-  const [scope, setScope] = useState<PlatformScope>('all')
-  const [category, setCategory] = useState<InteractionCategory | 'all'>('all')
+  const [params, setParams] = useSearchParams()
+  const paramScope = params.get('scope')
+  const scope: PlatformScope = paramScope === 'web' || paramScope === 'app' ? paramScope : 'all'
+  const paramCategory = params.get('category') as InteractionCategory | null
+  const category = paramCategory && categories.includes(paramCategory) ? paramCategory : 'all'
+  const targetInteraction = params.get('interaction') ?? ''
+
+  const update = (patch: Record<string, string | undefined>) => {
+    const next = new URLSearchParams(params)
+    Object.entries(patch).forEach(([key, value]) => {
+      if (value) next.set(key, value)
+      else next.delete(key)
+    })
+    setParams(next, { replace: true })
+  }
 
   const filtered = interactions.filter(
     (item) => inScope(item.platforms, scope) && (category === 'all' || item.category === category),
   )
+
+  useEffect(() => {
+    if (!targetInteraction) return
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(`interaction-${targetInteraction}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [targetInteraction, scope, category])
 
   return (
     <div className="shell py-10">
@@ -43,7 +64,7 @@ export function InteractionsPage() {
             并拆成「触发 → 反馈 → 参数」三段，配合循环动效示例，直接照着实现或复制给 AI。
           </p>
         </div>
-        <ScopeSwitch value={scope} onChange={setScope} />
+        <ScopeSwitch value={scope} onChange={(next) => update({ scope: next === 'all' ? undefined : next, interaction: undefined })} />
       </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -62,7 +83,8 @@ export function InteractionsPage() {
         {categories.map((id) => (
           <button
             key={id}
-            onClick={() => setCategory(id)}
+            onClick={() => update({ category: id === 'all' ? undefined : id, interaction: undefined })}
+              aria-pressed={category === id}
             className={cn(
               'rounded-full border px-2.5 py-1 text-[11.5px] transition',
               category === id
@@ -79,11 +101,12 @@ export function InteractionsPage() {
         {filtered.map((item) => (
           <article
             key={item.id}
-            className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift"
+            id={`interaction-${item.id}`}
+            className="group scroll-mt-28 flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift"
           >
             <div className="relative flex h-[236px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-4">
               <div className="h-full w-full max-w-[290px] overflow-hidden rounded-xl border border-line bg-surface shadow-card">
-                <InteractionPreview id={item.id} styleId="business" scale={1.02} />
+                <InteractionDemo id={item.id} styleId="business" scale={1.02} />
               </div>
               <span className="absolute left-2.5 top-2.5 rounded-md bg-canvas/75 px-1.5 py-0.5 text-[10px] font-medium text-ink/70 backdrop-blur-sm">
                 {interactionCategoryLabels[item.category]}
@@ -121,6 +144,18 @@ export function InteractionsPage() {
                 <span className="text-muted">适用：</span>
                 {item.bestFor.join('；')}
               </p>
+              <p className="mt-2 text-[11px] leading-5 text-faint">
+                <span className="text-muted">避免：</span>
+                {item.avoid}
+              </p>
+              <details className="mt-3 rounded-lg border border-line bg-canvas px-2.5 py-2 text-[10.5px] leading-5 text-muted">
+                <summary className="cursor-pointer font-medium text-ink">取消、键盘与减弱动效</summary>
+                <dl className="mt-2 space-y-1.5">
+                  <div><dt className="inline font-medium text-faint">取消：</dt><dd className="inline">{item.cancellation}</dd></div>
+                  <div><dt className="inline font-medium text-faint">键盘：</dt><dd className="inline">{item.keyboardAlternative}</dd></div>
+                  <div><dt className="inline font-medium text-faint">动效降级：</dt><dd className="inline">{item.reducedMotion}</dd></div>
+                </dl>
+              </details>
 
               <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3">
                 <div className="flex flex-wrap gap-1">

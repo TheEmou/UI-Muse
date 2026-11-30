@@ -24,7 +24,11 @@ const styleSection = (ids: string[]) => {
       `- 气质：${style.tagline}`,
       `- 关键特征：${style.features.join('、')}`,
       `- 设计令牌：主色 \`${p.primary}\` / 辅助 \`${p.secondary}\` / 背景 \`${p.background}\` / 表面 \`${p.surface}\` / 文字 \`${p.text}\``,
+      `- 形态令牌：圆角 \`${style.tokens.radius}\` / 小圆角 \`${style.tokens.radiusSm}\` / 大圆角 \`${style.tokens.radiusLg}\` / 描边 \`${style.tokens.borderWidth}\``,
+      `- 层级与材质：阴影 \`${style.tokens.shadow}\` / 浮层阴影 \`${style.tokens.shadowLg}\` / 模糊 \`${style.tokens.blur}\``,
       `- 字体建议：${style.fontHint}`,
+      `- 动效与无障碍：${style.motion} / ${style.accessibility}`,
+      `- 适合：${style.bestFor.join('、')}；避免：${style.avoid}`,
       `- 参考产品：${style.representatives.join('、')}`,
       '',
     ].join('\n')
@@ -73,6 +77,7 @@ const variantSection = (ids: string[]) => {
         `- 形态：${variant.summary}`,
         `- 特征：${variant.features.join('；')}`,
         `- 交互：${variant.behaviors.join('；')}`,
+        variant.interactionId ? `- 关联交互：\`${variant.interactionId}\`` : '',
         '',
       ].join('\n')
     })
@@ -92,6 +97,9 @@ const interactionSection = (ids: string[]) => {
         `- 参数：${item.params}`,
         `- 适用：${item.bestFor.join('；')}`,
         `- 避免：${item.avoid}`,
+        `- 取消方式：${item.cancellation}`,
+        `- 键盘替代：${item.keyboardAlternative}`,
+        `- 减弱动效：${item.reducedMotion}`,
         '',
       ].join('\n'),
     )
@@ -157,6 +165,7 @@ export const buildComponentPrompt = (componentId: string): string => {
     `- 端：${platformList(component.platforms)}`,
     `- 别名（不要使用）：${component.aliases.join('、')}`,
     `- 用途：${component.description}`,
+    `- 场景：${component.useCases.join('；')}`,
     `- 结构：${component.anatomy?.join(' / ') ?? '—'}`,
     `- 实现要求：组件命名使用 \`${component.name}\`，结构与用途与上文一致。`,
   ].join('\n')
@@ -173,6 +182,8 @@ export const buildVariantPrompt = (variantId: string): string => {
     `- 形态：${variant.summary}`,
     `- 特征：${variant.features.join('；')}`,
     `- 交互：${variant.behaviors.join('；')}`,
+    `- 家族：${variantFamilyLabels[variant.family].name}`,
+    variant.interactionId ? `- 关联交互：\`${variant.interactionId}\`` : '',
     `- 实现要求：按上述形态与交互实现，不要退化为默认样式。`,
   ].join('\n')
 }
@@ -189,6 +200,9 @@ export const buildInteractionPrompt = (interactionId: string): string => {
     `- 参数：${item.params}`,
     `- 适用：${item.bestFor.join('；')}`,
     `- 避免：${item.avoid}`,
+    `- 取消方式：${item.cancellation}`,
+    `- 键盘替代：${item.keyboardAlternative}`,
+    `- 减弱动效：${item.reducedMotion}`,
   ].join('\n')
 }
 

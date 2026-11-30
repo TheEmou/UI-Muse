@@ -58,6 +58,21 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link to="/states" className="transition hover:text-accent">
+                组件状态矩阵
+              </Link>
+            </li>
+            <li>
+              <Link to="/patterns" className="transition hover:text-accent">
+                页面范式
+              </Link>
+            </li>
+            <li>
+              <Link to="/guidelines" className="transition hover:text-accent">
+                避坑与无障碍
+              </Link>
+            </li>
+            <li>
               <Link to="/naming" className="transition hover:text-accent">
                 命名对照表
               </Link>

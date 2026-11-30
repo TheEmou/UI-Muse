@@ -22,17 +22,16 @@ export function ScopeSwitch({
   return (
     <div
       className={cn('inline-flex items-center gap-0.5 rounded-xl border border-line bg-surface p-0.5', className)}
-      role="tablist"
+      role="group"
       aria-label="选择端"
     >
       {options.map((option) => (
         <button
           key={option.id}
-          role="tab"
-          aria-selected={value === option.id}
+          aria-pressed={value === option.id}
           onClick={() => onChange(option.id)}
           className={cn(
-            'rounded-lg font-medium transition',
+            'min-h-11 rounded-lg font-medium transition sm:min-h-0',
             size === 'sm' ? 'px-2 py-1 text-[11px]' : 'px-3 py-1.5 text-[12px]',
             value === option.id
               ? 'bg-accent text-white shadow-[0_4px_12px_-6px_rgba(106,91,255,.9)]'

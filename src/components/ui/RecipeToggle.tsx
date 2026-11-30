@@ -58,7 +58,7 @@ export function RecipeToggleDot({ kind, id }: { kind: RecipeKind; id: string }) 
       aria-pressed={active}
       aria-label={active ? '从配方中移除' : '加入配方'}
       className={cn(
-        'flex h-7 w-7 items-center justify-center rounded-full border backdrop-blur-sm transition',
+        'flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-sm transition sm:h-7 sm:w-7',
         active
           ? 'border-accent/50 bg-accent text-white'
           : 'border-line/80 bg-canvas/80 text-muted hover:text-accent',

@@ -1,40 +1,73 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Layers, MousePointerClick, Search, X } from 'lucide-react'
+import {
+  BookOpenCheck,
+  Layers,
+  MousePointerClick,
+  Palette,
+  PanelsTopLeft,
+  Search,
+  ShieldCheck,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
 import { components, componentMap } from '@/data/components'
 import { designVariants } from '@/data/variants'
 import { interactions } from '@/data/interactions'
+import { designStyles } from '@/data/styles'
+import { componentStates } from '@/data/states'
+import { pagePatterns } from '@/data/patterns'
+import { guidelines } from '@/data/guidelines'
 import { matchesQuery } from '@/lib/utils'
-import { categoryMap } from '@/data/categories'
+
+interface SearchResult {
+  key: string
+  label: string
+  sub: string
+  path: string
+  icon: LucideIcon
+}
 
 export function SearchBox({ className = '', autoFocus = false }: { className?: string; autoFocus?: boolean }) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(0)
   const navigate = useNavigate()
   const boxRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const listId = useId()
 
-  const term = query.trim().toLowerCase()
-  const hit = (text: string) => text.toLowerCase().includes(term)
-  const results = term ? components.filter((c) => matchesQuery(c, query)).slice(0, 5) : []
-  const variantHits = term
-    ? designVariants
-        .filter(
-          (v) =>
-            hit(v.name) ||
-            hit(v.nameEn) ||
-            hit(v.summary) ||
-            v.tags.some((tag) => hit(tag)) ||
-            hit(componentMap[v.componentId]?.name ?? ''),
-        )
-        .slice(0, 3)
-    : []
-  const interactionHits = term
-    ? interactions
-        .filter((i) => hit(i.name) || hit(i.nameEn) || hit(i.trigger) || hit(i.behavior))
-        .slice(0, 3)
-    : []
-  const hasAny = results.length + variantHits.length + interactionHits.length > 0
+  const results = useMemo(() => {
+    const term = query.trim().toLowerCase()
+    if (!term) return []
+    const hit = (text: string) => text.toLowerCase().includes(term)
+    const items: SearchResult[] = []
+
+    components.filter((item) => matchesQuery(item, query)).slice(0, 5).forEach((item) => {
+      items.push({ key: `component-${item.id}`, label: `${item.name} ${item.nameCn}`, sub: `组件 · ${item.aliases.slice(0, 2).join(' / ')}`, path: `/component/${item.id}`, icon: Search })
+    })
+    designVariants.filter((item) => hit(item.name) || hit(item.nameEn) || hit(item.summary) || item.tags.some((tag) => hit(tag)) || hit(componentMap[item.componentId]?.name ?? '')).slice(0, 3).forEach((item) => {
+      items.push({ key: `variant-${item.id}`, label: `${item.name} ${item.nameEn}`, sub: `变体 · ${componentMap[item.componentId]?.name ?? ''}`, path: `/variants?variant=${encodeURIComponent(item.id)}`, icon: Layers })
+    })
+    interactions.filter((item) => hit(item.name) || hit(item.nameEn) || hit(item.trigger) || hit(item.behavior)).slice(0, 3).forEach((item) => {
+      items.push({ key: `interaction-${item.id}`, label: `${item.name} ${item.nameEn}`, sub: `交互 · ${item.trigger}`, path: `/interactions?interaction=${encodeURIComponent(item.id)}`, icon: MousePointerClick })
+    })
+    designStyles.filter((item) => hit(item.name) || hit(item.nameEn) || hit(item.tagline) || item.keywords.some((keyword) => hit(keyword))).slice(0, 3).forEach((item) => {
+      items.push({ key: `style-${item.id}`, label: `${item.name} ${item.nameEn}`, sub: '风格 · 配色、形态令牌与适用场景', path: `/styles/${item.id}`, icon: Palette })
+    })
+    componentStates.filter((item) => hit(item.name) || hit(item.nameEn) || hit(item.description)).slice(0, 2).forEach((item) => {
+      items.push({ key: `state-${item.id}`, label: `${item.name}状态 ${item.nameEn}`, sub: '状态 · 反馈与无障碍要求', path: `/states?state=${item.id}`, icon: ShieldCheck })
+    })
+    pagePatterns.filter((item) => hit(item.name) || hit(item.nameEn) || hit(item.summary) || item.componentIds.some((id) => hit(componentMap[id]?.name ?? ''))).slice(0, 2).forEach((item) => {
+      items.push({ key: `pattern-${item.id}`, label: `${item.name} ${item.nameEn}`, sub: '页面范式 · 组件组合与布局', path: `/patterns?pattern=${item.id}`, icon: PanelsTopLeft })
+    })
+    guidelines.filter((item) => hit(item.title) || hit(item.summary) || hit(item.recommendation)).slice(0, 2).forEach((item) => {
+      items.push({ key: `guideline-${item.id}`, label: item.title, sub: '指南 · 边界与实现建议', path: `/guidelines?guide=${item.id}`, icon: BookOpenCheck })
+    })
+    return items
+  }, [query])
+
+  useEffect(() => setActive(0), [query])
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -43,8 +76,11 @@ export function SearchBox({ className = '', autoFocus = false }: { className?: s
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'k' && (event.metaKey || event.ctrlKey)) {
         event.preventDefault()
-        inputRef.current?.focus()
-        setOpen(true)
+        const input = inputRef.current
+        if (input && input.offsetParent !== null) {
+          input.focus()
+          setOpen(true)
+        }
       }
       if (event.key === 'Escape') setOpen(false)
     }
@@ -76,94 +112,68 @@ export function SearchBox({ className = '', autoFocus = false }: { className?: s
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              if (results[0]) go(`/component/${results[0].id}`)
-              else if (variantHits.length) go('/variants')
-              else if (interactionHits.length) go('/interactions')
-              else go(`/components?q=${encodeURIComponent(query)}`)
+            if (e.key === 'ArrowDown' && results.length) {
+              e.preventDefault()
+              setActive((index) => (index + 1) % results.length)
+            } else if (e.key === 'ArrowUp' && results.length) {
+              e.preventDefault()
+              setActive((index) => (index - 1 + results.length) % results.length)
+            } else if (e.key === 'Enter') {
+              e.preventDefault()
+              const selected = results[active]
+              if (selected) go(selected.path)
+              else if (query.trim()) go(`/components?q=${encodeURIComponent(query.trim())}`)
             }
           }}
-          placeholder="搜索组件名 / 别名…"
+          placeholder="搜索组件、变体、交互、风格…"
           className="w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-faint"
-          aria-label="搜索组件"
+          role="combobox"
+          aria-label="全局搜索"
+          aria-expanded={open && query.trim() !== ''}
+          aria-controls={open && query.trim() !== '' ? listId : undefined}
+          aria-autocomplete="list"
+          aria-activedescendant={open && results[active] ? `${listId}-${results[active].key}` : undefined}
         />
         {query ? (
-          <button onClick={() => setQuery('')} aria-label="清空搜索" className="text-faint hover:text-ink">
+          <button onClick={() => { setQuery(''); setActive(0) }} aria-label="清空搜索" className="text-faint hover:text-ink">
             <X size={13} />
           </button>
         ) : (
-          <kbd className="hidden shrink-0 rounded border border-line px-1 py-0.5 text-[10px] text-faint sm:block">
-            ⌘K
-          </kbd>
+          <kbd className="hidden shrink-0 rounded border border-line px-1 py-0.5 text-[10px] text-faint sm:block">⌘K</kbd>
         )}
       </div>
 
       {open && query.trim() !== '' && (
         <div className="absolute left-0 right-0 top-11 z-50 max-h-[70vh] overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-lift">
-          {!hasAny ? (
+          {results.length === 0 ? (
             <div className="px-3 py-4 text-center text-xs text-muted">没有找到「{query}」相关内容</div>
           ) : (
-            <>
-              {results.map((item) => (
+            <div id={listId} role="listbox" aria-label="全局搜索结果">
+              {results.map((item, index) => (
                 <button
-                  key={item.id}
-                  onClick={() => go(`/component/${item.id}`)}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition hover:bg-elevated"
+                  key={item.key}
+                  id={`${listId}-${item.key}`}
+                  role="option"
+                  aria-selected={active === index}
+                  onMouseEnter={() => setActive(index)}
+                  onClick={() => go(item.path)}
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition ${active === index ? 'bg-elevated' : 'hover:bg-elevated'}`}
                 >
+                  <item.icon size={13} className="shrink-0 text-faint" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-medium text-ink">
-                      {item.name} <span className="font-normal text-muted">{item.nameCn}</span>
-                    </span>
-                    <span className="block truncate text-[11px] text-faint">
-                      {categoryMap[item.category]?.name} · {item.aliases.slice(0, 2).join(' / ')}
-                    </span>
-                  </span>
-                  <span className="chip shrink-0 !py-0.5">{item.complexity === 'business' ? '模块' : '组件'}</span>
-                </button>
-              ))}
-
-              {variantHits.map((variant) => (
-                <button
-                  key={variant.id}
-                  onClick={() => go('/variants')}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition hover:bg-elevated"
-                >
-                  <Layers size={12} className="shrink-0 text-faint" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-medium text-ink">
-                      {variant.name} <span className="font-normal text-muted">{variant.nameEn}</span>
-                    </span>
-                    <span className="block truncate text-[11px] text-faint">
-                      变体 · {componentMap[variant.componentId]?.name}
-                    </span>
+                    <span className="block truncate text-[13px] font-medium text-ink">{item.label}</span>
+                    <span className="block truncate text-[11px] text-faint">{item.sub}</span>
                   </span>
                 </button>
               ))}
-
-              {interactionHits.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => go('/interactions')}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition hover:bg-elevated"
-                >
-                  <MousePointerClick size={12} className="shrink-0 text-faint" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-medium text-ink">
-                      {item.name} <span className="font-normal text-muted">{item.nameEn}</span>
-                    </span>
-                    <span className="block truncate text-[11px] text-faint">交互 · {item.trigger}</span>
-                  </span>
-                </button>
-              ))}
-
-              <button
-                onClick={() => go(`/components?q=${encodeURIComponent(query)}`)}
-                className="mt-1 w-full rounded-lg border-t border-line px-2.5 py-2 text-left text-[11px] text-muted transition hover:text-accent"
-              >
-                在组件库中查看「{query}」的搜索结果 →
-              </button>
-            </>
+            </div>
           )}
+          <button
+            onClick={() => go(`/components?q=${encodeURIComponent(query.trim())}`)}
+            className="mt-1 w-full rounded-lg border-t border-line px-2.5 py-2 text-left text-[11px] text-muted transition hover:text-accent"
+          >
+            在组件库中查看「{query}」的搜索结果 →
+          </button>
         </div>
       )}
     </div>

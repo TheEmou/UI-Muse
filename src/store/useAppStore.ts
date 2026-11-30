@@ -22,13 +22,11 @@ export const recipeIds = (recipe: RecipeState, kind: RecipeKind) => recipe[keyOf
 interface AppState {
   theme: 'light' | 'dark'
   favorites: string[]
-  recentlyViewed: string[]
   recipe: RecipeState
   setTheme: (theme: 'light' | 'dark') => void
   toggleTheme: () => void
   toggleFavorite: (id: string) => void
   clearFavorites: () => void
-  pushRecent: (id: string) => void
   setRecipePlatform: (platform: PlatformScope) => void
   toggleRecipeItem: (kind: RecipeKind, id: string) => void
   applyRecipe: (recipe: RecipeState) => void
@@ -41,7 +39,6 @@ export const useAppStore = create<AppState>()(
     (set, get) => ({
       theme: 'dark',
       favorites: [],
-      recentlyViewed: [],
       recipe: emptyRecipe,
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
@@ -50,10 +47,6 @@ export const useAppStore = create<AppState>()(
           favorites: s.favorites.includes(id) ? s.favorites.filter((f) => f !== id) : [id, ...s.favorites],
         })),
       clearFavorites: () => set({ favorites: [] }),
-      pushRecent: (id) =>
-        set((s) => ({
-          recentlyViewed: [id, ...s.recentlyViewed.filter((r) => r !== id)].slice(0, 8),
-        })),
       setRecipePlatform: (platform) => set((s) => ({ recipe: { ...s.recipe, platform } })),
       toggleRecipeItem: (kind, id) =>
         set((s) => {
@@ -72,7 +65,6 @@ export const useAppStore = create<AppState>()(
       partialize: (s) => ({
         theme: s.theme,
         favorites: s.favorites,
-        recentlyViewed: s.recentlyViewed,
         recipe: s.recipe,
       }),
     },

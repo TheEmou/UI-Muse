@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Copy, Layers, Palette, Shuffle, Sparkles } from 'lucide-react'
 import { SearchBox } from '@/components/layout/SearchBox'
 import { ComponentCard } from '@/components/ui/ComponentCard'
-import { ComponentPreview, InteractionPreview, VariantPreview } from '@/components/preview'
+import { ComponentPreview, VariantPreview } from '@/components/preview'
+import { InteractionDemo } from '@/components/preview/InteractionDemo'
 import { components } from '@/data/components'
 import { designStyles } from '@/data/styles'
 import { designVariants } from '@/data/variants'
@@ -10,7 +11,14 @@ import { interactions, interactionCategoryLabels } from '@/data/interactions'
 import { categories } from '@/data/categories'
 
 const featured = ['button', 'input', 'table', 'modal', 'card', 'menu', 'datepicker', 'badge']
-const hotKeywords = ['日期选择器', '玻璃拟态', '表格', '暗黑模式', 'Switch', '登录注册']
+const hotKeywords = [
+  { label: '日期选择器', to: '/components?q=%E6%97%A5%E6%9C%9F%E9%80%89%E6%8B%A9%E5%99%A8' },
+  { label: '玻璃拟态', to: '/styles/glass' },
+  { label: '表格', to: '/components?q=Table' },
+  { label: '状态矩阵', to: '/states' },
+  { label: 'Switch', to: '/components?q=Switch' },
+  { label: '页面范式', to: '/patterns' },
+]
 
 export function HomePage() {
   const featuredComponents = featured
@@ -50,7 +58,7 @@ export function HomePage() {
               说清<span className="text-accent">同一件事</span>。
             </h1>
             <p className="mt-5 max-w-xl text-[14px] leading-7 text-muted sm:text-[15px]">
-              UI Muse 是面向前端开发者与设计师的组件可视化参考站。收录 7 大类通用组件、8 种设计风格的视觉变体，
+              UI Muse 是面向前端开发者与设计师的组件可视化参考站。收录 {categories.length} 大类通用组件、{designStyles.length} 种设计风格的视觉变体，
               并整理 Ant Design、TDesign、Element Plus、Material 等体系的命名差异。
             </p>
 
@@ -62,11 +70,11 @@ export function HomePage() {
               <span className="text-[11px] text-faint">热门：</span>
               {hotKeywords.map((keyword) => (
                 <Link
-                  key={keyword}
-                  to={`/components?q=${encodeURIComponent(keyword)}`}
+                  key={keyword.label}
+                  to={keyword.to}
                   className="rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] text-muted transition hover:border-accent/40 hover:text-accent"
                 >
-                  {keyword}
+                  {keyword.label}
                 </Link>
               ))}
             </div>
@@ -76,7 +84,8 @@ export function HomePage() {
             {[
               { value: `${components.length}`, label: '标准化组件' },
               { value: `${designStyles.length}`, label: '设计风格' },
-              { value: `${components.length * designStyles.length}`, label: '风格变体' },
+              { value: `${designVariants.length}`, label: '形态变体' },
+              { value: `${interactions.length}`, label: '交互模式' },
               { value: '6', label: '命名对照体系' },
             ].map((stat) => (
               <div key={stat.label} className="rounded-xl border border-line bg-surface/70 px-3.5 py-3 backdrop-blur">
@@ -140,7 +149,7 @@ export function HomePage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="label-xs">Design Styles</p>
-            <h2 className="section-title mt-2">同一组件，八种气质</h2>
+            <h2 className="section-title mt-2">同一组件，{designStyles.length} 种气质</h2>
             <p className="mt-1.5 max-w-xl text-[13px] text-muted">
               以 Button 为例，看看不同设计语言如何重新定义圆角、边框、投影与字重。
             </p>
@@ -207,7 +216,7 @@ export function HomePage() {
               return (
                 <Link
                   key={variant.id}
-                  to="/variants"
+                  to={`/variants?variant=${variant.id}`}
                   className="group overflow-hidden rounded-2xl border border-line bg-surface transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lift"
                 >
                   <div className="relative h-[196px] overflow-hidden border-b border-line">
@@ -251,25 +260,24 @@ export function HomePage() {
             const item = interactions.find((i) => i.id === id)
             if (!item) return null
             return (
-              <Link
+              <article
                 key={item.id}
-                to="/interactions"
                 className="group overflow-hidden rounded-2xl border border-line bg-surface transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lift"
               >
                 <div className="relative h-[190px] overflow-hidden border-b border-line">
-                  <InteractionPreview id={item.id} styleId="business" scale={0.9} />
+                  <InteractionDemo id={item.id} styleId="business" scale={0.9} />
                   <span className="absolute left-2 top-2 rounded bg-canvas/75 px-1.5 py-0.5 text-[9.5px] text-ink/70 backdrop-blur-sm">
                     {interactionCategoryLabels[item.category]}
                   </span>
                 </div>
-                <div className="p-4">
+                <Link to={`/interactions?interaction=${item.id}`} className="block p-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[13.5px] font-semibold text-ink">{item.name}</span>
                     <span className="font-mono text-[10px] text-faint">{item.nameEn}</span>
                   </div>
                   <p className="mt-1.5 line-clamp-2 text-[11.5px] leading-5 text-muted">{item.trigger}</p>
-                </div>
-              </Link>
+                </Link>
+              </article>
             )
           })}
         </div>
@@ -292,7 +300,7 @@ export function HomePage() {
           </div>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {featuredComponents.map((component, index) => (
-              <ComponentCard key={component.id} component={component} styleId={designStyles[index % 8].id} />
+              <ComponentCard key={component.id} component={component} styleId={designStyles[index % designStyles.length].id} />
             ))}
           </div>
         </div>
@@ -305,7 +313,7 @@ export function HomePage() {
             <p className="label-xs">Categories</p>
             <h2 className="section-title mt-2">按分类体系查找</h2>
             <p className="mt-1.5 max-w-xl text-[13px] text-muted">
-              参考 Ant Design 的七大分类逻辑：从原子组件到完整业务页面。
+              参考 Ant Design 的分类逻辑，并补充移动端专属内容：从原子组件到完整业务页面。
             </p>
           </div>
         </div>
@@ -334,6 +342,32 @@ export function HomePage() {
               </Link>
             )
           })}
+        </div>
+      </section>
+
+      {/* ---------------- 新增内容维度 ---------------- */}
+      <section className="shell py-16">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="label-xs">Beyond Components</p>
+            <h2 className="section-title mt-2">从组件参考，走向实现决策</h2>
+            <p className="mt-1.5 max-w-xl text-[13px] text-muted">
+              状态、页面组合与无障碍边界，决定一套组件库能不能真正落地。
+            </p>
+          </div>
+        </div>
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {[
+            { to: '/states', title: '组件状态矩阵', desc: '默认、悬停、聚焦、加载、错误、空状态等 9 种状态与反馈要求。', icon: Layers },
+            { to: '/patterns', title: '页面范式', desc: '登录、列表、详情、设置、审批等可组合的页面骨架与组件清单。', icon: Sparkles },
+            { to: '/guidelines', title: '避坑与无障碍', desc: '命名、触摸、键盘、动效与平台边界，提前排除常见实现问题。', icon: Palette },
+          ].map((item) => (
+            <Link key={item.to} to={item.to} className="rounded-2xl border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lift">
+              <item.icon size={17} className="text-accent" />
+              <h3 className="mt-3 text-[14px] font-semibold text-ink">{item.title}</h3>
+              <p className="mt-1.5 text-[12px] leading-6 text-muted">{item.desc}</p>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -380,7 +414,7 @@ export function HomePage() {
             {
               icon: Palette,
               title: '多风格并排对比',
-              desc: '同一组件在 8 种设计语言下的真实渲染示意，快速判断哪种气质更贴合产品。',
+              desc: `同一组件在 ${designStyles.length} 种设计语言下的渲染示意，快速判断哪种气质更贴合产品。`,
             },
             {
               icon: Layers,

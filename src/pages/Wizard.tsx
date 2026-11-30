@@ -14,8 +14,6 @@ import { cn } from '@/lib/utils'
 
 const stepTitles = ['选端', '定风格', '挑组件', '配交互', '拿提示词']
 
-const stylePicks = ['business', 'minimal', 'glass', 'cyber', 'neumorphism', 'chinese', 'brutal', 'material']
-
 const appComponents = [
   'bottomtabbar',
   'navbar',
@@ -79,10 +77,11 @@ export function WizardPage() {
   const [styleIds, setStyleIds] = useState<string[]>(existing.styleIds.length ? existing.styleIds : [])
   const [componentIds, setComponentIds] = useState<string[]>(existing.componentIds)
   const [interactionIds, setInteractionIds] = useState<string[]>(existing.interactionIds)
+  const variantIds = existing.variantIds
   const [saved, setSaved] = useState(false)
 
-  const draft: RecipeState = { platform, styleIds, componentIds, variantIds: [], interactionIds }
-  const prompt = useMemo(() => buildPrompt({ recipe: draft, title: '设计规格补充（定调向导）' }), [platform, styleIds, componentIds, interactionIds])
+  const draft: RecipeState = { platform, styleIds, componentIds, variantIds, interactionIds }
+  const prompt = useMemo(() => buildPrompt({ recipe: draft, title: '设计规格补充（定调向导）' }), [platform, styleIds, componentIds, variantIds, interactionIds])
   const variantHints = designVariants.filter((v) => componentIds.includes(v.componentId))
 
   const toggle = (list: string[], setList: (next: string[]) => void, id: string, max?: number) => {
@@ -151,6 +150,7 @@ export function WizardPage() {
                 <button
                   key={option.id}
                   onClick={() => setPlatform(option.id)}
+                  aria-pressed={platform === option.id}
                   className={cn(
                     'rounded-2xl border p-5 text-left transition',
                     platform === option.id
@@ -177,20 +177,20 @@ export function WizardPage() {
               先选一个主风格；想要混搭，最多再选一个辅助风格（只借用配色或材质）。
             </p>
             <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {stylePicks.map((id) => {
-                const style = designStyles.find((s) => s.id === id)!
-                const active = styleIds.includes(id)
+              {designStyles.map((style) => {
+                const active = styleIds.includes(style.id)
                 return (
                   <button
-                    key={id}
-                    onClick={() => toggle(styleIds, setStyleIds, id, 2)}
+                    key={style.id}
+                    onClick={() => toggle(styleIds, setStyleIds, style.id, 2)}
+                    aria-pressed={active}
                     className={cn(
                       'overflow-hidden rounded-2xl border text-left transition',
                       active ? 'border-accent shadow-lift' : 'border-line hover:border-accent/40',
                     )}
                   >
                     <div className="relative h-[92px] border-b border-line">
-                      <ComponentPreview id="button" styleId={id} scale={0.78} />
+                      <ComponentPreview id="button" styleId={style.id} scale={0.78} />
                       {active && (
                         <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-white">
                           <Check size={11} />
@@ -222,6 +222,7 @@ export function WizardPage() {
                   <button
                     key={id}
                     onClick={() => toggle(componentIds, setComponentIds, id)}
+                    aria-pressed={active}
                     className={cn(
                       'flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left transition',
                       active ? 'border-accent bg-accent-soft/60' : 'border-line bg-surface hover:border-accent/40',
@@ -240,7 +241,7 @@ export function WizardPage() {
             </div>
             {variantHints.length > 0 && (
               <div className="mt-5 rounded-xl border border-dashed border-line p-3.5">
-                <p className="text-[11.5px] font-medium text-ink">这些组件有推荐变体</p>
+                <p className="text-[11.5px] font-medium text-ink">这些组件已有形态变体</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {variantHints.slice(0, 4).map((variant) => (
                     <span key={variant.id} className="rounded-lg border border-line bg-surface px-2 py-1 text-[10.5px] text-muted">
@@ -268,6 +269,7 @@ export function WizardPage() {
                   <button
                     key={item.id}
                     onClick={() => toggle(interactionIds, setInteractionIds, item.id, 3)}
+                    aria-pressed={active}
                     className={cn(
                       'flex gap-3 rounded-2xl border p-3 text-left transition',
                       active ? 'border-accent bg-accent-soft/50' : 'border-line bg-surface hover:border-accent/40',
@@ -306,6 +308,7 @@ export function WizardPage() {
                   {designStyles.find((s) => s.id === id)?.name}
                 </span>
               ))}
+              {variantIds.length > 0 && <span className="chip">{variantIds.length} 个已有变体</span>}
               {componentIds.map((id) => (
                 <span key={id} className="chip font-mono">
                   {componentMap[id]?.name}
@@ -328,7 +331,7 @@ export function WizardPage() {
               <CopyButton text={prompt} label="复制提示词" copiedLabel="已复制到剪贴板" variant="solid" className="!px-4 !py-2 !text-[12.5px]" />
               <button
                 onClick={() => {
-                  applyRecipe({ platform, styleIds, componentIds, variantIds: [], interactionIds })
+                  applyRecipe({ platform, styleIds, componentIds, variantIds, interactionIds })
                   setSaved(true)
                 }}
                 className="btn-ghost"

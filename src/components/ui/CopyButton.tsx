@@ -14,26 +14,29 @@ export function CopyButton({ text, label = '复制', copiedLabel = '已复制', 
   const [copied, setCopied] = useState(false)
 
   const copy = async () => {
+    let success = false
     try {
       await navigator.clipboard.writeText(text)
+      success = true
     } catch {
       const area = document.createElement('textarea')
       area.value = text
       document.body.appendChild(area)
       area.select()
-      document.execCommand('copy')
+      success = document.execCommand('copy')
       area.remove()
     }
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1400)
+    setCopied(success)
+    if (success) window.setTimeout(() => setCopied(false), 1400)
   }
 
   return (
     <button
       type="button"
       onClick={copy}
+      aria-live="polite"
       className={cn(
-        'inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11.5px] font-medium transition',
+        'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11.5px] font-medium transition sm:min-h-0',
         variant === 'solid'
           ? 'bg-accent text-white hover:opacity-90'
           : 'border border-line bg-surface text-muted hover:text-accent',

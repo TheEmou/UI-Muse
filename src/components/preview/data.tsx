@@ -1,14 +1,21 @@
 import {
   Bell,
+  Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Command,
   FileText,
+  Folder,
+  FolderOpen,
+  Image as ImageIcon,
   LayoutDashboard,
   Search,
   Settings,
   TrendingUp,
   User,
 } from 'lucide-react'
+import { designStyles } from '@/data/styles'
 
 /** 数据展示 + 导航类组件的示意预览 */
 export const dataPreviews: Record<string, () => JSX.Element> = {
@@ -47,9 +54,9 @@ export const dataPreviews: Record<string, () => JSX.Element> = {
   list: () => (
     <div className="w-[230px] space-y-1">
       {[
-        { title: 'DatePicker 日期选择器', desc: '表单 · 8 种风格', icon: FileText },
-        { title: 'Table 表格', desc: '数据展示 · 8 种风格', icon: LayoutDashboard },
-        { title: 'Modal 对话框', desc: '反馈 · 8 种风格', icon: Bell },
+        { title: 'DatePicker 日期选择器', desc: `表单 · ${designStyles.length} 种风格`, icon: FileText },
+        { title: 'Table 表格', desc: `数据展示 · ${designStyles.length} 种风格`, icon: LayoutDashboard },
+        { title: 'Modal 对话框', desc: `反馈 · ${designStyles.length} 种风格`, icon: Bell },
       ].map((row) => (
         <div
           key={row.title}
@@ -354,7 +361,7 @@ export const dataPreviews: Record<string, () => JSX.Element> = {
   timeline: () => (
     <div className="w-[214px]">
       {[
-        { time: '09:24', title: '新增 8 种风格变体', tone: 'var(--pv-primary)' },
+        { time: '09:24', title: `新增 ${designStyles.length} 种风格变体`, tone: 'var(--pv-primary)' },
         { time: '11:02', title: '统一组件命名规范', tone: 'var(--pv-muted)' },
         { time: '16:40', title: '发布 v1.2.0', tone: 'var(--pv-muted)' },
       ].map((item, i, arr) => (
@@ -554,6 +561,144 @@ export const dataPreviews: Record<string, () => JSX.Element> = {
             </span>
           </div>
         ))}
+      </div>
+    </div>
+  ),
+
+  tree: () => (
+    <div className="pv-surface-box w-[224px] p-1.5">
+      <div className="flex items-center gap-1.5 px-1 py-1 text-[9.5px] font-semibold">
+        <ChevronDown size={10} />
+        <FolderOpen size={12} style={{ color: 'var(--pv-primary)' }} />
+        UI Muse
+        <span className="ml-auto pv-chip" style={{ padding: '0 4px', fontSize: 7 }}>24</span>
+      </div>
+      <div className="ml-2 space-y-0.5" style={{ borderLeft: '1px solid var(--pv-line)' }}>
+        {[
+          { label: '基础组件', icon: Folder, active: false, child: false },
+          { label: '表单组件', icon: FolderOpen, active: false, child: true },
+          { label: 'TreeSelect', icon: FileText, active: true, child: true },
+          { label: '数据展示', icon: Folder, active: false, child: false },
+        ].map((item) => (
+          <div
+            key={item.label}
+            className="flex items-center gap-1.5 py-1 pr-1 text-[9px]"
+            style={{
+              marginLeft: item.child ? 10 : 0,
+              paddingLeft: 7,
+              background: item.active ? 'var(--pv-primary-soft)' : 'transparent',
+              color: item.active ? 'var(--pv-primary)' : 'var(--pv-fg)',
+              borderRadius: 'var(--pv-radius-sm)',
+            }}
+          >
+            {item.child ? <span className="w-2" /> : <ChevronRight size={9} style={{ color: 'var(--pv-muted)' }} />}
+            <item.icon size={10} style={{ color: item.active ? 'var(--pv-primary)' : 'var(--pv-muted)' }} />
+            <span className="flex-1 font-medium">{item.label}</span>
+            {item.active && <Check size={9} />}
+          </div>
+        ))}
+      </div>
+    </div>
+  ),
+
+  carousel: () => (
+    <div className="pv-surface-box w-[232px] overflow-hidden">
+      <div
+        className="relative flex h-[86px] flex-col justify-between p-2.5"
+        style={{ background: 'linear-gradient(135deg, var(--pv-primary-soft), var(--pv-surface-2))' }}
+      >
+        <div className="flex items-start justify-between">
+          <div>
+            <div className="text-[7px] font-semibold uppercase pv-muted" style={{ letterSpacing: '0.16em' }}>
+              Design System
+            </div>
+            <div className="pv-head mt-1 text-[13px] font-semibold leading-4">探索 60 种组件风格</div>
+          </div>
+          <span className="pv-chip" style={{ padding: '1px 5px', fontSize: 7 }}>精选</span>
+        </div>
+        <div className="flex items-end justify-between">
+          <div className="flex gap-1">
+            {[0, 1, 2].map((dot) => (
+              <span
+                key={dot}
+                className="h-1 rounded-full"
+                style={{
+                  width: dot === 0 ? 12 : 4,
+                  background: dot === 0 ? 'var(--pv-primary)' : 'var(--pv-line)',
+                }}
+              />
+            ))}
+          </div>
+          <ImageIcon size={21} strokeWidth={1.2} style={{ color: 'var(--pv-primary)', opacity: 0.55 }} />
+        </div>
+      </div>
+      <div className="flex items-center justify-between px-2 py-1.5">
+        <span className="text-[8px] pv-muted">01 / 03 · 自动播放</span>
+        <div className="flex gap-1">
+          {[ChevronLeft, ChevronRight].map((Icon, index) => (
+            <span
+              key={index}
+              className="flex h-5 w-5 items-center justify-center"
+              style={{ border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-sm)' }}
+            >
+              <Icon size={10} />
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  ),
+
+  commandpalette: () => (
+    <div className="pv-panel w-[236px] overflow-hidden">
+      <div className="flex items-center gap-2 px-2.5 py-2" style={{ borderBottom: '1px solid var(--pv-line)' }}>
+        <Search size={12} style={{ color: 'var(--pv-muted)' }} />
+        <span className="flex-1 text-[10px] pv-muted">搜索组件或输入命令…</span>
+        <span className="pv-chip" style={{ padding: '0 4px', fontSize: 7 }}>ESC</span>
+      </div>
+      <div className="p-1">
+        <div className="px-1.5 py-1 text-[7.5px] font-semibold uppercase pv-muted" style={{ letterSpacing: '0.12em' }}>
+          组件
+        </div>
+        {[
+          { label: 'Tree 树形控件', icon: FolderOpen, active: true },
+          { label: 'TreeSelect 树选择器', icon: Folder, active: false },
+        ].map((item) => (
+          <div
+            key={item.label}
+            className="flex items-center gap-2 px-1.5 py-1.5 text-[9px]"
+            style={{
+              background: item.active ? 'var(--pv-primary-soft)' : 'transparent',
+              color: item.active ? 'var(--pv-primary)' : 'var(--pv-fg)',
+              borderRadius: 'var(--pv-radius-sm)',
+            }}
+          >
+            <item.icon size={11} />
+            <span className="flex-1 font-medium">{item.label}</span>
+            {item.active && <span className="text-[8px]">↵</span>}
+          </div>
+        ))}
+        <div className="mt-1 px-1.5 py-1 text-[7.5px] font-semibold uppercase pv-muted" style={{ letterSpacing: '0.12em', borderTop: '1px solid var(--pv-line)' }}>
+          命令
+        </div>
+        {[
+          { label: '打开组件库', icon: Command },
+          { label: '切换设计风格', icon: Settings },
+        ].map((item) => (
+          <div key={item.label} className="flex items-center gap-2 px-1.5 py-1.5 text-[9px]">
+            <item.icon size={11} style={{ color: 'var(--pv-muted)' }} />
+            <span className="flex-1">{item.label}</span>
+            <ChevronRight size={9} style={{ color: 'var(--pv-muted)' }} />
+          </div>
+        ))}
+      </div>
+      <div
+        className="flex items-center justify-between px-2.5 py-1.5 text-[7.5px] pv-muted"
+        style={{ background: 'var(--pv-surface-2)', borderTop: '1px solid var(--pv-line)' }}
+      >
+        <span>↑ ↓ 导航</span>
+        <span>↵ 打开</span>
+        <span>⌘ K 唤起</span>
       </div>
     </div>
   ),

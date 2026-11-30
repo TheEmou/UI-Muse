@@ -4,10 +4,13 @@ import {
   Check,
   ChevronDown,
   Clock,
+  Folder,
+  FolderOpen,
   Image as ImageIcon,
   LayoutGrid,
   Minus,
   Palette,
+  Plus,
   Search,
   Settings,
   Star,
@@ -548,6 +551,186 @@ export const generalPreviews: Record<string, () => JSX.Element> = {
         ))}
         <span className="ml-auto text-[8px] pv-muted">6A5BFF</span>
       </div>
+    </div>
+  ),
+
+  inputnumber: () => (
+    <div className="w-[210px] space-y-3">
+      <div className="space-y-1">
+        <div className="text-[9px] pv-muted">购买数量</div>
+        <div className="pv-field pv-field--focus justify-between" style={{ padding: '4px 5px' }}>
+          <span
+            className="flex h-6 w-7 items-center justify-center"
+            style={{ borderRight: '1px solid var(--pv-line)' }}
+          >
+            <Minus size={11} style={{ color: 'var(--pv-muted)' }} />
+          </span>
+          <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--pv-fg)' }}>
+            12
+          </span>
+          <span
+            className="flex h-6 w-7 items-center justify-center"
+            style={{ borderLeft: '1px solid var(--pv-line)', color: 'var(--pv-primary)' }}
+          >
+            <Plus size={11} />
+          </span>
+        </div>
+      </div>
+      <div className="space-y-1">
+        <div className="text-[9px] pv-muted">预算上限</div>
+        <div className="pv-field justify-between">
+          <span className="flex items-center gap-1.5" style={{ color: 'var(--pv-fg)' }}>
+            <span className="pv-muted">¥</span> 8,000.00
+          </span>
+          <span className="pv-chip" style={{ padding: '0 5px', fontSize: 8 }}>元</span>
+        </div>
+        <div className="flex justify-between text-[8px] pv-muted">
+          <span>范围 0 – 99,999</span>
+          <span>保留 2 位小数</span>
+        </div>
+      </div>
+    </div>
+  ),
+
+  combobox: () => (
+    <div className="w-[222px]">
+      <div className="pv-field pv-field--focus justify-between">
+        <span className="flex items-center gap-1.5" style={{ color: 'var(--pv-fg)' }}>
+          <Search size={11} style={{ color: 'var(--pv-muted)' }} /> Tr
+          <span className="h-3 w-px" style={{ background: 'var(--pv-primary)' }} />
+        </span>
+        <ChevronDown size={12} />
+      </div>
+      <div className="pv-pop mt-1.5 overflow-hidden">
+        <div className="px-2 py-1 text-[8px] pv-muted" style={{ background: 'var(--pv-surface-2)' }}>
+          匹配 3 项
+        </div>
+        {[
+          { label: 'Tree', meta: '组件', active: true },
+          { label: 'TreeSelect', meta: '组件', active: false },
+          { label: 'Trending Up', meta: '命令', active: false },
+        ].map((item) => (
+          <div
+            key={item.label}
+            className="flex items-center gap-2 px-2 py-1.5 text-[9.5px]"
+            style={{
+              background: item.active ? 'var(--pv-primary-soft)' : 'transparent',
+              color: item.active ? 'var(--pv-primary)' : 'var(--pv-fg)',
+              borderTop: '1px solid var(--pv-line)',
+            }}
+          >
+            <Folder size={10} />
+            <span className="flex-1 font-medium">{item.label}</span>
+            <span className="text-[8px] pv-muted">{item.meta}</span>
+            {item.active && <Check size={10} />}
+          </div>
+        ))}
+      </div>
+    </div>
+  ),
+
+  treeselect: () => (
+    <div className="w-[226px]">
+      <div className="pv-field pv-field--focus justify-between">
+        <span className="flex items-center gap-1.5 truncate" style={{ color: 'var(--pv-fg)' }}>
+          <FolderOpen size={11} style={{ color: 'var(--pv-primary)' }} />
+          设计系统 / 基础组件
+        </span>
+        <ChevronDown size={12} />
+      </div>
+      <div className="pv-pop mt-1.5 space-y-0.5 p-1">
+        <div className="flex items-center gap-1.5 px-1.5 py-1 text-[9.5px] font-medium">
+          <ChevronDown size={10} />
+          <FolderOpen size={11} style={{ color: 'var(--pv-primary)' }} />
+          设计系统
+        </div>
+        {[
+          { label: '基础组件', active: true },
+          { label: '表单组件', active: false },
+          { label: '数据展示', active: false },
+        ].map((item) => (
+          <div
+            key={item.label}
+            className="ml-4 flex items-center gap-1.5 px-1.5 py-1 text-[9.5px]"
+            style={{
+              borderLeft: '1px solid var(--pv-line)',
+              background: item.active ? 'var(--pv-primary-soft)' : 'transparent',
+              color: item.active ? 'var(--pv-primary)' : 'var(--pv-muted)',
+              borderRadius: 'var(--pv-radius-sm)',
+            }}
+          >
+            <Folder size={10} />
+            <span className="flex-1">{item.label}</span>
+            {item.active && <Check size={10} />}
+          </div>
+        ))}
+      </div>
+    </div>
+  ),
+
+  cascader: () => (
+    <div className="w-[234px]">
+      <div className="pv-field pv-field--focus justify-between">
+        <span className="truncate" style={{ color: 'var(--pv-fg)' }}>浙江省 / 杭州市 / 西湖区</span>
+        <ChevronDown size={12} />
+      </div>
+      <div className="pv-pop mt-1.5 grid grid-cols-3 overflow-hidden">
+        {[
+          { title: '省份', items: ['浙江省', '江苏省', '上海市'], active: 0 },
+          { title: '城市', items: ['杭州市', '宁波市', '温州市'], active: 0 },
+          { title: '区县', items: ['西湖区', '上城区', '滨江区'], active: 0 },
+        ].map((column, columnIndex) => (
+          <div key={column.title} style={{ borderLeft: columnIndex === 0 ? 'none' : '1px solid var(--pv-line)' }}>
+            <div className="px-1.5 py-1 text-[8px] pv-muted" style={{ background: 'var(--pv-surface-2)' }}>
+              {column.title}
+            </div>
+            {column.items.map((item, itemIndex) => (
+              <div
+                key={item}
+                className="flex items-center justify-between px-1.5 py-1 text-[8.5px]"
+                style={{
+                  background: itemIndex === column.active ? 'var(--pv-primary-soft)' : 'transparent',
+                  color: itemIndex === column.active ? 'var(--pv-primary)' : 'var(--pv-fg)',
+                  borderTop: '1px solid var(--pv-line)',
+                }}
+              >
+                {item}
+                {itemIndex === column.active && <Check size={8} />}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  ),
+
+  collapse: () => (
+    <div className="pv-surface-box w-[226px] overflow-hidden">
+      {[
+        { title: '基础信息', open: true },
+        { title: '风格与变体', open: false },
+        { title: '发布设置', open: false },
+      ].map((item, index) => (
+        <div key={item.title} style={{ borderTop: index === 0 ? 'none' : '1px solid var(--pv-line)' }}>
+          <div className="flex items-center justify-between px-2.5 py-2 text-[10px] font-medium">
+            <span>{item.title}</span>
+            <ChevronDown
+              size={11}
+              style={{
+                color: item.open ? 'var(--pv-primary)' : 'var(--pv-muted)',
+                transform: item.open ? 'rotate(180deg)' : undefined,
+              }}
+            />
+          </div>
+          {item.open && (
+            <div className="space-y-1.5 px-2.5 pb-2.5 text-[8.5px] pv-muted">
+              <div className="flex justify-between"><span>标准名称</span><span style={{ color: 'var(--pv-fg)' }}>TreeSelect</span></div>
+              <div className="flex justify-between"><span>所属分类</span><span style={{ color: 'var(--pv-fg)' }}>表单 / 高级录入</span></div>
+              <div className="pv-track h-1"><div className="h-full" style={{ width: '68%', background: 'var(--pv-primary)' }} /></div>
+            </div>
+          )}
+        </div>
+      ))}
     </div>
   ),
 }

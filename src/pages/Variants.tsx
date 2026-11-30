@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, ChevronLeft, ChevronRight, Layers } from 'lucide-react'
 import type { PlatformScope, VariantFamily } from '@/types'
 import { variantFamilyLabels } from '@/types'
 import { designVariants } from '@/data/variants'
 import { componentMap } from '@/data/components'
+import { interactionMap } from '@/data/interactions'
 import { VariantPreview } from '@/components/preview'
 import { RecipeToggle } from '@/components/ui/RecipeToggle'
 import { CopyButton } from '@/components/ui/CopyButton'
@@ -58,7 +59,8 @@ function VariantRow({
           return (
             <article
               key={variant.id}
-              className="w-[286px] shrink-0 snap-start overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift sm:w-[300px]"
+              id={`variant-${variant.id}`}
+              className="w-[286px] scroll-mt-28 shrink-0 snap-start overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift sm:w-[300px]"
             >
               <div className="relative flex h-[192px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-3">
                 <div className="h-full w-[260px] overflow-hidden rounded-lg border border-line bg-surface">
@@ -101,6 +103,11 @@ function VariantRow({
                 >
                   查看 {component?.name} 详情 <ArrowRight size={9} />
                 </Link>
+                {variant.interactionId && (
+                  <Link to={`/interactions?interaction=${variant.interactionId}`} className="mt-1 flex items-center gap-1 text-[10px] text-accent hover:underline">
+                    关联交互：{interactionMap[variant.interactionId]?.name ?? variant.interactionId}
+                  </Link>
+                )}
               </div>
             </article>
           )
@@ -111,13 +118,30 @@ function VariantRow({
 }
 
 export function VariantsPage() {
-  const [scope, setScope] = useState<PlatformScope>('all')
-  const [family, setFamily] = useState<VariantFamily | 'all'>('all')
-  const [activeComponent, setActiveComponent] = useState<string>('')
+  const [params, setParams] = useSearchParams()
+  const paramScope = params.get('scope')
+  const scope: PlatformScope = paramScope === 'web' || paramScope === 'app' ? paramScope : 'all'
+  const paramFamily = params.get('family') as VariantFamily | null
+  const family = paramFamily && Object.prototype.hasOwnProperty.call(variantFamilyLabels, paramFamily) ? paramFamily : 'all'
+  const componentFilter = params.get('component') ?? ''
+  const targetVariant = params.get('variant') ?? ''
+  const [activeComponent, setActiveComponent] = useState(componentFilter)
+
+  const update = (patch: Record<string, string | undefined>) => {
+    const next = new URLSearchParams(params)
+    Object.entries(patch).forEach(([key, value]) => {
+      if (value) next.set(key, value)
+      else next.delete(key)
+    })
+    setParams(next, { replace: true })
+  }
 
   const grouped = useMemo(() => {
     const filtered = designVariants.filter(
-      (variant) => inScope(variant.platforms, scope) && (family === 'all' || variant.family === family),
+      (variant) =>
+        inScope(variant.platforms, scope) &&
+        (family === 'all' || variant.family === family) &&
+        (!componentFilter || variant.componentId === componentFilter),
     )
     const map = new Map<string, typeof designVariants>()
     filtered.forEach((variant) => {
@@ -126,7 +150,15 @@ export function VariantsPage() {
       map.set(variant.componentId, list)
     })
     return [...map.entries()]
-  }, [scope, family])
+  }, [scope, family, componentFilter])
+
+  useEffect(() => {
+    if (!targetVariant) return
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(`variant-${targetVariant}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [targetVariant, grouped])
 
   useEffect(() => {
     if (grouped.length && !grouped.some(([id]) => id === activeComponent)) {
@@ -167,9 +199,9 @@ export function VariantsPage() {
           </p>
         </div>
         <div className="flex flex-col items-end gap-2">
-          <ScopeSwitch value={scope} onChange={setScope} />
+          <ScopeSwitch value={scope} onChange={(next) => update({ scope: next === 'all' ? undefined : next, variant: undefined })} />
           <p className="text-[11px] text-faint">
-            {designVariants.length} 个变体 · {families.length} 个家族
+            {grouped.reduce((sum, [, list]) => sum + list.length, 0)} / {designVariants.length} 个变体 · {families.length} 个家族
           </p>
         </div>
       </div>
@@ -177,7 +209,8 @@ export function VariantsPage() {
       <div className="mt-6 flex flex-wrap items-center gap-1.5 border-b border-line pb-5">
         <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-faint">变体家族</span>
         <button
-          onClick={() => setFamily('all')}
+          onClick={() => update({ family: 'all', variant: undefined })}
+          aria-pressed={family === 'all'}
           className={cn(
             'rounded-full border px-2.5 py-1 text-[11.5px] transition',
             family === 'all'
@@ -195,7 +228,8 @@ export function VariantsPage() {
           return (
             <button
               key={id}
-              onClick={() => setFamily(id)}
+              onClick={() => update({ family: id, variant: undefined })}
+              aria-pressed={family === id}
               title={meta.desc}
               className={cn(
                 'rounded-full border px-2.5 py-1 text-[11.5px] transition',
@@ -213,6 +247,15 @@ export function VariantsPage() {
           <span className="ml-1 hidden text-[11px] text-faint lg:inline">{variantFamilyLabels[family].desc}</span>
         )}
       </div>
+
+      {componentFilter && (
+        <div className="mt-4 flex items-center gap-2 text-[12px] text-muted">
+          正在查看 {componentMap[componentFilter]?.name ?? componentFilter} 的变体
+          <button onClick={() => update({ component: undefined, variant: undefined })} className="rounded-full border border-line px-2 py-0.5 text-[10px] hover:text-accent">
+            查看全部组件
+          </button>
+        </div>
+      )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[184px_minmax(0,1fr)]">
         {/* 左侧组件竖向导航 */}

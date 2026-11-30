@@ -47,12 +47,6 @@ export function BrowsePage() {
     setParams(next, { replace: true })
   }
 
-  const toggleMulti = (key: 'platform' | 'style', value: string) => {
-    const current = key === 'platform' ? platforms : selectedStyles
-    const nextList = current.includes(value) ? current.filter((v) => v !== value) : [...current, value]
-    update({ [key]: nextList.join(',') || undefined })
-  }
-
   const filtered = useMemo(() => {
     const list = components.filter((component) => {
       if (category !== 'all' && component.category !== category) return false
@@ -73,7 +67,7 @@ export function BrowsePage() {
   }, [q, category, sub, platforms, complexity, sort])
 
   const activeFilterCount =
-    (category !== 'all' ? 1 : 0) + (sub ? 1 : 0) + (platforms.length ? 1 : 0) + selectedStyles.length + (complexity ? 1 : 0)
+    (category !== 'all' ? 1 : 0) + (sub ? 1 : 0) + (platforms.length ? 1 : 0) + (complexity ? 1 : 0)
 
   useEffect(() => {
     setVisible(12)
@@ -209,11 +203,13 @@ export function BrowsePage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-faint">风格</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-faint">预览风格</span>
+              <span className="text-[10.5px] text-faint">仅改变卡片皮肤，不减少结果</span>
               {designStyles.map((style) => (
                 <button
                   key={style.id}
-                  onClick={() => toggleMulti('style', style.id)}
+                  onClick={() => update({ style: selectedStyles[0] === style.id ? undefined : style.id })}
+                  aria-pressed={selectedStyles[0] === style.id}
                   className={cn(
                     'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] transition',
                     selectedStyles.includes(style.id)

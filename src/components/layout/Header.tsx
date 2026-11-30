@@ -7,6 +7,8 @@ import {
   Menu,
   MousePointerClick,
   Palette,
+  PanelsTopLeft,
+  ShieldCheck,
   Sparkles,
   Tags,
   Wand2,
@@ -23,6 +25,9 @@ const navItems = [
   { to: '/variants', label: '变体', icon: Layers },
   { to: '/interactions', label: '交互', icon: MousePointerClick },
   { to: '/styles', label: '风格', icon: Palette },
+  { to: '/states', label: '状态', icon: ShieldCheck },
+  { to: '/patterns', label: '页面', icon: PanelsTopLeft },
+  { to: '/guidelines', label: '指南', icon: Tags },
   { to: '/naming', label: '命名', icon: Tags },
 ]
 
@@ -46,7 +51,7 @@ export function Header() {
           </span>
         </Link>
 
-        <nav className="ml-3 hidden items-center gap-0.5 md:flex">
+        <nav className="ml-2 hidden items-center gap-0.5 xl:flex">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -68,7 +73,7 @@ export function Header() {
           <Link to="/wizard" className="hidden items-center gap-1.5 rounded-xl bg-accent px-3 py-2 text-[12px] font-semibold text-white transition hover:opacity-90 xl:inline-flex">
             <Wand2 size={13} /> 定调向导
           </Link>
-          <SearchBox className="hidden w-[220px] lg:block" />
+          <SearchBox className="hidden w-[200px] xl:block" />
           <Link
             to="/recipe"
             className="relative flex h-9 items-center gap-1.5 rounded-xl border border-line bg-elevated px-2.5 text-[11.5px] font-medium text-muted transition hover:text-accent"
@@ -99,19 +104,19 @@ export function Header() {
           <button
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="打开菜单"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-elevated text-muted md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-elevated text-muted xl:hidden"
           >
             {mobileOpen ? <X size={16} /> : <Menu size={16} />}
           </button>
         </div>
       </div>
 
-      <div className="shell pb-3 lg:hidden">
+      <div className="shell pb-3 xl:hidden">
         <SearchBox />
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-line bg-surface px-4 py-3 md:hidden">
+        <div className="border-t border-line bg-surface px-4 py-3 xl:hidden">
           <div className="grid grid-cols-2 gap-2">
             {navItems.map((item) => (
               <NavLink

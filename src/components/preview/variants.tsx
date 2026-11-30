@@ -22,6 +22,8 @@ import {
   User,
   X,
 } from 'lucide-react'
+import { designStyles } from '@/data/styles'
+import { designVariants } from '@/data/variants'
 
 const lines = (count = 3) =>
   Array.from({ length: count }).map((_, i) => (
@@ -808,7 +810,7 @@ export const variantPreviews: Record<string, () => JSX.Element> = {
       />
       <div className="absolute inset-x-0 bottom-0 p-2.5">
         <span className="rounded bg-white/20 px-1 py-0.5 text-[7px] font-medium text-white backdrop-blur-sm">专题</span>
-        <div className="mt-1 text-[11px] font-semibold text-white">八种气质，同一种组件</div>
+        <div className="mt-1 text-[11px] font-semibold text-white">{designStyles.length} 种气质，同一种组件</div>
         <div className="mt-0.5 text-[7.5px] text-white/80">12 个变体 · 3 分钟读完</div>
       </div>
     </div>
@@ -1136,7 +1138,7 @@ export const variantPreviews: Record<string, () => JSX.Element> = {
           ))}
         </div>
         <div className="mt-1.5 flex items-center justify-between border-t pt-1 text-[7px]" style={{ borderColor: 'var(--pv-line)' }}>
-          <span className="pv-muted">共 60 个变体</span>
+          <span className="pv-muted">共 {designVariants.length} 个变体</span>
           <span className="flex items-center gap-0.5" style={{ color: 'var(--pv-primary)' }}>
             查看全部 <ChevronRight size={7} />
           </span>
@@ -1731,6 +1733,294 @@ export const variantPreviews: Record<string, () => JSX.Element> = {
         加载更多 · 剩余 46 个
       </button>
       <div className="mt-1 text-center text-[7px] pv-muted">已展示 12 / 54</div>
+    </div>
+  ),
+
+  'select-async-search': () => (
+    <div className="w-[214px]">
+      <div className="pv-field pv-field--focus justify-between gap-1.5">
+        <Search size={9} style={{ color: 'var(--pv-muted)' }} />
+        <span className="flex-1 text-[8.5px]">按钮</span>
+        <span
+          className="pv-spin h-2.5 w-2.5 rounded-full"
+          style={{ border: '1.5px solid var(--pv-line)', borderTopColor: 'var(--pv-primary)' }}
+        />
+      </div>
+      <div className="pv-pop mt-1.5 overflow-hidden">
+        <div className="px-2 py-1 text-[7px] pv-muted">远程匹配 · 12 个结果</div>
+        {['按钮 Button', '按钮组 Button Group', '悬浮按钮 FAB'].map((item, i) => (
+          <div
+            key={item}
+            className="flex items-center gap-1.5 px-2 py-1.5 text-[8px]"
+            style={{
+              borderTop: '1px solid var(--pv-line)',
+              background: i === 0 ? 'var(--pv-primary-soft)' : 'transparent',
+              color: i === 0 ? 'var(--pv-primary)' : 'var(--pv-fg)',
+            }}
+          >
+            <Search size={8} />
+            <span className="flex-1">{item}</span>
+            {i === 0 && <Check size={8} />}
+          </div>
+        ))}
+        <div className="px-2 py-1 text-right text-[7px]" style={{ borderTop: '1px solid var(--pv-line)', color: 'var(--pv-primary)' }}>
+          清除关键词
+        </div>
+      </div>
+    </div>
+  ),
+
+  'datepicker-presets': () => (
+    <div className="w-[214px]">
+      <div className="pv-field justify-between">
+        <span className="text-[8px]">2026.11.04 – 2026.11.10</span>
+        <ChevronDown size={8} />
+      </div>
+      <div className="pv-pop mt-1.5 p-1.5">
+        <div className="flex gap-1 overflow-hidden">
+          {['今天', '昨天', '近7天', '本月'].map((preset, i) => (
+            <span
+              key={preset}
+              className="flex-1 whitespace-nowrap px-1 py-1 text-center text-[7px]"
+              style={{
+                borderRadius: 'var(--pv-radius-sm)',
+                background: i === 2 ? 'var(--pv-primary)' : 'var(--pv-surface-2)',
+                color: i === 2 ? 'var(--pv-on-primary)' : 'var(--pv-muted)',
+              }}
+            >
+              {preset}
+            </span>
+          ))}
+        </div>
+        <div className="mt-1.5 flex items-center justify-between px-0.5 text-[7.5px]">
+          <ChevronLeft size={8} />
+          <span className="font-medium">2026 年 11 月</span>
+          <ChevronRight size={8} />
+        </div>
+        <div className="mt-1 grid grid-cols-7 gap-y-1 text-center text-[7px]">
+          {['一', '二', '三', '四', '五', '六', '日'].map((day) => (
+            <span key={day} className="pv-muted">{day}</span>
+          ))}
+          {Array.from({ length: 14 }).map((_, i) => {
+            const selected = i === 3 || i === 9
+            const inRange = i > 3 && i < 9
+            return (
+              <span
+                key={i}
+                className="mx-auto flex h-4 w-4 items-center justify-center"
+                style={{
+                  borderRadius: 'var(--pv-radius-sm)',
+                  background: selected ? 'var(--pv-primary)' : inRange ? 'var(--pv-primary-soft)' : 'transparent',
+                  color: selected ? 'var(--pv-on-primary)' : 'var(--pv-fg)',
+                }}
+              >
+                {i + 3}
+              </span>
+            )
+          })}
+        </div>
+        <div className="mt-1 border-t pt-1 text-center text-[7px] pv-link" style={{ borderColor: 'var(--pv-line)' }}>
+          自定义日期
+        </div>
+      </div>
+    </div>
+  ),
+
+  'form-inline-validation': () => (
+    <div className="pv-panel w-[222px] space-y-2 p-2.5">
+      <div className="text-[9px] font-semibold">创建组件</div>
+      <div>
+        <div className="mb-1 text-[7.5px] pv-muted">组件名称</div>
+        <div className="pv-field" style={{ padding: '4px 6px', fontSize: 8 }}>DatePicker</div>
+        <div className="mt-1 flex items-center gap-1 text-[7px]" style={{ color: 'var(--pv-primary)' }}>
+          <Check size={8} /> 名称可用
+        </div>
+      </div>
+      <div>
+        <div className="mb-1 text-[7.5px] pv-muted">组件标识</div>
+        <div className="pv-field justify-between" style={{ padding: '4px 6px', fontSize: 8, borderColor: 'var(--pv-primary)' }}>
+          <span>Date Picker</span>
+          <Info size={8} style={{ color: 'var(--pv-primary)' }} />
+        </div>
+        <div className="mt-1 text-[7px]" style={{ color: 'var(--pv-primary)' }}>只能包含字母、数字和连字符</div>
+      </div>
+      <div className="flex justify-end gap-1.5">
+        <span className="pv-btn pv-btn--ghost" style={{ padding: '3px 8px', fontSize: 7.5 }}>取消</span>
+        <span className="pv-btn" style={{ padding: '3px 8px', fontSize: 7.5 }}>创建</span>
+      </div>
+    </div>
+  ),
+
+  'form-autosave': () => (
+    <div className="w-[216px] space-y-2">
+      <div className="flex items-center justify-between">
+        <span className="text-[9px] font-semibold">编辑组件说明</span>
+        <span className="flex items-center gap-1 text-[7px] pv-muted">
+          <span
+            className="pv-spin h-2 w-2 rounded-full"
+            style={{ border: '1px solid var(--pv-line)', borderTopColor: 'var(--pv-primary)' }}
+          />
+          保存中…
+        </span>
+      </div>
+      <div className="pv-field pv-field--focus min-h-[58px] p-2 text-[8px] leading-3.5">
+        用于选择日期或日期区间的表单组件，支持快捷范围与自定义选择。
+      </div>
+      <div className="flex items-center justify-between text-[7px] pv-muted">
+        <span>草稿已保存 · 14:32</span>
+        <span className="pv-chip" style={{ padding: '1px 4px', fontSize: 6.5 }}>自动保存</span>
+      </div>
+      <div className="pv-rule" />
+      <div className="flex items-center justify-between text-[7px] pv-muted">
+        <span>上次保存成功</span>
+        <span>离线内容会保留在本机</span>
+      </div>
+    </div>
+  ),
+
+  'drawer-push': () => (
+    <div
+      className="relative w-[224px] overflow-hidden"
+      style={{ height: 146, background: 'var(--pv-surface-2)', border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-lg)' }}
+    >
+      <div className="absolute inset-y-0 left-0 z-10 w-[86px] p-2" style={{ background: 'var(--pv-surface)', boxShadow: 'var(--pv-shadow-lg)' }}>
+        <div className="mb-2 flex items-center justify-between text-[8px] font-semibold">
+          组件库 <X size={8} />
+        </div>
+        {['全部组件', '我的收藏', '最近浏览'].map((item, i) => (
+          <div key={item} className={`pv-nav-item mx-0 my-0.5 text-[7.5px] ${i === 0 ? 'pv-nav-item--active' : ''}`}>
+            <LayoutDashboard size={8} /> {item}
+          </div>
+        ))}
+      </div>
+      <div className="absolute inset-y-0 left-[86px] right-0 p-2" style={{ background: 'var(--pv-surface)' }}>
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-[8px] font-semibold">全部组件</span>
+          <Search size={8} />
+        </div>
+        {['Button', 'DatePicker', 'Modal'].map((name) => (
+          <div key={name} className="mb-1.5 flex items-center gap-1.5 p-1.5" style={{ border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-sm)' }}>
+            <span className="h-5 w-5" style={{ background: 'var(--pv-primary-soft)', borderRadius: 'var(--pv-radius-sm)' }} />
+            <span className="text-[7.5px]">{name}</span>
+          </div>
+        ))}
+        <p className="mt-1 text-[6.5px] pv-muted">主页面右移 · 点击遮罩关闭</p>
+      </div>
+    </div>
+  ),
+
+  'modal-stacked': () => (
+    <div
+      className="relative flex w-[214px] items-center justify-center overflow-hidden"
+      style={{ height: 154, background: 'var(--pv-surface-2)', border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-lg)' }}
+    >
+      <div
+        className="pv-demo-stack absolute w-[138px] p-2 text-center"
+        style={{ background: 'var(--pv-surface)', border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius)', opacity: 0.55, transform: 'scale(.86)' }}
+      >
+        <div className="text-[8px] font-semibold">发布组件？</div>
+        <div className="mt-1 text-[6.5px] pv-muted">父级确认保留</div>
+      </div>
+      <div
+        className="pv-panel absolute w-[156px] p-2.5 text-center"
+        style={{ boxShadow: 'var(--pv-shadow-lg)', transform: 'translate(5px, 7px)' }}
+      >
+        <span className="mx-auto flex h-6 w-6 items-center justify-center rounded-full" style={{ background: 'var(--pv-primary-soft)' }}>
+          <Info size={10} style={{ color: 'var(--pv-primary)' }} />
+        </span>
+        <div className="mt-1.5 text-[8.5px] font-semibold">选择通知方式</div>
+        <p className="mt-0.5 text-[7px] pv-muted">仅通知关注该组件的成员</p>
+        <div className="mt-2 flex justify-center gap-1">
+          <span className="pv-chip" style={{ fontSize: 6.5 }}>站内消息</span>
+          <span className="pv-chip" style={{ fontSize: 6.5 }}>邮件</span>
+        </div>
+        <div className="mt-2 flex gap-1">
+          <span className="pv-btn pv-btn--ghost flex-1" style={{ padding: '2px 0', fontSize: 7 }}>返回</span>
+          <span className="pv-btn flex-1" style={{ padding: '2px 0', fontSize: 7 }}>确认发布</span>
+        </div>
+      </div>
+    </div>
+  ),
+
+  'notification-grouped': () => (
+    <div className="w-[218px] space-y-1.5">
+      <div className="pv-pop overflow-hidden">
+        <div className="flex items-center gap-1.5 px-2 py-1.5">
+          <span className="pv-avatar h-5 w-5 text-[7px]">UI</span>
+          <div className="flex-1">
+            <div className="text-[8px] font-semibold">UI Muse</div>
+            <div className="text-[6.5px] pv-muted">3 条新通知 · 刚刚</div>
+          </div>
+          <span className="pv-chip" style={{ padding: '1px 4px', fontSize: 6.5 }}>3</span>
+          <ChevronDown size={8} />
+        </div>
+        <div className="space-y-1 px-2 py-1.5" style={{ borderTop: '1px solid var(--pv-line)' }}>
+          {['你的变体已通过审核', '新增 9 个组件变体', '本周已有 12 次收藏'].map((text) => (
+            <div key={text} className="flex items-center gap-1.5 text-[7px]">
+              <span className="h-1 w-1 shrink-0 rounded-full" style={{ background: 'var(--pv-primary)' }} />
+              <span className="flex-1">{text}</span>
+              <span className="text-[6px] pv-muted">已读</span>
+            </div>
+          ))}
+        </div>
+        <div className="py-1 text-center text-[6.5px]" style={{ borderTop: '1px solid var(--pv-line)', color: 'var(--pv-primary)' }}>
+          全部标为已读
+        </div>
+      </div>
+      <div className="pv-pop flex items-center gap-1.5 px-2 py-1.5 opacity-60">
+        <span className="pv-avatar h-5 w-5 text-[7px]">F</span>
+        <div className="flex-1">
+          <div className="text-[8px] font-semibold">设计规范</div>
+          <div className="text-[6.5px] pv-muted">2 条通知 · 1 小时前</div>
+        </div>
+        <ChevronRight size={8} />
+      </div>
+    </div>
+  ),
+
+  'skeleton-content-match': () => (
+    <div className="w-[218px] space-y-2">
+      <div className="pv-panel p-2.5">
+        <div className="flex gap-2">
+          <div className="pv-skel pv-pulse h-10 w-10 shrink-0" />
+          <div className="flex-1 space-y-1.5 pt-0.5">
+            <div className="pv-skel pv-pulse h-2.5 w-[58%]" />
+            <div className="pv-skel pv-pulse h-1.5 w-[82%]" />
+            <div className="pv-skel pv-pulse h-1.5 w-[36%]" />
+          </div>
+        </div>
+        <div className="pv-skel pv-pulse mt-2.5 h-12 w-full" />
+        <div className="mt-2 flex items-center justify-between">
+          <div className="flex gap-1">
+            <div className="pv-skel pv-pulse h-4 w-10" />
+            <div className="pv-skel pv-pulse h-4 w-10" />
+          </div>
+          <div className="pv-skel pv-pulse h-5 w-14" />
+        </div>
+      </div>
+      <div className="flex items-center justify-between px-0.5 text-[6.5px] pv-muted">
+        <span>骨架与真实卡片共用布局尺寸</span>
+        <span>加载后原位替换</span>
+      </div>
+    </div>
+  ),
+
+  'empty-recovery-action': () => (
+    <div
+      className="pv-panel flex w-[218px] flex-col items-center px-4 py-4 text-center"
+      style={{ boxShadow: 'var(--pv-shadow)' }}
+    >
+      <span className="flex h-11 w-11 items-center justify-center rounded-full" style={{ background: 'var(--pv-primary-soft)' }}>
+        <Search size={18} style={{ color: 'var(--pv-primary)' }} />
+      </span>
+      <div className="mt-2 text-[10px] font-semibold">没有找到匹配的组件</div>
+      <p className="mt-1 text-[7.5px] leading-3.5 pv-muted">当前筛选「表单 + Web」没有结果，清除筛选后可查看全部组件。</p>
+      <span className="pv-btn mt-2.5" style={{ padding: '4px 12px', fontSize: 8 }}>
+        清除筛选
+      </span>
+      <div className="mt-1.5 flex items-center gap-1 text-[7px] pv-link">
+        <SlidersHorizontal size={8} /> 调整筛选条件
+      </div>
     </div>
   ),
 }

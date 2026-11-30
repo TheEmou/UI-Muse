@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowUpRight, Check, ChevronRight, Copy, Heart, Info, Sparkles } from 'lucide-react'
 import { ComponentPreview } from '@/components/preview'
-import { VariantPreview, InteractionPreview } from '@/components/preview'
+import { VariantPreview } from '@/components/preview'
+import { InteractionDemo } from '@/components/preview/InteractionDemo'
 import { ComponentCard } from '@/components/ui/ComponentCard'
 import { CopyButton } from '@/components/ui/CopyButton'
 import { RecipeToggle } from '@/components/ui/RecipeToggle'
@@ -24,16 +25,14 @@ export function ComponentDetailPage() {
   const [copied, setCopied] = useState(false)
   const favorites = useAppStore((s) => s.favorites)
   const toggleFavorite = useAppStore((s) => s.toggleFavorite)
-  const pushRecent = useAppStore((s) => s.pushRecent)
 
   useEffect(() => {
     if (component) {
-      pushRecent(component.id)
       setActiveStyle(designStyles[0].id)
       setPreviewMode('style')
       setActiveVariantId('')
     }
-  }, [component, pushRecent])
+  }, [component])
 
   const namingRows = useMemo(() => (component ? namingOf(component) : []), [component])
 
@@ -285,7 +284,9 @@ export function ComponentDetailPage() {
                       <td className="px-4 py-2.5 text-muted">{row.label}</td>
                       <td className="px-4 py-2.5 font-mono text-[12.5px] text-ink">{row.value}</td>
                       <td className="px-4 py-2.5">
-                        {row.absent ? (
+                        {row.status === 'unknown' ? (
+                          <span className="italic text-faint">待核验</span>
+                        ) : row.absent ? (
                           <span className="text-faint">该体系无对应组件</span>
                         ) : row.differs ? (
                           <span className="text-amber-600 dark:text-amber-400">命名差异</span>
@@ -362,6 +363,14 @@ export function ComponentDetailPage() {
             </section>
           )}
 
+          <section className="rounded-2xl border border-dashed border-line p-4">
+            <p className="label-xs">组件状态</p>
+            <p className="mt-2 text-[11.5px] leading-5 text-muted">聚焦、加载、错误与空状态应有明确反馈，不能只画默认样式。</p>
+            <Link to={`/states?category=${component.category}`} className="mt-2 inline-flex items-center gap-1 text-[11px] text-accent hover:underline">
+              查看适用状态矩阵 <ArrowUpRight size={11} />
+            </Link>
+          </section>
+
           <section className="rounded-2xl border border-line bg-surface p-4">
             <div className="flex items-center justify-between">
               <p className="label-xs">当前风格配色</p>
@@ -401,7 +410,7 @@ export function ComponentDetailPage() {
           <p className="text-[12px] text-muted">
             上方「形态变体」可逐一切换查看；想横向对比同组件的全部形态？
           </p>
-          <Link to="/variants" className="flex items-center gap-1 text-[12px] text-accent hover:underline">
+          <Link to={`/variants?component=${component.id}`} className="flex items-center gap-1 text-[12px] text-accent hover:underline">
             去变体库对比 <ArrowUpRight size={12} />
           </Link>
         </section>
@@ -415,8 +424,7 @@ export function ComponentDetailPage() {
               <h2 className="section-title mt-2">常见交互搭配</h2>
               <p className="mt-1.5 text-[12.5px] text-muted">触发条件、反馈与参数都写明，可直接复制给 AI。</p>
             </div>
-            <Link to="/interactions" className="text-[12px] text-muted hover:text-accent">
-              交互库 →
+            <Link to="/interactions" className="text-[12px] text-muted hover:text-accent">              交互库 →
             </Link>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -424,7 +432,7 @@ export function ComponentDetailPage() {
               <article key={item.id} className="overflow-hidden rounded-2xl border border-line bg-surface">
                 <div className="relative flex h-[220px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-3">
                   <div className="h-full w-full max-w-[260px] overflow-hidden rounded-lg border border-line bg-surface">
-                    <InteractionPreview id={item.id} styleId={style.id} />
+                    <InteractionDemo id={item.id} styleId={style.id} />
                   </div>
                   <span className="absolute left-2 top-2 rounded bg-canvas/75 px-1.5 py-0.5 text-[9.5px] text-ink/70 backdrop-blur-sm">
                     {interactionCategoryLabels[item.category]}

@@ -1,0 +1,3 @@
+[data-paused='true'] [class*='pv-demo-'] {
+  animation-play-state: paused !important;
+}

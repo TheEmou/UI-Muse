@@ -16,15 +16,56 @@ export type PlatformScope = 'all' | 'web' | 'app'
 
 export type SystemId = 'antd' | 'element' | 'material' | 'arco' | 'tdesign' | 'apple'
 
-export interface NamingEntry {
-  system: SystemId
-  label: string
-  short: string
-}
-
 export interface ComponentVariant {
   styleId: string
   features?: string[]
+}
+
+export type ComponentStateId =
+  | 'default'
+  | 'hover'
+  | 'focus'
+  | 'pressed'
+  | 'disabled'
+  | 'loading'
+  | 'error'
+  | 'empty'
+  | 'selected'
+
+export interface ComponentStatePattern {
+  id: ComponentStateId
+  name: string
+  nameEn: string
+  description: string
+  feedback: string
+  accessibility: string
+  appliesTo: CategoryId[]
+  avoid: string
+}
+
+export interface PagePattern {
+  id: string
+  name: string
+  nameEn: string
+  summary: string
+  layout: string
+  componentIds: string[]
+  stateIds: ComponentStateId[]
+  platforms: Platform[]
+  bestFor: string[]
+  avoid: string
+}
+
+export type GuidelineCategory = 'accessibility' | 'mistake' | 'platform'
+
+export interface Guideline {
+  id: string
+  title: string
+  category: GuidelineCategory
+  summary: string
+  recommendation: string
+  relatedComponentIds: string[]
+  severity: 'high' | 'medium' | 'low'
 }
 
 export interface UIComponent {
@@ -40,7 +81,7 @@ export interface UIComponent {
   description: string
   useCases: string[]
   relatedComponents: string[]
-  /** 其他设计体系里的叫法，缺省时回退为标准名 */
+  /** 其他设计体系里的叫法，缺省表示待核验 */
   naming?: Partial<Record<SystemId, string>>
   /** 详情页展示的该组件要点 */
   anatomy?: string[]
@@ -60,10 +101,36 @@ export interface Category {
   children: CategoryChild[]
 }
 
+export interface StyleTokens {
+  radius: string
+  radiusSm: string
+  radiusLg: string
+  borderWidth: string
+  surface: string
+  surface2: string
+  line: string
+  fg: string
+  muted: string
+  primary: string
+  primarySoft: string
+  onPrimary: string
+  shadow: string
+  shadowLg: string
+  buttonBg: string
+  buttonFg: string
+  shadowButton: string
+  fieldShadow: string
+  blur: string
+  font: string
+  fontHead: string
+  letterSpacing: string
+}
+
 export interface DesignStyle {
   id: string
   name: string
   nameEn: string
+  category: 'system' | 'aesthetic' | 'tone'
   tagline: string
   description: string
   features: string[]
@@ -75,19 +142,20 @@ export interface DesignStyle {
     surface: string
     text: string
   }
+  tokens: StyleTokens
+  accessibility: 'AA' | 'AA-large' | 'review'
+  motion: 'minimal' | 'subtle' | 'expressive'
+  platforms: Platform[]
+  bestFor: string[]
+  avoid: string
   representatives: string[]
   fontHint: string
   /** 预览画布的渐变底 */
   stage: string
 }
 
-export interface SortOption {
-  id: 'default' | 'name' | 'category'
-  label: string
-}
-
 /** 变体家族：按「变的是什么」分类，避免把配色差异也算成变体 */
-export type VariantFamily = 'shape' | 'container' | 'density' | 'motion'
+export type VariantFamily = 'shape' | 'container' | 'density' | 'motion' | 'state' | 'context'
 
 /** 形态变体：同一组件在交互与形态上的不同做法（区别于配色/圆角这类风格差异） */
 export interface DesignVariant {
@@ -103,6 +171,8 @@ export interface DesignVariant {
   family: VariantFamily
   /** 是否为带演示动效的变体 */
   animated?: boolean
+  /** 对应的跨组件交互模式，避免两份内容互相矛盾 */
+  interactionId?: string
 }
 
 export const variantFamilyLabels: Record<VariantFamily, { name: string; nameEn: string; desc: string }> = {
@@ -126,6 +196,16 @@ export const variantFamilyLabels: Record<VariantFamily, { name: string; nameEn: 
     nameEn: 'Motion',
     desc: '滚动隐藏、折叠、吸附、循环 —— 改变组件随操作如何响应。',
   },
+  state: {
+    name: '组件状态',
+    nameEn: 'State',
+    desc: '加载、错误、禁用、选中 —— 改变组件在当前时刻的表达。',
+  },
+  context: {
+    name: '使用语境',
+    nameEn: 'Context',
+    desc: '确认、右键、验证码 —— 改变组件为特定任务服务的语义。',
+  },
 }
 
 export type InteractionCategory = 'scroll' | 'gesture' | 'transition' | 'feedback'
@@ -142,6 +222,9 @@ export interface InteractionPattern {
   params: string
   bestFor: string[]
   avoid: string
+  cancellation: string
+  keyboardAlternative: string
+  reducedMotion: string
   relatedComponentIds: string[]
 }
 
