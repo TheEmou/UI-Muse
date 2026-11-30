@@ -1,4 +1,5 @@
 import type { InteractionPattern, PlatformScope, RecipeState } from '@/types'
+import { variantFamilyLabels } from '@/types'
 import { componentMap } from '@/data/components'
 import { getStyle } from '@/data/styles'
 import { variantMap } from '@/data/variants'
@@ -68,6 +69,7 @@ const variantSection = (ids: string[]) => {
       const component = componentMap[variant.componentId]
       return [
         `### ${index + 1}. ${component?.name ?? variant.componentId} · ${variant.name}（${variant.nameEn}）`,
+        `- 家族：${variantFamilyLabels[variant.family].name}（${variantFamilyLabels[variant.family].nameEn}）`,
         `- 形态：${variant.summary}`,
         `- 特征：${variant.features.join('；')}`,
         `- 交互：${variant.behaviors.join('；')}`,

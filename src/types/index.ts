@@ -86,6 +86,9 @@ export interface SortOption {
   label: string
 }
 
+/** 变体家族：按「变的是什么」分类，避免把配色差异也算成变体 */
+export type VariantFamily = 'shape' | 'container' | 'density' | 'motion'
+
 /** 形态变体：同一组件在交互与形态上的不同做法（区别于配色/圆角这类风格差异） */
 export interface DesignVariant {
   id: string
@@ -97,8 +100,32 @@ export interface DesignVariant {
   behaviors: string[]
   tags: string[]
   platforms: Platform[]
+  family: VariantFamily
   /** 是否为带演示动效的变体 */
   animated?: boolean
+}
+
+export const variantFamilyLabels: Record<VariantFamily, { name: string; nameEn: string; desc: string }> = {
+  shape: {
+    name: '形态与位置',
+    nameEn: 'Shape & Position',
+    desc: '贴边、悬浮、凸起、纯图标 —— 改变组件在界面里的物理形态。',
+  },
+  container: {
+    name: '承载方式',
+    nameEn: 'Container',
+    desc: '列表、宫格、半屏、全屏 —— 改变内容被装在什么样的容器里。',
+  },
+  density: {
+    name: '信息密度',
+    nameEn: 'Density',
+    desc: '卡片化、双行、分组、展开 —— 改变一屏能看到多少信息。',
+  },
+  motion: {
+    name: '动态行为',
+    nameEn: 'Motion',
+    desc: '滚动隐藏、折叠、吸附、循环 —— 改变组件随操作如何响应。',
+  },
 }
 
 export type InteractionCategory = 'scroll' | 'gesture' | 'transition' | 'feedback'

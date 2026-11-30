@@ -719,6 +719,66 @@
   animation: pv-toast 4.6s ease infinite;
 }
 
+@keyframes pv-banner {
+  0%,
+  8% {
+    transform: translateY(-130%);
+    opacity: 0;
+  }
+  22%,
+  64% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: translateY(-130%);
+    opacity: 0;
+  }
+}
+
+.pv-demo-banner {
+  animation: pv-banner 5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes pv-rail {
+  0%,
+  16% {
+    width: 54px;
+  }
+  42%,
+  72% {
+    width: 132px;
+  }
+  92%,
+  100% {
+    width: 54px;
+  }
+}
+
+.pv-demo-rail {
+  animation: pv-rail 6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes pv-hscroll {
+  0%,
+  14% {
+    transform: translateX(0);
+  }
+  52%,
+  74% {
+    transform: translateX(-46px);
+  }
+  94%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.pv-demo-hscroll {
+  animation: pv-hscroll 6s ease-in-out infinite;
+}
+
 @keyframes pv-endless {
   from {
     transform: translateY(0);

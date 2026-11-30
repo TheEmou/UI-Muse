@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Layers } from 'lucide-react'
-import type { PlatformScope } from '@/types'
+import { ArrowRight, ChevronLeft, ChevronRight, Layers } from 'lucide-react'
+import type { PlatformScope, VariantFamily } from '@/types'
+import { variantFamilyLabels } from '@/types'
 import { designVariants } from '@/data/variants'
-import { componentMap, components } from '@/data/components'
+import { componentMap } from '@/data/components'
 import { VariantPreview } from '@/components/preview'
 import { RecipeToggle } from '@/components/ui/RecipeToggle'
 import { CopyButton } from '@/components/ui/CopyButton'
@@ -17,16 +18,142 @@ const inScope = (platforms: string[], scope: PlatformScope) => {
   return platforms.includes('ios') || platforms.includes('android')
 }
 
+const families = Object.keys(variantFamilyLabels) as VariantFamily[]
+
+function VariantRow({
+  componentId,
+  variants,
+}: {
+  componentId: string
+  variants: typeof designVariants
+}) {
+  const scroller = useRef<HTMLDivElement>(null)
+  const scroll = (direction: 1 | -1) => {
+    scroller.current?.scrollBy({ left: direction * 320, behavior: 'smooth' })
+  }
+
+  return (
+    <div className="group relative">
+      <button
+        onClick={() => scroll(-1)}
+        aria-label="向左滚动"
+        className="absolute -left-3 top-[92px] z-10 hidden h-7 w-7 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-card transition hover:text-accent lg:flex"
+      >
+        <ChevronLeft size={13} />
+      </button>
+      <button
+        onClick={() => scroll(1)}
+        aria-label="向右滚动"
+        className="absolute -right-3 top-[92px] z-10 hidden h-7 w-7 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-card transition hover:text-accent lg:flex"
+      >
+        <ChevronRight size={13} />
+      </button>
+
+      <div
+        ref={scroller}
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {variants.map((variant) => {
+          const component = componentMap[componentId]
+          return (
+            <article
+              key={variant.id}
+              className="w-[286px] shrink-0 snap-start overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift sm:w-[300px]"
+            >
+              <div className="relative flex h-[178px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-3">
+                <div className="h-full w-[260px] overflow-hidden rounded-lg border border-line bg-surface">
+                  <VariantPreview id={variant.id} styleId="business" scale={1.02} />
+                </div>
+                {variant.animated && (
+                  <span className="absolute right-2 top-2 rounded bg-accent/90 px-1.5 py-0.5 text-[9px] font-semibold text-white">
+                    动效
+                  </span>
+                )}
+                <span className="absolute left-2 top-2 rounded bg-canvas/75 px-1.5 py-0.5 text-[9px] text-ink/60 backdrop-blur-sm">
+                  {variantFamilyLabels[variant.family].name}
+                </span>
+              </div>
+
+              <div className="p-3.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="truncate text-[13px] font-semibold text-ink">{variant.name}</h3>
+                    <p className="truncate font-mono text-[9.5px] text-faint">{variant.nameEn}</p>
+                  </div>
+                  <RecipeToggle kind="variant" id={variant.id} compact />
+                </div>
+                <p className="mt-1.5 line-clamp-2 min-h-[36px] text-[11px] leading-[18px] text-muted">
+                  {variant.summary}
+                </p>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 gap-1 overflow-hidden">
+                    {variant.tags.slice(0, 2).map((tag) => (
+                      <span key={tag} className="chip !px-1.5 !py-0.5 !text-[9.5px]">
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                  <CopyButton text={buildVariantPrompt(variant.id)} label="复制" className="!shrink-0" />
+                </div>
+                <Link
+                  to={`/component/${componentId}`}
+                  className="mt-2 flex items-center gap-1 text-[10px] text-faint transition hover:text-accent"
+                >
+                  查看 {component?.name} 详情 <ArrowRight size={9} />
+                </Link>
+              </div>
+            </article>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 export function VariantsPage() {
   const [scope, setScope] = useState<PlatformScope>('all')
-  const [activeComponent, setActiveComponent] = useState<'all' | string>('all')
+  const [family, setFamily] = useState<VariantFamily | 'all'>('all')
+  const [activeComponent, setActiveComponent] = useState<string>('')
 
-  const componentIds = useMemo(() => [...new Set(designVariants.map((v) => v.componentId))], [])
+  const grouped = useMemo(() => {
+    const filtered = designVariants.filter(
+      (variant) => inScope(variant.platforms, scope) && (family === 'all' || variant.family === family),
+    )
+    const map = new Map<string, typeof designVariants>()
+    filtered.forEach((variant) => {
+      const list = map.get(variant.componentId) ?? []
+      list.push(variant)
+      map.set(variant.componentId, list)
+    })
+    return [...map.entries()]
+  }, [scope, family])
 
-  const filtered = designVariants.filter(
-    (variant) =>
-      inScope(variant.platforms, scope) && (activeComponent === 'all' || variant.componentId === activeComponent),
-  )
+  useEffect(() => {
+    if (grouped.length && !grouped.some(([id]) => id === activeComponent)) {
+      setActiveComponent(grouped[0][0])
+    }
+  }, [grouped, activeComponent])
+
+  useEffect(() => {
+    const sections = document.querySelectorAll<HTMLElement>('[data-variant-section]')
+    if (!sections.length) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
+        if (visible) setActiveComponent(visible.target.getAttribute('data-variant-section') ?? '')
+      },
+      { rootMargin: '-96px 0px -65% 0px', threshold: 0 },
+    )
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [grouped])
+
+  const jumpTo = (componentId: string) => {
+    setActiveComponent(componentId)
+    document.getElementById(`variants-${componentId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   return (
     <div className="shell py-10">
@@ -35,139 +162,165 @@ export function VariantsPage() {
           <p className="label-xs">Shape Variants</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">形态变体库</h1>
           <p className="mt-3 text-[13.5px] leading-7 text-muted">
-            变体不是换配色，而是换做法。同样是底部标签栏，可以贴边横条，也可以做成悬浮胶囊、再让它随滚动隐藏。
-            这里把「同一组件不同形态 + 交互」的做法收在一起，直接看动效，不用靠文字想象。
+            变体不是换配色，而是换做法。同样是底部标签栏，可以贴边、可以悬浮成胶囊、还可以做成中心凸起或随滚动隐藏。
+            左侧按组件浏览，每行向右滑动看这个组件的全部形态。
           </p>
         </div>
-        <ScopeSwitch value={scope} onChange={setScope} />
+        <div className="flex flex-col items-end gap-2">
+          <ScopeSwitch value={scope} onChange={setScope} />
+          <p className="text-[11px] text-faint">
+            {designVariants.length} 个变体 · {families.length} 个家族
+          </p>
+        </div>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-1.5 border-b border-line pb-5">
-        <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-faint">组件</span>
+        <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-faint">变体家族</span>
         <button
-          onClick={() => setActiveComponent('all')}
+          onClick={() => setFamily('all')}
           className={cn(
             'rounded-full border px-2.5 py-1 text-[11.5px] transition',
-            activeComponent === 'all'
+            family === 'all'
               ? 'border-accent bg-accent-soft font-medium text-accent'
               : 'border-line text-muted hover:text-ink',
           )}
         >
-          全部（{designVariants.length}）
+          全部
         </button>
-        {componentIds.map((id) => {
-          const component = componentMap[id]
-          const count = designVariants.filter((v) => v.componentId === id).length
+        {families.map((id) => {
+          const meta = variantFamilyLabels[id]
+          const count = designVariants.filter(
+            (v) => v.family === id && inScope(v.platforms, scope),
+          ).length
           return (
             <button
               key={id}
-              onClick={() => setActiveComponent(id)}
+              onClick={() => setFamily(id)}
+              title={meta.desc}
               className={cn(
                 'rounded-full border px-2.5 py-1 text-[11.5px] transition',
-                activeComponent === id
+                family === id
                   ? 'border-accent bg-accent-soft font-medium text-accent'
                   : 'border-line text-muted hover:text-ink',
               )}
             >
-              {component?.name ?? id}（{count}）
+              {meta.name}
+              <span className="ml-1 text-[10px] opacity-60">{count}</span>
             </button>
           )
         })}
+        {family !== 'all' && (
+          <span className="ml-1 hidden text-[11px] text-faint lg:inline">{variantFamilyLabels[family].desc}</span>
+        )}
       </div>
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-2">
-        {filtered.map((variant) => {
-          const component = componentMap[variant.componentId]
-          return (
-            <article
-              key={variant.id}
-              className="group overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift"
-            >
-              <div className="relative flex h-[224px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-4">
-                <div className="h-full w-full max-w-[300px] overflow-hidden rounded-xl border border-line bg-surface shadow-card">
-                  <VariantPreview id={variant.id} styleId="business" scale={1.15} />
-                </div>
-                <span className="absolute left-3 top-3 flex items-center gap-1 rounded-md bg-canvas/75 px-1.5 py-0.5 text-[10px] font-medium text-ink/70 backdrop-blur-sm">
-                  <Layers size={10} />
-                  {component?.name ?? variant.componentId} · 变体
-                </span>
-                {variant.animated && (
-                  <span className="absolute right-3 top-3 rounded-md bg-accent/90 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                    动效演示
-                  </span>
-                )}
-              </div>
-
-              <div className="p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-[15px] font-semibold text-ink">{variant.name}</h2>
-                    <p className="mt-0.5 font-mono text-[10.5px] text-faint">{variant.nameEn}</p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <CopyButton text={buildVariantPrompt(variant.id)} label="复制" />
-                    <RecipeToggle kind="variant" id={variant.id} compact />
-                  </div>
-                </div>
-                <p className="mt-2 text-[12.5px] leading-6 text-muted">{variant.summary}</p>
-
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {variant.tags.map((tag) => (
-                    <span key={tag} className="chip">
-                      #{tag}
-                    </span>
-                  ))}
-                  {variant.features.slice(0, 2).map((feature) => (
-                    <span key={feature} className="chip">
-                      {feature}
-                    </span>
-                  ))}
-                </div>
-
-                <ul className="mt-3 space-y-1.5 border-t border-line pt-3">
-                  {variant.behaviors.map((behavior) => (
-                    <li key={behavior} className="flex items-start gap-2 text-[11.5px] leading-5 text-muted">
-                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
-                      {behavior}
-                    </li>
-                  ))}
-                </ul>
-
-                {component && (
-                  <Link
-                    to={`/component/${component.id}`}
-                    className="mt-3 inline-flex items-center gap-1 text-[11px] text-faint transition hover:text-accent"
+      <div className="mt-6 grid gap-6 lg:grid-cols-[168px_minmax(0,1fr)]">
+        {/* 左侧组件竖向导航 */}
+        <aside className="hidden lg:block">
+          <div className="sticky top-24">
+            <p className="label-xs mb-2">组件</p>
+            <nav className="space-y-0.5">
+              {grouped.map(([componentId, list]) => {
+                const component = componentMap[componentId]
+                const active = activeComponent === componentId
+                return (
+                  <button
+                    key={componentId}
+                    onClick={() => jumpTo(componentId)}
+                    className={cn(
+                      'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] transition',
+                      active ? 'bg-accent-soft font-medium text-accent' : 'text-muted hover:bg-elevated hover:text-ink',
+                    )}
                   >
-                    查看 {component.name} 组件详情 <ArrowRight size={10} />
-                  </Link>
-                )}
-              </div>
-            </article>
-          )
-        })}
-      </div>
+                    <span className={`h-3 w-px ${active ? 'bg-accent' : 'bg-line'}`} />
+                    <span className="min-w-0 flex-1 truncate font-mono text-[11.5px]">{component?.name}</span>
+                    <span className="text-[9.5px] opacity-60">{list.length}</span>
+                  </button>
+                )
+              })}
+            </nav>
+            <div className="mt-4 rounded-xl border border-dashed border-line p-3">
+              <p className="text-[10.5px] leading-4 text-faint">
+                变体 = 形态 + 交互。选好后加入配方，可一键生成提示词。
+              </p>
+            </div>
+          </div>
+        </aside>
 
-      {filtered.length === 0 && (
-        <div className="mt-10 rounded-2xl border border-dashed border-line py-16 text-center text-[13px] text-muted">
-          该端暂时没有对应变体，试试切换为「全部端」
-        </div>
-      )}
-
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-5">
         <div>
-          <p className="text-[13px] font-semibold text-ink">不知道变体怎么落成代码？</p>
-          <p className="mt-1 text-[12px] text-muted">
-            把它们加入配方，一键生成可插入任意开发提示词的设计规格（含形态与交互参数）。
-          </p>
-        </div>
-        <Link to="/wizard" className="btn-primary">
-          用定调向导选择 <ArrowRight size={14} />
-        </Link>
-      </div>
+          {/* 移动端组件横向导航 */}
+          <div className="mb-4 flex gap-1.5 overflow-x-auto pb-1 lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {grouped.map(([componentId, list]) => {
+              const component = componentMap[componentId]
+              const active = activeComponent === componentId
+              return (
+                <button
+                  key={componentId}
+                  onClick={() => jumpTo(componentId)}
+                  className={cn(
+                    'shrink-0 rounded-full border px-2.5 py-1 text-[11px] transition',
+                    active
+                      ? 'border-accent bg-accent-soft font-medium text-accent'
+                      : 'border-line text-muted',
+                  )}
+                >
+                  {component?.name}
+                  <span className="ml-1 text-[9px] opacity-60">{list.length}</span>
+                </button>
+              )
+            })}
+          </div>
 
-      <p className="mt-6 text-[11px] text-faint">
-        当前收录 {designVariants.length} 个变体，覆盖 {componentIds.length} 个组件 · 与 {components.length} 个标准组件互通
-      </p>
+          <div className="space-y-9">
+            {grouped.map(([componentId, list]) => {
+              const component = componentMap[componentId]
+              return (
+                <section
+                  key={componentId}
+                  id={`variants-${componentId}`}
+                  data-variant-section={componentId}
+                  className="scroll-mt-24"
+                >
+                  <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <h2 className="font-mono text-[16px] font-semibold text-ink">{component?.name}</h2>
+                      <span className="text-[11.5px] text-muted">{component?.nameCn}</span>
+                      <span className="chip !py-0.5">{list.length} 个变体</span>
+                    </div>
+                    <Link
+                      to={`/component/${componentId}`}
+                      className="flex items-center gap-1 text-[11px] text-faint transition hover:text-accent"
+                    >
+                      组件详情 <ArrowRight size={10} />
+                    </Link>
+                  </div>
+                  <VariantRow componentId={componentId} variants={list} />
+                </section>
+              )
+            })}
+          </div>
+
+          {grouped.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-line py-16 text-center text-[13px] text-muted">
+              该端 / 该家族暂时没有变体，试试切换筛选条件
+            </div>
+          )}
+
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-5">
+            <div>
+              <p className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
+                <Layers size={14} className="text-accent" /> 不知道选哪个变体？
+              </p>
+              <p className="mt-1 text-[12px] text-muted">
+                用定调向导按「端 → 风格 → 组件 → 交互」走一遍，最后自动带上推荐变体并生成提示词。
+              </p>
+            </div>
+            <Link to="/wizard" className="btn-primary">
+              打开定调向导 <ArrowRight size={14} />
+            </Link>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

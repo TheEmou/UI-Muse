@@ -19,6 +19,8 @@ export function ComponentDetailPage() {
   const { id = '' } = useParams()
   const component = getComponent(id)
   const [activeStyle, setActiveStyle] = useState(designStyles[0].id)
+  const [previewMode, setPreviewMode] = useState<'style' | 'variant'>('style')
+  const [activeVariantId, setActiveVariantId] = useState('')
   const [copied, setCopied] = useState(false)
   const favorites = useAppStore((s) => s.favorites)
   const toggleFavorite = useAppStore((s) => s.toggleFavorite)
@@ -28,6 +30,8 @@ export function ComponentDetailPage() {
     if (component) {
       pushRecent(component.id)
       setActiveStyle(designStyles[0].id)
+      setPreviewMode('style')
+      setActiveVariantId('')
     }
   }, [component, pushRecent])
 
@@ -50,6 +54,7 @@ export function ComponentDetailPage() {
   const isFavorite = favorites.includes(component.id)
   const related = relatedOf(component)
   const variants = variantsOf(component.id)
+  const currentVariant = variants.find((v) => v.id === activeVariantId) ?? variants[0]
   const interactions = interactionsForComponent(component.id)
   const style = getStyle(activeStyle)
 
@@ -137,47 +142,121 @@ export function ComponentDetailPage() {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
-          {/* 多风格预览 */}
+          {/* 多风格 / 多形态预览 */}
           <section className="overflow-hidden rounded-2xl border border-line bg-surface">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
-              <div className="flex items-center gap-2">
-                <span className="text-[13px] font-semibold text-ink">风格变体预览</span>
-                <span className="chip">{style.name}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
+              <div className="flex items-center gap-1 rounded-lg bg-elevated p-0.5">
+                <button
+                  onClick={() => setPreviewMode('style')}
+                  className={cn(
+                    'rounded-md px-2.5 py-1 text-[11.5px] font-medium transition',
+                    previewMode === 'style' ? 'bg-surface text-ink shadow-card' : 'text-muted hover:text-ink',
+                  )}
+                >
+                  风格变体 <span className="ml-0.5 text-[10px] text-faint">{designStyles.length}</span>
+                </button>
+                {variants.length > 0 && (
+                  <button
+                    onClick={() => setPreviewMode('variant')}
+                    className={cn(
+                      'rounded-md px-2.5 py-1 text-[11.5px] font-medium transition',
+                      previewMode === 'variant' ? 'bg-surface text-ink shadow-card' : 'text-muted hover:text-ink',
+                    )}
+                  >
+                    形态变体 <span className="ml-0.5 text-[10px] text-faint">{variants.length}</span>
+                  </button>
+                )}
               </div>
-              <span className="text-[11px] text-faint">点击下方切换 8 种设计语言</span>
+              <span className="text-[11px] text-faint">
+                {previewMode === 'style' ? `当前：${style.name}` : `当前：${currentVariant?.name ?? ''}`}
+              </span>
             </div>
 
             <div className="relative h-[300px] w-full sm:h-[340px]">
-              <ComponentPreview id={component.id} styleId={style.id} scale={1.5} />
+              {previewMode === 'style' || !currentVariant ? (
+                <ComponentPreview id={component.id} styleId={style.id} scale={1.5} />
+              ) : (
+                <VariantPreview id={currentVariant.id} styleId={style.id} scale={1.45} />
+              )}
             </div>
 
-            <div className="flex gap-2 overflow-x-auto border-t border-line p-3">
-              {designStyles.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => setActiveStyle(item.id)}
-                  className={cn(
-                    'group relative h-[104px] w-[136px] shrink-0 overflow-hidden rounded-xl border transition',
-                    activeStyle === item.id
-                      ? 'border-accent ring-2 ring-accent/20'
-                      : 'border-line hover:border-accent/40',
-                  )}
-                  aria-label={`查看 ${item.name} 风格`}
-                >
-                  <div className="absolute inset-0">
-                    <ComponentPreview id={component.id} styleId={item.id} scale={0.46} />
-                  </div>
-                  <span
+            {previewMode === 'style' || !currentVariant ? (
+              <div className="flex gap-2 overflow-x-auto border-t border-line p-3">
+                {designStyles.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveStyle(item.id)}
                     className={cn(
-                      'absolute inset-x-0 bottom-0 truncate px-1.5 py-1 text-[10px] backdrop-blur-sm',
-                      activeStyle === item.id ? 'bg-accent text-white' : 'bg-canvas/75 text-ink/80',
+                      'group relative h-[104px] w-[136px] shrink-0 overflow-hidden rounded-xl border transition',
+                      activeStyle === item.id
+                        ? 'border-accent ring-2 ring-accent/20'
+                        : 'border-line hover:border-accent/40',
                     )}
+                    aria-label={`查看 ${item.name} 风格`}
                   >
-                    {item.name}
-                  </span>
-                </button>
-              ))}
-            </div>
+                    <div className="absolute inset-0">
+                      <ComponentPreview id={component.id} styleId={item.id} scale={0.46} />
+                    </div>
+                    <span
+                      className={cn(
+                        'absolute inset-x-0 bottom-0 truncate px-1.5 py-1 text-[10px] backdrop-blur-sm',
+                        activeStyle === item.id ? 'bg-accent text-white' : 'bg-canvas/75 text-ink/80',
+                      )}
+                    >
+                      {item.name}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <>
+                <div className="flex gap-2 overflow-x-auto border-t border-line p-3">
+                  {variants.map((variant) => (
+                    <button
+                      key={variant.id}
+                      onClick={() => {
+                        setActiveVariantId(variant.id)
+                        setPreviewMode('variant')
+                      }}
+                      className={cn(
+                        'group relative h-[104px] w-[136px] shrink-0 overflow-hidden rounded-xl border transition',
+                        currentVariant.id === variant.id
+                          ? 'border-accent ring-2 ring-accent/20'
+                          : 'border-line hover:border-accent/40',
+                      )}
+                      aria-label={`查看 ${variant.name} 变体`}
+                    >
+                      <div className="absolute inset-0">
+                        <VariantPreview id={variant.id} styleId={style.id} scale={0.42} />
+                      </div>
+                      <span
+                        className={cn(
+                          'absolute inset-x-0 bottom-0 truncate px-1.5 py-1 text-[10px] backdrop-blur-sm',
+                          currentVariant.id === variant.id ? 'bg-accent text-white' : 'bg-canvas/75 text-ink/80',
+                        )}
+                      >
+                        {variant.name}
+                      </span>
+                      {variant.animated && (
+                        <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-accent" />
+                      )}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-start justify-between gap-3 border-t border-line bg-elevated/50 px-4 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11.5px] leading-5 text-muted">{currentVariant.summary}</p>
+                    <p className="mt-1.5 text-[10.5px] leading-4 text-faint">
+                      {currentVariant.behaviors.join(' → ')}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <CopyButton text={buildVariantPrompt(currentVariant.id)} label="复制变体" />
+                    <RecipeToggle kind="variant" id={currentVariant.id} compact />
+                  </div>
+                </div>
+              </>
+            )}
           </section>
 
           {/* 命名对照 */}
@@ -248,6 +327,7 @@ export function ComponentDetailPage() {
                 ['适用平台', component.platforms.map((p) => platformLabels[p]).join(' / ')],
                 ['组件层级', complexityLabels[component.complexity]],
                 ['风格变体', `${component.variants.length} 种`],
+                ['形态变体', variants.length ? `${variants.length} 种` : '—'],
               ].map(([key, value]) => (
                 <div key={key} className="flex items-start justify-between gap-3">
                   <dt className="shrink-0 text-faint">{key}</dt>
@@ -317,49 +397,13 @@ export function ComponentDetailPage() {
       </div>
 
       {variants.length > 0 && (
-        <section className="mt-12">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <p className="label-xs">Shape Variants</p>
-              <h2 className="section-title mt-2">这个组件的形态变体</h2>
-              <p className="mt-1.5 text-[12.5px] text-muted">同一组件换一种「做法」，而不是只换配色。</p>
-            </div>
-            <Link to="/variants" className="text-[12px] text-muted hover:text-accent">
-              全部变体 →
-            </Link>
-          </div>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {variants.map((variant) => (
-              <article
-                key={variant.id}
-                className="overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift"
-              >
-                <div className="relative flex h-[200px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-3">
-                  <div className="h-full w-full max-w-[280px] overflow-hidden rounded-lg border border-line bg-surface">
-                    <VariantPreview id={variant.id} styleId={style.id} scale={1.05} />
-                  </div>
-                  {variant.animated && (
-                    <span className="absolute right-2 top-2 rounded bg-accent/90 px-1.5 py-0.5 text-[9.5px] font-semibold text-white">
-                      动效
-                    </span>
-                  )}
-                </div>
-                <div className="p-3.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-[13px] font-semibold text-ink">{variant.name}</h3>
-                      <p className="font-mono text-[10px] text-faint">{variant.nameEn}</p>
-                    </div>
-                    <RecipeToggle kind="variant" id={variant.id} compact />
-                  </div>
-                  <p className="mt-1.5 text-[11.5px] leading-5 text-muted">{variant.summary}</p>
-                  <div className="mt-2.5">
-                    <CopyButton text={buildVariantPrompt(variant.id)} label="复制变体说明" />
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+        <section className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-4 py-3">
+          <p className="text-[12px] text-muted">
+            上方「形态变体」可逐一切换查看；想横向对比同组件的全部形态？
+          </p>
+          <Link to="/variants" className="flex items-center gap-1 text-[12px] text-accent hover:underline">
+            去变体库对比 <ArrowUpRight size={12} />
+          </Link>
         </section>
       )}
 
