@@ -1,0 +1,194 @@
+import type { InteractionPattern, PlatformScope, RecipeState } from '@/types'
+import { componentMap } from '@/data/components'
+import { getStyle } from '@/data/styles'
+import { variantMap } from '@/data/variants'
+import { interactionMap } from '@/data/interactions'
+import { categoryMap, platformLabels } from '@/data/categories'
+
+const scopeText: Record<PlatformScope, string> = {
+  all: 'Web + App（响应式适配 Web / iOS / Android）',
+  web: 'Web 端（桌面优先，兼容 ≥ 1280px 与 768px 断点）',
+  app: 'App 端（iOS / Android，遵循原生手势与安全区）',
+}
+
+const platformList = (platforms: string[]) => platforms.map((p) => platformLabels[p as 'web'] ?? p).join(' / ')
+
+const styleSection = (ids: string[]) => {
+  if (!ids.length) return ''
+  const styles = ids.map(getStyle)
+  const blocks = styles.map((style, index) => {
+    const p = style.colorPalette
+    return [
+      `### ${index + 1}. ${style.name}（${style.nameEn}）`,
+      `- 气质：${style.tagline}`,
+      `- 关键特征：${style.features.join('、')}`,
+      `- 设计令牌：主色 \`${p.primary}\` / 辅助 \`${p.secondary}\` / 背景 \`${p.background}\` / 表面 \`${p.surface}\` / 文字 \`${p.text}\``,
+      `- 字体建议：${style.fontHint}`,
+      `- 参考产品：${style.representatives.join('、')}`,
+      '',
+    ].join('\n')
+  })
+
+  const combos =
+    styles.length > 1
+      ? `\n> 组合规则：以「${styles[0].name}」为主风格，其余风格只借用配色或材质，不要混用圆角与投影体系。\n`
+      : ''
+
+  return ['## 2. 视觉风格', '', ...blocks, combos].join('\n')
+}
+
+const componentSection = (ids: string[]) => {
+  if (!ids.length) return ''
+  const rows = ids
+    .map((id) => componentMap[id])
+    .filter(Boolean)
+    .map((component) => {
+      const category = categoryMap[component.category]?.name ?? component.category
+      const anatomy = component.anatomy?.slice(0, 3).join('、') ?? '—'
+      return `| \`${component.name}\` | ${component.nameCn} | ${platformList(component.platforms)} | ${category} | ${anatomy} |`
+    })
+  return [
+    '## 3. 组件清单',
+    '',
+    '> 请严格使用下表中的标准命名（PascalCase），不要使用「弹窗 / 对话框」这类别名。',
+    '',
+    '| 标准名 | 中文 | 端 | 分类 | 关键结构 |',
+    '| --- | --- | --- | --- | --- |',
+    ...rows,
+    '',
+  ].join('\n')
+}
+
+const variantSection = (ids: string[]) => {
+  if (!ids.length) return ''
+  const blocks = ids
+    .map((id) => variantMap[id])
+    .filter(Boolean)
+    .map((variant, index) => {
+      const component = componentMap[variant.componentId]
+      return [
+        `### ${index + 1}. ${component?.name ?? variant.componentId} · ${variant.name}（${variant.nameEn}）`,
+        `- 形态：${variant.summary}`,
+        `- 特征：${variant.features.join('；')}`,
+        `- 交互：${variant.behaviors.join('；')}`,
+        '',
+      ].join('\n')
+    })
+  return ['## 4. 形态变体', '', '> 变体 = 同一组件的不同做法（形态 + 交互），不是换配色。', '', ...blocks].join('\n')
+}
+
+const interactionSection = (ids: string[]) => {
+  if (!ids.length) return ''
+  const blocks = ids
+    .map((id) => interactionMap[id])
+    .filter(Boolean)
+    .map(
+      (item, index) => [
+        `### ${index + 1}. ${item.name}（${item.nameEn}）`,
+        `- 触发：${item.trigger}`,
+        `- 反馈：${item.behavior}`,
+        `- 参数：${item.params}`,
+        `- 适用：${item.bestFor.join('；')}`,
+        `- 避免：${item.avoid}`,
+        '',
+      ].join('\n'),
+    )
+  return ['## 5. 交互规范', '', ...blocks].join('\n')
+}
+
+const footer = [
+  '## 6. 实现与验收',
+  '',
+  '- 颜色、圆角、阴影、间距统一用 CSS 变量 / Tailwind theme 管理，禁止散落硬编码。',
+  '- 动效在 `prefers-reduced-motion: reduce` 下降级为无动画。',
+  '- 所有交互元素触摸目标 ≥ 44×44，提供 `aria-label` 与焦点态。',
+  '- 组件命名与上文清单完全一致，不要自行造词或使用别名。',
+  '- 完成后自查：风格令牌是否统一、变体交互是否可逆、移动端是否避开安全区。',
+].join('\n')
+
+export interface PromptInput {
+  recipe: RecipeState
+  note?: string
+  title?: string
+}
+
+/** 生成可整段插入任意开发提示词的设计规格补充 */
+export const buildPrompt = ({ recipe, note, title = '设计规格补充' }: PromptInput): string => {
+  const head = [
+    `# ${title}（由 UI Muse 生成）`,
+    '',
+    '> 用法：把本文档**整段追加**到你现有的开发提示词末尾即可。它只补充视觉、组件与交互约束，不改变原有功能需求；如有冲突，以原始需求为准。',
+    '',
+    '## 1. 目标端',
+    `- 端：${scopeText[recipe.platform]}`,
+    recipe.platform === 'app'
+      ? '- 说明：以移动端优先设计，保证单手可达、避开底部安全区、支持手势返回。'
+      : recipe.platform === 'web'
+        ? '- 说明：以桌面信息密度为主，向下兼容平板与手机断点。'
+        : '- 说明：同一套令牌输出 Web 与 App 两套布局，共享配色与命名。',
+    '',
+  ].join('\n')
+
+  const sections = [
+    styleSection(recipe.styleIds),
+    componentSection(recipe.componentIds),
+    variantSection(recipe.variantIds),
+    interactionSection(recipe.interactionIds),
+  ].filter(Boolean)
+
+  const extra = note?.trim() ? ['## 备注', '', note.trim(), ''].join('\n') : ''
+
+  return [head, ...sections, extra, footer, '', `<!-- 由 UI Muse 生成 · ${new Date().toLocaleString('zh-CN')} -->`].join(
+    '\n',
+  )
+}
+
+/** 单个组件的可复制说明 */
+export const buildComponentPrompt = (componentId: string): string => {
+  const component = componentMap[componentId]
+  if (!component) return ''
+  const category = categoryMap[component.category]?.name ?? component.category
+  return [
+    `## 组件：${component.name}（${component.nameCn}）`,
+    '',
+    `- 分类：${category} / ${component.subCategory ?? '通用'}`,
+    `- 端：${platformList(component.platforms)}`,
+    `- 别名（不要使用）：${component.aliases.join('、')}`,
+    `- 用途：${component.description}`,
+    `- 结构：${component.anatomy?.join(' / ') ?? '—'}`,
+    `- 实现要求：组件命名使用 \`${component.name}\`，结构与用途与上文一致。`,
+  ].join('\n')
+}
+
+/** 单个变体的可复制说明 */
+export const buildVariantPrompt = (variantId: string): string => {
+  const variant = variantMap[variantId]
+  if (!variant) return ''
+  const component = componentMap[variant.componentId]
+  return [
+    `## 变体：${component?.name ?? ''} · ${variant.name}（${variant.nameEn}）`,
+    '',
+    `- 形态：${variant.summary}`,
+    `- 特征：${variant.features.join('；')}`,
+    `- 交互：${variant.behaviors.join('；')}`,
+    `- 实现要求：按上述形态与交互实现，不要退化为默认样式。`,
+  ].join('\n')
+}
+
+/** 单个交互的可复制说明 */
+export const buildInteractionPrompt = (interactionId: string): string => {
+  const item = interactionMap[interactionId]
+  if (!item) return ''
+  return [
+    `## 交互：${item.name}（${item.nameEn}）`,
+    '',
+    `- 触发：${item.trigger}`,
+    `- 反馈：${item.behavior}`,
+    `- 参数：${item.params}`,
+    `- 适用：${item.bestFor.join('；')}`,
+    `- 避免：${item.avoid}`,
+  ].join('\n')
+}
+
+export const interactionCopyText = (item: InteractionPattern) =>
+  [item.name, item.nameEn, item.trigger, item.behavior].join(' · ')
