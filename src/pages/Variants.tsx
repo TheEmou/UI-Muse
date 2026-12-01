@@ -86,9 +86,9 @@ function VariantRow({
                     <h3 className="truncate text-[13px] font-semibold text-ink">
                       {lang === 'en' ? variant.nameEn : variant.name}
                     </h3>
-                    <p className="truncate font-mono text-[9.5px] text-faint">
-                      {lang === 'en' ? variant.name : variant.nameEn}
-                    </p>
+                    {lang === 'zh' && (
+                      <p className="truncate font-mono text-[9.5px] text-faint">{variant.nameEn}</p>
+                    )}
                   </div>
                   <RecipeToggle kind="variant" id={variant.id} compact />
                 </div>
@@ -351,7 +351,7 @@ export function VariantsPage() {
                   <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <h2 className="font-mono text-[16px] font-semibold text-ink">{component?.name}</h2>
-                      <span className="text-[11.5px] text-muted">{component?.nameCn}</span>
+                      {lang === 'zh' && <span className="text-[11.5px] text-muted">{component?.nameCn}</span>}
                       <span className="chip !py-0.5">{t('variants.groupCount', { n: list.length })}</span>
                     </div>
                     <Link

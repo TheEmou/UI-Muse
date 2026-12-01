@@ -74,7 +74,12 @@ export function HomePage() {
               <span className="text-accent">{t('home.titleBottomAccent')}</span>。
             </h1>
             <p className="mt-5 max-w-xl text-[14px] leading-7 text-muted sm:text-[15px]">
-              {t('home.descPre')} {categories.length} {t('home.descMid')} {designStyles.length} {t('home.descMid2')}
+              {t('home.desc', {
+                components: components.length,
+                styles: designStyles.length,
+                variants: designVariants.length,
+                interactions: interactions.length,
+              })}
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -248,7 +253,7 @@ export function HomePage() {
               <div className="p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[13px] font-semibold text-ink">{pickName(lang, style)}</span>
-                  <span className="text-[10px] text-faint">{lang === 'en' ? style.name : style.nameEn}</span>
+                  {lang === 'zh' && <span className="text-[10px] text-faint">{style.nameEn}</span>}
                 </div>
                 <p className="mt-1.5 line-clamp-2 text-[11.5px] leading-5 text-muted">{style.tagline}</p>
                 <div className="mt-3 flex items-center gap-1">
@@ -306,9 +311,9 @@ export function HomePage() {
                   <div className="p-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[13.5px] font-semibold text-ink">{pickName(lang, variant)}</span>
-                      <span className="font-mono text-[10px] text-faint">
-                        {lang === 'en' ? variant.name : variant.nameEn}
-                      </span>
+                      {lang === 'zh' && (
+                        <span className="font-mono text-[10px] text-faint">{variant.nameEn}</span>
+                      )}
                     </div>
                     <p className="mt-1.5 line-clamp-2 text-[11.5px] leading-5 text-muted">{variant.summary}</p>
                   </div>
@@ -349,7 +354,7 @@ export function HomePage() {
                 <Link to={`/interactions?interaction=${item.id}`} className="block p-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[13.5px] font-semibold text-ink">{pickName(lang, item)}</span>
-                    <span className="font-mono text-[10px] text-faint">{lang === 'en' ? item.name : item.nameEn}</span>
+                    {lang === 'zh' && <span className="font-mono text-[10px] text-faint">{item.nameEn}</span>}
                   </div>
                   <p className="mt-1.5 line-clamp-2 text-[11.5px] leading-5 text-muted">{item.trigger}</p>
                 </Link>

@@ -65,7 +65,7 @@ function ComponentPickCard({
   onToggle: () => void
   onFocusItem: () => void
 }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   return (
     <OptionTile
       selected={active}
@@ -74,7 +74,7 @@ function ComponentPickCard({
       device={device}
       preview={<PreviewThumb kind="component" id={component.id} styleId={styleId} device={device} />}
       title={component.name}
-      subtitle={component.nameCn}
+      subtitle={lang === 'zh' ? component.nameCn : component.description}
       ariaLabel={t(active ? 'componentStep.deselectAria' : 'componentStep.selectAria', {
         name: `${component.name} ${component.nameCn}`,
       })}
@@ -274,7 +274,8 @@ function ComponentRow({
             <span className="flex items-baseline gap-1.5">
               <span className="truncate font-mono text-[12px] font-semibold text-ink">{component.name}</span>
               <span className="shrink-0 text-[10px] text-faint">
-                {component.nameCn} · {labels.category[component.category] ?? component.category}
+                {lang === 'zh' ? `${component.nameCn} · ` : ''}
+                {labels.category[component.category] ?? component.category}
               </span>
             </span>
             <span className="mt-1 flex flex-wrap items-center gap-1">
@@ -638,9 +639,9 @@ export function ComponentStep({
               <div key={pageId} className="overflow-hidden rounded-2xl border border-line bg-surface">
                 <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
                   <span className="text-[13px] font-semibold text-ink">{pickName(lang, pattern)}</span>
-                  <span className="font-mono text-[9.5px] text-faint">
-                    {lang === 'en' ? pattern.name : pattern.nameEn}
-                  </span>
+                  {lang === 'zh' && (
+                    <span className="font-mono text-[9.5px] text-faint">{pattern.nameEn}</span>
+                  )}
                   <span className="ml-auto text-[10.5px] text-muted">
                     {t(activeCount === 1 ? 'wizard.component.selectedCountOne' : 'wizard.component.selectedCount', {
                       n: activeCount,

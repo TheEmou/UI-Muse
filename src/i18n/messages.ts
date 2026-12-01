@@ -8,7 +8,7 @@ import { pagesEn, pagesZh } from './pages'
 
 const zhBase = {
   brand: {
-    tagline: '组件命名与风格参考',
+    tagline: '为 vibe coding 提供前端风格参考与装配提示词',
   },
   nav: {
     explore: '探索',
@@ -58,7 +58,7 @@ const zhBase = {
     kindGuideline: '指南 · 边界与实现建议',
   },
   footer: {
-    desc: '为前端开发者与设计师准备的组件可视化参考站：用一个统一的名字，说清同一件事。',
+    desc: '为 vibe coding 准备的前端风格参考与装配提示词：先看真实渲染，再拿到能直接粘进提示词的设计规格。',
     browse: '浏览',
     reference: '参考资料',
     systems: '设计体系',
@@ -72,12 +72,10 @@ const zhBase = {
     badge: '个组件',
     stylesCount: '种设计风格',
     coverage: '覆盖 Web / iOS / Android',
-    titleTop: '用一个统一的名字，',
-    titleBottomPre: '说清',
-    titleBottomAccent: '同一件事',
-    descPre: 'UI Muse 是面向前端开发者与设计师的组件可视化参考站。收录',
-    descMid: '大类通用组件、',
-    descMid2: '种设计风格的视觉变体，并整理 Ant Design、TDesign、Element Plus、Material 等体系的命名差异。',
+    titleTop: '先定风格，再装配页面，',
+    titleBottomPre: '拿到',
+    titleBottomAccent: '能直接用的提示词',
+    desc: 'UI Muse 为 vibe coding 准备前端风格参考：把 {components} 个通用组件、{styles} 种设计风格、{variants} 种形态变体和 {interactions} 种交互模式做成可视化示例，再用定调向导装配成一段可直接粘进提示词的设计规格。',
     hot: '热门：',
     hotItems: ['日期选择器', '玻璃拟态', '表格', '状态矩阵', 'Switch', '页面范式'],
     stats: {
@@ -233,7 +231,7 @@ const zhBase = {
 
 const enBase: typeof zhBase = {
   brand: {
-    tagline: 'Component naming & style reference',
+    tagline: 'Front-end style reference & assembly prompts for vibe coding',
   },
   nav: {
     explore: 'Explore',
@@ -283,7 +281,7 @@ const enBase: typeof zhBase = {
     kindGuideline: 'Guideline · boundaries and practice',
   },
   footer: {
-    desc: 'A visual reference for front-end developers and designers: one shared name for one concept.',
+    desc: 'Front-end style reference and assembly prompts for vibe coding: see it rendered, then take a design spec you can paste into a prompt.',
     browse: 'Browse',
     reference: 'References',
     systems: 'Design systems',
@@ -297,12 +295,10 @@ const enBase: typeof zhBase = {
     badge: 'components',
     stylesCount: 'design styles',
     coverage: 'covering Web / iOS / Android',
-    titleTop: 'One shared name',
-    titleBottomPre: 'for the ',
-    titleBottomAccent: 'same thing',
-    descPre: 'UI Muse is a visual reference for front-end developers and designers. It collects',
-    descMid: 'categories of common components and visual variants across',
-    descMid2: 'design styles, and maps the naming differences between Ant Design, TDesign, Element Plus and Material.',
+    titleTop: 'Pick a style, assemble a page,',
+    titleBottomPre: 'get a prompt you can ',
+    titleBottomAccent: 'paste',
+    desc: 'UI Muse is a front-end style reference built for vibe coding: {components} components, {styles} design styles, {variants} shape variants and {interactions} interaction patterns rendered in place, then the wizard assembles them into a design spec you can paste into any prompt.',
     hot: 'Popular:',
     hotItems: ['DatePicker', 'Glassmorphism', 'Table', 'State matrix', 'Switch', 'Page patterns'],
     stats: {

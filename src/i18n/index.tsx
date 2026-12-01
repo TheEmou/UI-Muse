@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { en, zh } from './messages'
+import { applyContentLocale } from './contentLocale'
 
 export type Lang = 'zh' | 'en'
 
@@ -36,6 +37,9 @@ const readStored = (): Lang => {
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(readStored)
+
+  // 语言确定后立即把内容层正文换成对应语言，子组件随后的渲染就能读到
+  applyContentLocale(lang)
 
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'

@@ -371,7 +371,7 @@ export const pagesZh = {
     componentDesc: '{desc} 查看 {name} 的命名、风格、形态变体与相关交互。',
     styleTitle: '{name} · 设计风格',
     siteTitle: '{title} · UI Muse',
-    siteDesc: 'UI Muse {title}：组件命名、形态变体、交互参数与设计风格参考。',
+    siteDesc: 'UI Muse {title}：为 vibe coding 准备的前端风格参考与装配提示词。',
     skipToMain: '跳到主要内容',
   },
   componentStep: {
@@ -868,7 +868,7 @@ export const pagesEn: typeof pagesZh = {
     componentDesc: '{desc} See the naming, styles, shape variants and related interactions of {name}.',
     styleTitle: '{name} · Design style',
     siteTitle: '{title} · UI Muse',
-    siteDesc: 'UI Muse {title}: component naming, shape variants, interaction parameters and design styles.',
+    siteDesc: 'UI Muse {title}: a front-end style reference and assembly prompts for vibe coding.',
     skipToMain: 'Skip to main content',
   },
   componentStep: {

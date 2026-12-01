@@ -98,7 +98,7 @@ export function ComponentDetailPage() {
             <h1 className="font-mono text-[28px] font-bold tracking-tight text-ink sm:text-[34px]">
               {component.name}
             </h1>
-            <span className="text-[15px] text-muted">{component.nameCn}</span>
+            {lang === 'zh' && <span className="text-[15px] text-muted">{component.nameCn}</span>}
             <button
               onClick={copyName}
               className={cn(
@@ -121,9 +121,11 @@ export function ComponentDetailPage() {
             ))}
           </div>
           <p className="mt-4 max-w-2xl text-[13.5px] leading-7 text-muted">{component.description}</p>
-          <p className="mt-2 text-[12px] text-faint">
-            {t('detail.alias', { list: component.aliases.join(' · ') || '—' })}
-          </p>
+          {lang === 'zh' && (
+            <p className="mt-2 text-[12px] text-faint">
+              {t('detail.alias', { list: component.aliases.join(' · ') || '—' })}
+            </p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -334,7 +336,7 @@ export function ComponentDetailPage() {
             </div>
             <dl className="mt-3 space-y-2 text-[12px]">
               {[
-                [t('detail.metaCn'), component.nameCn],
+                ...(lang === 'zh' ? [[t('detail.metaCn'), component.nameCn] as [string, string]] : []),
                 [t('detail.metaCategory'), labels.category[component.category] ?? category?.name ?? '—'],
                 [t('detail.metaSubCategory'), subCategory ? pickName(lang, subCategory) : '—'],
                 [t('detail.metaPlatforms'), component.platforms.map((p) => labels.platform[p]).join(' / ')],

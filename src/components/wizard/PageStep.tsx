@@ -64,9 +64,9 @@ export function PageStep({ pageIds, platform, onToggle, onOpenDetail }: PageStep
                 <span className="block p-3">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="text-[13px] font-semibold text-ink">{pickName(lang, pattern)}</span>
-                    <span className="shrink-0 font-mono text-[9px] text-faint">
-                      {lang === 'en' ? pattern.name : pattern.nameEn}
-                    </span>
+                    {lang === 'zh' && (
+                      <span className="shrink-0 font-mono text-[9px] text-faint">{pattern.nameEn}</span>
+                    )}
                   </span>
                   <span className="mt-1 block line-clamp-2 text-[11px] leading-4 text-muted">{pattern.summary}</span>
                   <span className="mt-1.5 flex items-center gap-1">

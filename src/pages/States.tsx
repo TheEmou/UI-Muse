@@ -119,7 +119,9 @@ export function StatesPage() {
                   <h2 className="text-[14px] font-semibold text-ink">
                     {t('states.stateSuffix', { name: lang === 'en' ? item.nameEn : item.name })}
                   </h2>
-                  <p className="mt-0.5 font-mono text-[10px] text-faint">{lang === 'en' ? item.name : item.nameEn}</p>
+                  {lang === 'zh' && (
+                    <p className="mt-0.5 font-mono text-[10px] text-faint">{item.nameEn}</p>
+                  )}
                 </div>
                 <span className="chip !py-0.5 !text-[9.5px]">
                   {t('states.appliesCount', { n: item.appliesTo.length })}

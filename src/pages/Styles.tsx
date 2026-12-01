@@ -45,7 +45,9 @@ export function StylesPage() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-[16px] font-semibold text-ink">{lang === 'en' ? style.nameEn : style.name}</h2>
-                  <p className="mt-0.5 font-mono text-[11px] text-faint">{lang === 'en' ? style.name : style.nameEn}</p>
+                  {lang === 'zh' && (
+                    <p className="mt-0.5 font-mono text-[11px] text-faint">{style.nameEn}</p>
+                  )}
                 </div>
                 <span className="text-faint transition group-hover:translate-x-0.5 group-hover:text-accent">
                   <ArrowRight size={16} />

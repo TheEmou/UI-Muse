@@ -118,7 +118,9 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
                 label={t('drawer.fieldPlatforms')}
                 value={component.platforms.map((p) => labels.platform[p]).join(' / ')}
               />
-              <Field label={t('drawer.fieldAliases')} value={component.aliases.join(' · ') || '—'} />
+              {lang === 'zh' && (
+                <Field label={t('drawer.fieldAliases')} value={component.aliases.join(' · ') || '—'} />
+              )}
             </Section>
             {component.useCases.length > 0 && (
               <Section title={t('drawer.secUseCases')}>
@@ -248,7 +250,7 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
       return {
         kindLabel: `${t('drawer.kindInteraction')} · ${labels.interactionCategory[action.category]}`,
         title: pickName(lang, action),
-        subtitle: lang === 'en' ? action.name : action.nameEn,
+        subtitle: lang === 'en' ? '' : action.nameEn,
         preview: <InteractionDemo id={action.id} styleId={styleId} device={device} />,
         href: `/interactions?interaction=${action.id}`,
         body: (
@@ -292,7 +294,7 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
     return {
       kindLabel: t('drawer.kindPattern'),
       title: pickName(lang, page),
-      subtitle: lang === 'en' ? page.name : page.nameEn,
+      subtitle: lang === 'en' ? '' : page.nameEn,
       preview: <PreviewThumb kind="pattern" id={page.id} styleId={styleId} device={device} />,
       href: `/patterns?pattern=${page.id}`,
       body: (

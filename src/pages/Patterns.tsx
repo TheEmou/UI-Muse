@@ -142,7 +142,9 @@ export function PatternsPage() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-[15px] font-semibold text-ink">{lang === 'en' ? item.nameEn : item.name}</h2>
-                  <p className="mt-0.5 font-mono text-[10px] text-faint">{lang === 'en' ? item.name : item.nameEn}</p>
+                  {lang === 'zh' && (
+                    <p className="mt-0.5 font-mono text-[10px] text-faint">{item.nameEn}</p>
+                  )}
                 </div>
                 <div className="flex shrink-0 flex-wrap justify-end gap-1">
                   {item.platforms.map((platform) => (

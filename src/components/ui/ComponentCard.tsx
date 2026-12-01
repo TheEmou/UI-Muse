@@ -43,9 +43,13 @@ export function ComponentCard({ component, styleId = 'business', variant = 'defa
         <div className={cn('flex flex-1 flex-col', compact ? 'gap-1.5 p-3' : 'gap-2 p-3.5')}>
           <div className="flex items-baseline justify-between gap-2">
             <span className="truncate font-mono text-[13px] font-semibold tracking-tight text-ink">{component.name}</span>
-            <span className="shrink-0 text-[11px] text-muted">{component.nameCn}</span>
+            {lang === 'zh' && <span className="shrink-0 text-[11px] text-muted">{component.nameCn}</span>}
           </div>
-          {!compact && <p className="line-clamp-2 text-[11.5px] leading-5 text-faint">{component.aliases.join(' · ')}</p>}
+          {!compact && (
+            <p className="line-clamp-2 text-[11.5px] leading-5 text-faint">
+              {lang === 'en' ? component.description : component.aliases.join(' · ')}
+            </p>
+          )}
           <div className="mt-auto flex flex-wrap items-center gap-1 pt-0.5">
             {component.platforms.map((platform) => (
               <span key={platform} className="rounded border border-line px-1 py-0.5 text-[9.5px] font-medium text-faint">

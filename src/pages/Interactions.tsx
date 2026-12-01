@@ -129,7 +129,9 @@ export function InteractionsPage() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h2 className="text-[14px] font-semibold text-ink">{lang === 'en' ? item.nameEn : item.name}</h2>
-                  <p className="mt-0.5 font-mono text-[10px] text-faint">{lang === 'en' ? item.name : item.nameEn}</p>
+                  {lang === 'zh' && (
+                    <p className="mt-0.5 font-mono text-[10px] text-faint">{item.nameEn}</p>
+                  )}
                 </div>
                 <RecipeToggle kind="interaction" id={item.id} compact />
               </div>

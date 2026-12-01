@@ -80,7 +80,7 @@ export function StyleDetailPage() {
           <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-faint">
-                {lang === 'en' ? style.name : style.nameEn}
+                {lang === 'en' ? 'Design language' : style.nameEn}
               </p>
               <h1 className="mt-2 text-[30px] font-semibold tracking-tight text-ink sm:text-[38px]">
                 {pickName(lang, style)}

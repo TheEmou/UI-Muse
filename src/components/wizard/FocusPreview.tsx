@@ -39,7 +39,7 @@ const resolve = (focus: FocusItem, lang: Lang, t: TFn): Resolved | null => {
       thumbKind: 'pattern',
       id: page.id,
       title: pickName(lang, page),
-      subtitle: lang === 'en' ? page.name : page.nameEn,
+      subtitle: lang === 'en' ? '' : page.nameEn,
       lines: [page.summary, `${t('focus.layout')}${page.layout}`],
     }
   }
@@ -71,7 +71,7 @@ const resolve = (focus: FocusItem, lang: Lang, t: TFn): Resolved | null => {
       thumbKind: 'variant',
       id: variant.id,
       title: `${component?.name ?? variant.componentId} · ${pickName(lang, variant)}`,
-      subtitle: lang === 'en' ? variant.name : variant.nameEn,
+      subtitle: lang === 'en' ? '' : variant.nameEn,
       lines: [variant.summary, `${t('focus.features')}${variant.features.slice(0, 3).join(lang === 'en' ? ' / ' : '；')}`],
     }
   }
@@ -83,7 +83,7 @@ const resolve = (focus: FocusItem, lang: Lang, t: TFn): Resolved | null => {
     thumbKind: 'interaction',
     id: interaction.id,
     title: pickName(lang, interaction),
-    subtitle: lang === 'en' ? interaction.name : interaction.nameEn,
+    subtitle: lang === 'en' ? '' : interaction.nameEn,
     lines: [
       `${t('focus.trigger')}${interaction.trigger}`,
       `${t('focus.feedback')}${interaction.behavior}`,
