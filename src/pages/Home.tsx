@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Copy, Layers, Palette, Shuffle, Sparkles, Wand2 } from 'lucide-react'
 import { SearchBox } from '@/components/layout/SearchBox'
 import { ComponentCard } from '@/components/ui/ComponentCard'
+import { CountUp } from '@/components/ui/CountUp'
+import { Reveal } from '@/components/ui/Reveal'
 import { ComponentPreview, VariantPreview } from '@/components/preview'
 import { InteractionDemo } from '@/components/preview/InteractionDemo'
 import { components } from '@/data/components'
@@ -111,14 +113,16 @@ export function HomePage() {
 
           <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:max-w-4xl lg:grid-cols-5">
             {[
-              { value: `${components.length}`, label: t('home.stats.components') },
-              { value: `${designStyles.length}`, label: t('home.stats.styles') },
-              { value: `${designVariants.length}`, label: t('home.stats.variants') },
-              { value: `${interactions.length}`, label: t('home.stats.interactions') },
-              { value: '6', label: t('home.stats.naming') },
+              { value: components.length, label: t('home.stats.components') },
+              { value: designStyles.length, label: t('home.stats.styles') },
+              { value: designVariants.length, label: t('home.stats.variants') },
+              { value: interactions.length, label: t('home.stats.interactions') },
+              { value: 6, label: t('home.stats.naming') },
             ].map((stat) => (
               <div key={stat.label} className="rounded-xl border border-line bg-surface/70 px-3.5 py-3 backdrop-blur">
-                <div className="font-mono text-xl font-semibold text-ink">{stat.value}</div>
+                <div className="font-mono text-xl font-semibold text-ink">
+                  <CountUp to={stat.value} />
+                </div>
                 <div className="mt-0.5 text-[11px] text-faint">{stat.label}</div>
               </div>
             ))}
@@ -179,7 +183,8 @@ export function HomePage() {
       </section>
 
       {/* ---------------- 端分流 ---------------- */}
-      <section className="shell py-12">
+      <section className="py-12">
+        <Reveal className="shell">
         <div className="grid gap-4 md:grid-cols-2">
           {[
             {
@@ -225,10 +230,12 @@ export function HomePage() {
             </Link>
           ))}
         </div>
+        </Reveal>
       </section>
 
       {/* ---------------- 风格速览 ---------------- */}
-      <section className="shell py-16">
+      <section className="py-16">
+        <Reveal className="shell">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="label-xs">{t('home.styles.label')}</p>
@@ -274,6 +281,7 @@ export function HomePage() {
             </Link>
           ))}
         </div>
+        </Reveal>
       </section>
 
       {/* ---------------- 形态变体 ---------------- */}
@@ -366,7 +374,7 @@ export function HomePage() {
 
       {/* ---------------- 精选组件 ---------------- */}
       <section className="border-y border-line bg-surface/40 py-16">
-        <div className="shell">
+        <Reveal className="shell">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="label-xs">{t('home.featured.label')}</p>
@@ -382,11 +390,12 @@ export function HomePage() {
               <ComponentCard key={component.id} component={component} styleId={designStyles[index % designStyles.length].id} />
             ))}
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* ---------------- 分类索引 ---------------- */}
-      <section className="shell py-16">
+      <section className="py-16">
+        <Reveal className="shell">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="label-xs">{t('home.categories.label')}</p>
@@ -420,6 +429,7 @@ export function HomePage() {
             )
           })}
         </div>
+        </Reveal>
       </section>
 
       {/* ---------------- 新增内容维度 ---------------- */}

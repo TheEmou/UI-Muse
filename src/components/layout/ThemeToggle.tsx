@@ -15,7 +15,9 @@ export function ThemeToggle() {
       title={label}
       className="flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-elevated text-muted transition hover:text-ink"
     >
-      {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+      <span key={theme} className="flex animate-icon-in items-center justify-center">
+        {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+      </span>
     </button>
   )
 }

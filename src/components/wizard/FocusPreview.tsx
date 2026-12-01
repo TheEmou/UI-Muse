@@ -97,30 +97,34 @@ export function FocusPreview({ focus, styleId, device = 'desktop', onOpenDetail 
   const { t, lang } = useI18n()
   const target = focus ? resolve(focus, lang, t) : null
   const box = device === 'mobile' ? 'h-[220px]' : 'h-[172px]'
+  // 焦点切换时重放入场，形成轻量交叉淡入
+  const focusKey = target ? `${target.thumbKind}-${target.id}` : 'empty'
 
   return (
     <div className="rounded-2xl border border-line bg-surface p-2.5">
       <div className={`${box} w-full overflow-hidden rounded-xl border border-line bg-canvas`}>
-        {target ? (
-          target.thumbKind === 'interaction' ? (
-            <InteractionDemo id={target.id} styleId={styleId} device={device} />
+        <div key={focusKey} className="h-full animate-fade-in">
+          {target ? (
+            target.thumbKind === 'interaction' ? (
+              <InteractionDemo id={target.id} styleId={styleId} device={device} />
+            ) : (
+              <PreviewThumb kind={target.thumbKind} id={target.id} styleId={styleId} device={device} />
+            )
           ) : (
-            <PreviewThumb kind={target.thumbKind} id={target.id} styleId={styleId} device={device} />
-          )
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center">
-            <MousePointerClick size={16} className="text-faint" />
-            <p className="text-[11px] leading-4 text-faint">
-              {t('focus.emptyLine1')}
-              <br />
-              {t('focus.emptyLine2')}
-            </p>
-          </div>
-        )}
+            <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center">
+              <MousePointerClick size={16} className="text-faint" />
+              <p className="text-[11px] leading-4 text-faint">
+                {t('focus.emptyLine1')}
+                <br />
+                {t('focus.emptyLine2')}
+              </p>
+            </div>
+          )}
+        </div>
       </div>
 
       {target ? (
-        <div className="mt-2.5 px-0.5 pb-0.5">
+        <div key={`meta-${focusKey}`} className="mt-2.5 animate-fade-in px-0.5 pb-0.5">
           <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-accent/80">{target.kindLabel}</p>
           <p className="mt-1 truncate text-[13px] font-semibold text-ink">{target.title}</p>
           <p className="truncate font-mono text-[9.5px] text-faint">{target.subtitle}</p>

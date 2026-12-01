@@ -32,6 +32,7 @@ export function WizardPage() {
     lang === 'en' ? `${n} ${en}${n === 1 ? '' : 's'}` : `${n} 个${zh}`
   const stepTitles = list('wizard.steps')
   const [step, setStep] = useState(0)
+  const [dir, setDir] = useState<'forward' | 'back'>('forward')
   const [platform, setPlatform] = useState<WizardPlatform | null>(
     existing.platform === 'web' || existing.platform === 'app' ? existing.platform : null,
   )
@@ -76,6 +77,7 @@ export function WizardPage() {
   const goStep = (next: number) => {
     cancelFocus()
     setFocus(null)
+    setDir(next >= step ? 'forward' : 'back')
     setStep(next)
   }
 
@@ -223,6 +225,10 @@ export function WizardPage() {
 
       <PaletteProvider paletteId={paletteId}>
       <div className="mt-8">
+        <div
+          key={step}
+          className={dir === 'forward' ? 'animate-step-in-right' : 'animate-step-in-left'}
+        >
         {step === 0 && <PlatformStep platform={platform} onChange={setPlatform} />}
 
         {step === 1 && (
@@ -286,6 +292,7 @@ export function WizardPage() {
             onJump={jumpBack}
           />
         )}
+        </div>
       </div>
       </PaletteProvider>
 

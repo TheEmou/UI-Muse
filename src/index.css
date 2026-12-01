@@ -874,6 +874,20 @@
   animation-play-state: paused;
 }
 
+/* 滚动揭示：进入视口后淡入上移，只播一次 */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal[data-visible='true'] {
+  opacity: 1;
+  transform: none;
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   .pv-fade,
@@ -886,8 +900,17 @@
   .animate-fade-in,
   .animate-search-in,
   .animate-pop-in,
-  .animate-bump {
+  .animate-bump,
+  .animate-card-in,
+  .animate-step-in-right,
+  .animate-step-in-left,
+  .animate-icon-in {
     animation: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
   html {
     scroll-behavior: auto;

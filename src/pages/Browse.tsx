@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ChevronDown, Filter, ListFilter, Search, SlidersHorizontal, X } from 'lucide-react'
 import type { CategoryId, Platform, PlatformScope } from '@/types'
@@ -72,6 +72,12 @@ export function BrowsePage() {
 
   const activeFilterCount =
     (category !== 'all' ? 1 : 0) + (sub ? 1 : 0) + (platforms.length ? 1 : 0) + (complexity ? 1 : 0)
+
+  // 筛选条件变化时重挂载卡片，让错峰入场重播；加载更多时按 12 个一档排队
+  const listKey = [q, category, sub, platforms.join(','), complexity, sort, selectedStyles.join(',')].join('|')
+  // 首屏交给路由级淡入，只有筛选变化才重播错峰；之后 key 不变也不会再振
+  const firstKey = useRef(listKey)
+  const stagger = listKey !== firstKey.current
 
   useEffect(() => {
     setVisible(12)
@@ -278,9 +284,11 @@ export function BrowsePage() {
                   const stylePool = selectedStyles.length ? selectedStyles : designStyles.map((s) => s.id)
                   return (
                     <ComponentCard
-                      key={component.id}
+                      key={`${listKey}-${component.id}`}
                       component={component}
                       styleId={stylePool[index % stylePool.length]}
+                      className={stagger ? 'animate-card-in' : undefined}
+                      styleOverride={stagger ? { animationDelay: `${(index % 12) * 26}ms` } : undefined}
                     />
                   )
                 })}

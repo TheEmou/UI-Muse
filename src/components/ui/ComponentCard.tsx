@@ -13,9 +13,18 @@ interface ComponentCardProps {
   component: UIComponent
   styleId?: string
   variant?: 'default' | 'compact'
+  className?: string
+  /** 入场/延时的行内样式，例如错峰动画 delay */
+  styleOverride?: React.CSSProperties
 }
 
-export function ComponentCard({ component, styleId = 'business', variant = 'default' }: ComponentCardProps) {
+export function ComponentCard({
+  component,
+  styleId = 'business',
+  variant = 'default',
+  className,
+  styleOverride,
+}: ComponentCardProps) {
   const favorites = useAppStore((s) => s.favorites)
   const toggleFavorite = useAppStore((s) => s.toggleFavorite)
   const isFavorite = favorites.includes(component.id)
@@ -25,7 +34,14 @@ export function ComponentCard({ component, styleId = 'business', variant = 'defa
   const labels = labelsFor(lang)
 
   return (
-    <article className={cn('group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition duration-300', 'hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lift')}>
+    <article
+      style={styleOverride}
+      className={cn(
+        'group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition duration-300',
+        'hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lift',
+        className,
+      )}
+    >
       <Link
         to={`/component/${component.id}`}
         aria-label={t('ui.viewComponent', { name: component.name, cn: component.nameCn })}
