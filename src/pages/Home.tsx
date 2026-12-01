@@ -385,10 +385,10 @@ export function HomePage() {
                 四步定调，直接拿到可粘贴的提示词
               </h2>
               <p className="mt-2.5 text-[13px] leading-6 text-muted">
-                选端 → 定风格 → 挑组件 → 配交互。每一步只问一个问题，附示例预览，最后生成一段可追加到任意开发提示词的「设计规格补充」。
+                选页面 → 定风格 → 配组件 → 拿提示词。页面可多选，每个页面挑组件，再逐个组件定变体与交互，最后生成一段可追加到任意 vibe coding 提示词的「设计规格补充」。
               </p>
               <div className="mt-4 flex flex-wrap gap-1.5">
-                {['1. 选端', '2. 定风格', '3. 挑组件', '4. 配交互', '5. 拿提示词'].map((step) => (
+                {['1. 选页面', '2. 定风格', '3. 配组件', '4. 拿提示词'].map((step) => (
                   <span key={step} className="chip">
                     {step}
                   </span>

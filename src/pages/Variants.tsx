@@ -257,7 +257,7 @@ export function VariantsPage() {
         </div>
       )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[184px_minmax(0,1fr)]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[184px_minmax(0,1fr)]">
         {/* 左侧组件竖向导航 */}
         <aside className="hidden lg:block">
           <div className="sticky top-24">
@@ -290,7 +290,7 @@ export function VariantsPage() {
           </div>
         </aside>
 
-        <div>
+        <div className="min-w-0">
           {/* 移动端组件横向导航 */}
           <div className="mb-4 flex gap-1.5 overflow-x-auto pb-1 lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {grouped.map(([componentId, list]) => {

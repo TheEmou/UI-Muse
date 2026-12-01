@@ -4,6 +4,8 @@
 
 核心链路：**组件 → 变体 / 交互 / 状态 → 页面范式 → 配方提示词 / 代码导出**。
 
+完整内容清单见 [CONTENT.md](./CONTENT.md)，交接与维护说明见 [HANDOFF.md](./HANDOFF.md)。
+
 ## 快速开始
 
 ```bash
@@ -45,7 +47,7 @@ npm run check      # 类型检查 + 内容校验 + 构建
 | 避坑指南 | 无障碍、常见错误与平台边界 |
 | 风格专题 | 风格元信息、完整 token、CSS / Tailwind / JSON / HTML / React 导出 |
 | 命名对照 | 79 组件 × 6 体系，区分已核验、无对应与待核验 |
-| 定调向导 | 选端 → 定风格 → 挑组件 → 配交互 → 生成提示词，保留已有变体 |
+| 定调向导 | 选端 → 选页面 → 定风格 → 配组件 → 生成提示词；端必选（Web / 移动端），各类内容都带预览，交互可多选叠加，完整说明在右侧抽屉里展开，不离开向导 |
 | 我的配方 | 多选内容、备注、Markdown / JSON 导出 |
 | 我的收藏 | 本地收藏、Markdown / JSON 导出、随机灵感 |
 | 全局 | 亮暗主题、响应式导航、⌘K 搜索、键盘结果导航、页面级元信息 |
@@ -77,6 +79,30 @@ token 包含圆角、描边、表面、文字、主色、阴影、模糊与字�
 - Button React
 
 导出的 Button 示例只演示设计令牌，不代表完整组件库实现。
+
+## 预览与缩略
+
+预览都是固定像素尺寸的 DOM 示意图（196–256px 宽），放进不同大小的卡片时需要不同的缩放策略：
+
+- `PreviewFrame` 的 `scale` 用于已知尺寸的固定倍率；`fit` 会测量容器可用空间自动包含缩放（`0.2–1`），`padding="tight"` 收紧画布内边距。
+- `PreviewThumb` 在此之上增加视口懒挂载：进入视口前只渲染占位，避免一屏挂载上百个预览。
+- 交互类缩略默认 `data-paused` 冻结首帧，只有当前焦点项通过 `playing` 打开播放，保证同屏最多一个循环动效。
+
+定调向导、页面范式、变体与交互卡片都复用这一层，新增卡片时不要再手写 `scale` 魔法数。
+
+向导第 3 步在 ≥1024px 时用右侧焦点面板放大当前悬停项；窄屏没有这一栏，改为在展开的组件行里给一块预览，选变体即刻反映，避免只剩缩略图。
+
+### 按端切换预览
+
+`PreviewDevice = 'desktop' | 'mobile'` 决定**渲染哪一套骨架**，不是给桌面图套外壳：
+
+- 页面范式：`patternsMobile.tsx` 里是同一页面在手机上的真实排布 —— 设置页没有左侧分栏，改为分组折叠；列表页是卡片 + 底部标签栏；详情页操作沉到底部。
+- 组件：`componentsMobile.tsx` 覆盖了形态差异最大的那些（Select 变底部选择面板、Dropdown 变 ActionSheet、Modal 变居中对话框、Steps 变竖向、DatePicker 变滚轮、Cascader 变两列级联、Tree 变缩进列表、Menu 变侧滑抽屉、UserCenter/Card/Drawer/TimePicker 等）。
+- 没有移动端条目的组件回落到桌面骨架 —— 这类多为形态中性的基础件（Button、Tag、Badge、Avatar、Progress、Skeleton、Switch、Input …），左右差异主要在尺寸与触摸区，不是布局。
+
+新增移动端预览时放到对应 `*Mobile.tsx` 的注册表里即可，`RegistryPreview` 会按 `device` 优先取移动端条目、缺失时才回落。这些注册表按需动态加载，只选了移动端才会请求对应 chunk。
+
+窄屏（<1024px）没有右侧焦点面板，页面卡的左上角有 ⓘ 直达「完整说明」抽屉，不必靠悬停。
 
 ## 数据模型
 
@@ -125,7 +151,8 @@ interface InteractionPattern {
 1. 在对应 `src/data/*.ts` 添加数据。
 2. 在 `src/components/preview/` 的注册表添加同名渲染函数，复用 `.pv-*` 类和 token。
 3. 运行 `npm test` 检查 ID、引用、风格覆盖与预览覆盖率。
-4. 运行 `npm run check` 完成类型、内容与构建验证。
+4. 同步更新 [CONTENT.md](./CONTENT.md) 的内容目录。
+5. 运行 `npm run check` 完成类型、内容与构建验证。
 
 新增风格时只需补完整风格数据和 token，不需要逐个组件添加风格记录。
 

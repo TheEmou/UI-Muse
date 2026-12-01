@@ -1,10 +1,11 @@
-import type { InteractionPattern, PlatformScope, RecipeState } from '@/types'
+import type { InteractionPattern, PageSelection, PlatformScope, RecipeState } from '@/types'
 import { variantFamilyLabels } from '@/types'
 import { componentMap } from '@/data/components'
 import { getStyle } from '@/data/styles'
 import { variantMap } from '@/data/variants'
 import { interactionMap } from '@/data/interactions'
 import { categoryMap, platformLabels } from '@/data/categories'
+import { pagePatternMap } from '@/data/patterns'
 
 const scopeText: Record<PlatformScope, string> = {
   all: 'Web + App（响应式适配 Web / iOS / Android）',
@@ -84,6 +85,45 @@ const variantSection = (ids: string[]) => {
   return ['## 4. 形态变体', '', '> 变体 = 同一组件的不同做法（形态 + 交互），不是换配色。', '', ...blocks].join('\n')
 }
 
+const pageSection = (pages: PageSelection[]) => {
+  const blocks = pages
+    .map((pick, index) => {
+      const pattern = pagePatternMap[pick.pageId]
+      if (!pattern) return ''
+      const rows = pick.componentIds
+        .map((id) => componentMap[id])
+        .filter(Boolean)
+        .map((component) => {
+          const category = categoryMap[component.category]?.name ?? component.category
+          const variant = variantMap[pick.variants[component.id]]
+          const actions = (pick.interactions[component.id] ?? [])
+            .map((id) => interactionMap[id]?.name)
+            .filter(Boolean)
+          return `| \`${component.name}\` | ${component.nameCn} | ${category} | ${variant?.name ?? '—'} | ${actions.length ? actions.join(' + ') : '—'} |`
+        })
+      return [
+        `### 3.${index + 1} ${pattern.name}（${pattern.nameEn}）`,
+        `- 页面职责：${pattern.summary}`,
+        `- 布局结构：${pattern.layout}`,
+        `- 避免：${pattern.avoid}`,
+        ...(rows.length
+          ? ['', '| 组件 | 中文 | 分类 | 变体 | 交互 |', '| --- | --- | --- | --- | --- |', ...rows]
+          : ['- 该页面暂未指定组件，按页面职责自行选用。']),
+        '',
+      ].join('\n')
+    })
+    .filter(Boolean)
+  if (!blocks.length) return ''
+  return [
+    '## 3. 页面与组件',
+    '',
+    '> 按页面组织：每个页面先给布局骨架，表格里是该页面要用的组件、所属分类，以及它在**这个页面**上采用的变体与交互（规范见第 4、5 节）。',
+    '> 组件请严格使用表中的标准命名（PascalCase），不要使用「弹窗 / 对话框」这类别名。',
+    '',
+    ...blocks,
+  ].join('\n')
+}
+
 const interactionSection = (ids: string[]) => {
   if (!ids.length) return ''
   const blocks = ids
@@ -120,10 +160,12 @@ export interface PromptInput {
   recipe: RecipeState
   note?: string
   title?: string
+  /** 传入后第 3 节改为按页面组织（定调向导用）；组件清单以页面表格为准 */
+  pages?: PageSelection[]
 }
 
 /** 生成可整段插入任意开发提示词的设计规格补充 */
-export const buildPrompt = ({ recipe, note, title = '设计规格补充' }: PromptInput): string => {
+export const buildPrompt = ({ recipe, note, title = '设计规格补充', pages }: PromptInput): string => {
   const head = [
     `# ${title}（由 UI Muse 生成）`,
     '',
@@ -141,7 +183,7 @@ export const buildPrompt = ({ recipe, note, title = '设计规格补充' }: Prom
 
   const sections = [
     styleSection(recipe.styleIds),
-    componentSection(recipe.componentIds),
+    pages?.length ? pageSection(pages) : componentSection(recipe.componentIds),
     variantSection(recipe.variantIds),
     interactionSection(recipe.interactionIds),
   ].filter(Boolean)

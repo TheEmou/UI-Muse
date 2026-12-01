@@ -2,6 +2,9 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { getStyle } from '@/data/styles'
 import { componentMap } from '@/data/components'
 import { PreviewFrame } from './PreviewFrame'
+import type { PreviewDevice } from './device'
+
+export type { PreviewDevice }
 
 type PreviewRegistry = Record<string, () => JSX.Element>
 type RegistryLoader = () => Promise<PreviewRegistry>
@@ -48,13 +51,42 @@ const loadVariants: RegistryLoader = () => import('./variants').then((m) => m.va
 const loadInteractions: RegistryLoader = () => import('./interactions').then((m) => m.interactionPreviews)
 const loadStates: RegistryLoader = () => import('./state').then((m) => m.statePreviews)
 const loadPatterns: RegistryLoader = () => import('./patterns').then((m) => m.patternPreviews)
+const loadComponentsMobile: RegistryLoader = () => import('./componentsMobile').then((m) => m.mobileComponentPreviews)
+const loadPatternsMobile: RegistryLoader = () => import('./patternsMobile').then((m) => m.mobilePatternPreviews)
 
 const fallback = (label = '预览加载中…'): ReactNode => <div className="pv-panel px-4 py-3 text-[11px] pv-muted">{label}</div>
+
+/** 按端挑注册表：移动端优先用手机布局，没有对应条目时回落到桌面骨架 */
+function RegistryPreview({
+  id,
+  loader,
+  mobileLoader,
+  device,
+}: {
+  id: string
+  loader: RegistryLoader
+  mobileLoader?: RegistryLoader
+  device: PreviewDevice
+}) {
+  const desktop = useRegistry(loader)
+  const mobile = useRegistry(mobileLoader ?? loader)
+  const wantsMobile = device === 'mobile' && Boolean(mobileLoader)
+  const mobileReady = mobile.registry !== undefined
+  const render = (wantsMobile ? mobile.registry?.[id] : undefined) ?? desktop.registry?.[id]
+
+  if (render) return <>{render()}</>
+  const loading = wantsMobile ? !mobileReady || !desktop.registry : !desktop.registry
+  return <>{fallback(loading ? undefined : desktop.failed || mobile.failed ? '预览加载失败' : undefined)}</>
+}
 
 interface PreviewProps {
   id: string
   styleId?: string
   scale?: number
+  /** 容器尺寸不固定时用 fit 自动缩放 */
+  fit?: boolean
+  padding?: 'normal' | 'tight'
+  device?: PreviewDevice
   className?: string
 }
 
@@ -66,52 +98,42 @@ const registryForComponent = (id: string) => {
   return componentLoaders.mobile
 }
 
-export function ComponentPreview({ id, styleId = 'business', scale = 1, className }: PreviewProps) {
-  const { registry, failed } = useRegistry(registryForComponent(id))
-  const render = registry?.[id]
+export function ComponentPreview({ id, styleId = 'business', scale = 1, fit = false, padding = 'normal', device = 'desktop', className }: PreviewProps) {
   return (
-    <PreviewFrame style={getStyle(styleId)} scale={scale} className={className}>
-      {render ? render() : fallback(failed ? '预览加载失败' : undefined)}
+    <PreviewFrame style={getStyle(styleId)} scale={scale} fit={fit} padding={padding} className={className}>
+      <RegistryPreview id={id} loader={registryForComponent(id)} mobileLoader={loadComponentsMobile} device={device} />
     </PreviewFrame>
   )
 }
 
-export function VariantPreview({ id, styleId = 'business', scale = 1, className }: PreviewProps) {
-  const { registry, failed } = useRegistry(loadVariants)
-  const render = registry?.[id]
+export function VariantPreview({ id, styleId = 'business', scale = 1, fit = false, padding = 'normal', device = 'desktop', className }: PreviewProps) {
   return (
-    <PreviewFrame style={getStyle(styleId)} scale={scale} className={className}>
-      {render ? render() : fallback(failed ? '预览加载失败' : undefined)}
+    <PreviewFrame style={getStyle(styleId)} scale={scale} fit={fit} padding={padding} className={className}>
+      <RegistryPreview id={id} loader={loadVariants} device={device} />
     </PreviewFrame>
   )
 }
 
-export function InteractionPreview({ id, styleId = 'business', scale = 1, className }: PreviewProps) {
-  const { registry, failed } = useRegistry(loadInteractions)
-  const render = registry?.[id]
+export function InteractionPreview({ id, styleId = 'business', scale = 1, fit = false, padding = 'normal', device = 'desktop', className }: PreviewProps) {
   return (
-    <PreviewFrame style={getStyle(styleId)} scale={scale} className={className}>
-      {render ? render() : fallback(failed ? '预览加载失败' : undefined)}
+    <PreviewFrame style={getStyle(styleId)} scale={scale} fit={fit} padding={padding} className={className}>
+      <RegistryPreview id={id} loader={loadInteractions} device={device} />
     </PreviewFrame>
   )
 }
 
-export function StatePreview({ id, styleId = 'business', scale = 1, className }: PreviewProps) {
-  const { registry, failed } = useRegistry(loadStates)
-  const render = registry?.[id]
+export function StatePreview({ id, styleId = 'business', scale = 1, fit = false, padding = 'normal', device = 'desktop', className }: PreviewProps) {
   return (
-    <PreviewFrame style={getStyle(styleId)} scale={scale} className={className}>
-      {render ? render() : fallback(failed ? '预览加载失败' : undefined)}
+    <PreviewFrame style={getStyle(styleId)} scale={scale} fit={fit} padding={padding} className={className}>
+      <RegistryPreview id={id} loader={loadStates} device={device} />
     </PreviewFrame>
   )
 }
 
-export function PatternPreview({ id, styleId = 'business', scale = 1, className }: PreviewProps) {
-  const { registry, failed } = useRegistry(loadPatterns)
-  const render = registry?.[id]
+export function PatternPreview({ id, styleId = 'business', scale = 1, fit = false, padding = 'normal', device = 'desktop', className }: PreviewProps) {
   return (
-    <PreviewFrame style={getStyle(styleId)} scale={scale} className={className}>
-      {render ? render() : fallback(failed ? '预览加载失败' : undefined)}
+    <PreviewFrame style={getStyle(styleId)} scale={scale} fit={fit} padding={padding} className={className}>
+      <RegistryPreview id={id} loader={loadPatterns} mobileLoader={loadPatternsMobile} device={device} />
     </PreviewFrame>
   )
 }

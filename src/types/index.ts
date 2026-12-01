@@ -230,6 +230,16 @@ export interface InteractionPattern {
 
 export type RecipeKind = 'style' | 'component' | 'variant' | 'interaction'
 
+/** 定调向导里「一个页面」的选择：组件 + 每个组件在该页面的变体与交互 */
+export interface PageSelection {
+  pageId: string
+  componentIds: string[]
+  /** componentId → variantId */
+  variants: Record<string, string>
+  /** componentId → interactionId[]，同一组件可叠加多个不冲突的交互 */
+  interactions: Record<string, string[]>
+}
+
 export interface RecipeState {
   platform: PlatformScope
   styleIds: string[]

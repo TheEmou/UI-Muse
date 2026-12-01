@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import { InteractionPreview } from './index'
+import type { PreviewDevice } from './device'
 import './InteractionDemo.css'
 
 interface InteractionDemoProps {
   id: string
   styleId?: string
   scale?: number
+  device?: PreviewDevice
   className?: string
 }
 
-export function InteractionDemo({ id, styleId = 'business', scale = 1, className = '' }: InteractionDemoProps) {
+export function InteractionDemo({ id, styleId = 'business', scale = 1, device = 'desktop', className = '' }: InteractionDemoProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [paused, setPaused] = useState(false)
   const [visible, setVisible] = useState(true)
@@ -31,7 +33,7 @@ export function InteractionDemo({ id, styleId = 'business', scale = 1, className
 
   return (
     <div ref={ref} data-paused={paused || !visible} className={`relative h-full w-full ${className}`}>
-      <InteractionPreview key={replay} id={id} styleId={styleId} scale={scale} />
+      <InteractionPreview key={replay} id={id} styleId={styleId} scale={scale} device={device} />
       <div className="absolute bottom-2 right-2 z-10 flex items-center gap-1 rounded-lg border border-line bg-canvas/90 p-0.5 backdrop-blur-sm">
         <button
           type="button"

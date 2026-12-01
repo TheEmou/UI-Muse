@@ -123,6 +123,11 @@
   transition: background 0.35s ease;
 }
 
+/* 缩略图用的紧凑画布内边距 */
+.pv-stage--tight {
+  padding: 8px;
+}
+
 .pv-stage::after {
   content: '';
   position: absolute;
@@ -379,6 +384,11 @@
 
 .pv-fade {
   animation: pv-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 循环动效的暂停开关：缩略图默认冻结首帧，只有当前焦点项播放 */
+[data-paused='true'] [class*='pv-demo-'] {
+  animation-play-state: paused !important;
 }
 
 @keyframes pv-in {

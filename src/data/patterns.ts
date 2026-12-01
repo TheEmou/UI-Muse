@@ -111,3 +111,5 @@ export const pagePatterns: PagePattern[] = [
     avoid: '不要把所有异常都写成 404；不要暴露敏感资源信息，也不要让无权限用户反复看到同一个无效主按钮。',
   },
 ]
+
+export const pagePatternMap = Object.fromEntries(pagePatterns.map((p) => [p.id, p])) as Record<string, PagePattern>

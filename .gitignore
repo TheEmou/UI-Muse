@@ -24,3 +24,4 @@ node_modules/.tmp/
 
 # local tooling artifacts
 .trae-html-share-packages/
+.workbuddy/
