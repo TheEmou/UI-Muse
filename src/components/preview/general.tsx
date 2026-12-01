@@ -17,20 +17,21 @@ import {
   UploadCloud,
   X,
 } from 'lucide-react'
+import { m } from '@/i18n/mockCopy'
 
 /** 通用、布局、表单类组件的示意预览（全部由 DOM + CSS 变量绘制，无图片依赖） */
 export const generalPreviews: Record<string, () => JSX.Element> = {
   button: () => (
     <div className="w-[220px] space-y-3">
       <div className="flex items-center gap-2">
-        <span className="pv-btn">提交审核</span>
-        <span className="pv-btn pv-btn--ghost">取消</span>
+        <span className="pv-btn">{m('提交审核', 'Submit')}</span>
+        <span className="pv-btn pv-btn--ghost">{m('取消', 'Cancel')}</span>
       </div>
       <div className="flex items-center gap-2">
         <span className="pv-btn" style={{ opacity: 0.55 }}>
-          禁用
+          {m('禁用', 'Disabled')}
         </span>
-        <span className="pv-link">文字按钮</span>
+        <span className="pv-link">{m('文字按钮', 'Text button')}</span>
         <ArrowRight size={11} style={{ color: 'var(--pv-primary)' }} />
       </div>
     </div>
@@ -233,15 +234,15 @@ export const generalPreviews: Record<string, () => JSX.Element> = {
   input: () => (
     <div className="w-[220px] space-y-2.5">
       <div>
-        <div className="mb-1 text-[10px] pv-muted">组件名称</div>
+        <div className="mb-1 text-[10px] pv-muted">{m('组件名称', 'Component')}</div>
         <div className="pv-field pv-field--focus justify-between">
           <span style={{ color: 'var(--pv-fg)' }}>DatePicker</span>
           <X size={11} />
         </div>
       </div>
       <div>
-        <div className="mb-1 text-[10px] pv-muted">中文别名</div>
-        <div className="pv-field">日期选择器</div>
+        <div className="mb-1 text-[10px] pv-muted">{m('中文别名', 'Chinese alias')}</div>
+        <div className="pv-field">{m('日期选择器', 'Date picker')}</div>
       </div>
     </div>
   ),

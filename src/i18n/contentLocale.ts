@@ -38,6 +38,9 @@ const registry: { items: Item[]; overlay: Record<string, AnyRecord> }[] = [
 const snapshots = new WeakMap<object, AnyRecord>()
 let applied: Lang | null = null
 
+/** 当前已生效的内容语言，供无 hook 的静态预览取文案 */
+export const getActiveLang = (): Lang => applied ?? 'zh'
+
 export function applyContentLocale(lang: Lang) {
   if (applied === lang) return
   applied = lang
