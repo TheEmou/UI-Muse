@@ -71,7 +71,12 @@ export function ComponentCard({ component, styleId = 'business', variant = 'defa
           isFavorite ? 'text-accent' : 'text-muted hover:text-ink',
         )}
       >
-        <Heart size={12} fill={isFavorite ? 'currentColor' : 'none'} />
+        <Heart
+          key={String(isFavorite)}
+          size={12}
+          fill={isFavorite ? 'currentColor' : 'none'}
+          className={isFavorite ? 'animate-pop-in' : undefined}
+        />
       </button>
       <div className="absolute bottom-2 right-2 z-10">
         <RecipeToggleDot kind="component" id={component.id} />

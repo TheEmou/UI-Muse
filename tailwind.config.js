@@ -36,10 +36,26 @@ export default {
           '0%': { opacity: '0' },
           '100%': { opacity: '1' },
         },
+        'search-in': {
+          '0%': { opacity: '0', transform: 'translateY(-4px) scale(.99)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+        },
+        'pop-in': {
+          '0%': { opacity: '0', transform: 'scale(.8)' },
+          '60%': { opacity: '1', transform: 'scale(1.15)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        bump: {
+          '0%,100%': { transform: 'scale(1)' },
+          '40%': { transform: 'scale(1.18)' },
+        },
       },
       animation: {
         'fade-up': 'fade-up .5s cubic-bezier(.22,1,.36,1) both',
         'fade-in': 'fade-in .3s ease-out both',
+        'search-in': 'search-in .18s cubic-bezier(.22,1,.36,1) both',
+        'pop-in': 'pop-in .24s cubic-bezier(.22,1,.36,1) both',
+        bump: 'bump .18s cubic-bezier(.22,1,.36,1)',
       },
     },
   },

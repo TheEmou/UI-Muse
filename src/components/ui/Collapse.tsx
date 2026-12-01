@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { usePresence } from '@/lib/usePresence'
 import { cn } from '@/lib/utils'
 
 const DURATION = 260
@@ -18,8 +19,7 @@ export function Collapse({
   className?: string
   innerClassName?: string
 }) {
-  const [mounted, setMounted] = useState(open)
-  const [shown, setShown] = useState(open)
+  const { mounted, visible } = usePresence(open, DURATION)
   const ref = useRef<HTMLDivElement>(null)
 
   // 收起时用 inert 挡住焦点，避免 Tab 跑到 0 高度的内容里
@@ -30,18 +30,6 @@ export function Collapse({
     else el.setAttribute('inert', '')
   }, [open, mounted])
 
-  useEffect(() => {
-    if (open) {
-      setMounted(true)
-      // 先以收起态挂载一帧，再切到展开态，过渡才会生效
-      const frame = requestAnimationFrame(() => setShown(true))
-      return () => cancelAnimationFrame(frame)
-    }
-    setShown(false)
-    const timer = window.setTimeout(() => setMounted(false), DURATION)
-    return () => window.clearTimeout(timer)
-  }, [open])
-
   if (!mounted) return null
 
   return (
@@ -50,7 +38,7 @@ export function Collapse({
       aria-hidden={!open}
       className={cn(
         'grid transition-[grid-template-rows,opacity] duration-[260ms] ease-[cubic-bezier(.22,1,.36,1)]',
-        shown ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+        visible ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
         className,
       )}
     >

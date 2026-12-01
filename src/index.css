@@ -883,7 +883,10 @@
     animation: none;
   }
   .animate-fade-up,
-  .animate-fade-in {
+  .animate-fade-in,
+  .animate-search-in,
+  .animate-pop-in,
+  .animate-bump {
     animation: none !important;
   }
   html {

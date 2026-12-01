@@ -37,7 +37,7 @@ export function RecipeToggle({ kind, id, className, compact = false }: RecipeTog
         className,
       )}
     >
-      {active ? <Check size={11} /> : <Plus size={11} />}
+      {active ? <Check key="on" size={11} className="animate-pop-in" /> : <Plus key="off" size={11} />}
       {compact ? null : active ? t('ui.inRecipe') : t('ui.addRecipe')}
     </button>
   )
@@ -67,7 +67,7 @@ export function RecipeToggleDot({ kind, id }: { kind: RecipeKind; id: string }) 
           : 'border-line/80 bg-canvas/80 text-muted hover:text-accent',
       )}
     >
-      {active ? <Check size={12} /> : <Plus size={12} />}
+      {active ? <Check key="on" size={12} className="animate-pop-in" /> : <Plus key="off" size={12} />}
     </button>
   )
 }

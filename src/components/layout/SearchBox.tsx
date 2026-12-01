@@ -146,7 +146,7 @@ export function SearchBox({ className = '', autoFocus = false }: { className?: s
       </div>
 
       {open && query.trim() !== '' && (
-        <div className="absolute left-0 right-0 top-11 z-50 max-h-[70vh] overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-lift">
+        <div className="absolute left-0 right-0 top-11 z-50 max-h-[70vh] origin-top animate-search-in overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-lift">
           {results.length === 0 ? (
             <div className="px-3 py-4 text-center text-xs text-muted">
               {t('search.empty')}「{query}」

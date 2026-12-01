@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { SearchBox } from './SearchBox'
+import { Collapse } from '@/components/ui/Collapse'
 import { ThemeToggle } from './ThemeToggle'
 import { useAppStore, recipeCount } from '@/store/useAppStore'
 import { useI18n } from '@/i18n'
@@ -137,8 +138,8 @@ export function Header() {
         <SearchBox />
       </div>
 
-      {mobileOpen && (
-        <div className="border-t border-line bg-surface px-4 py-3 xl:hidden">
+      <Collapse open={mobileOpen} className="border-t border-line bg-surface xl:hidden">
+        <div className="px-4 py-3">
           <div className="grid grid-cols-2 gap-2">
             {navItems.map((item) => (
               <NavLink
@@ -169,7 +170,7 @@ export function Header() {
             {t('action.path')}：{location.pathname === '/' ? t('action.explorePage') : location.pathname}
           </p>
         </div>
-      )}
+      </Collapse>
     </header>
   )
 }

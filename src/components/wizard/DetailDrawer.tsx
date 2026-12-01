@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, X } from 'lucide-react'
 import { componentMap, namingOf } from '@/data/components'
@@ -11,6 +11,7 @@ import { InteractionDemo } from '@/components/preview/InteractionDemo'
 import { useI18n } from '@/i18n'
 import { labelsFor, pickName } from '@/i18n/labels'
 import type { PreviewDevice } from '@/components/preview/device'
+import { usePresence } from '@/lib/usePresence'
 import type { FocusItem } from './types'
 
 interface DetailDrawerProps {
@@ -335,9 +336,21 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
     }
   }, [item, styleId, device, onOpenDetail, t, lang, labels])
 
-  if (!item || !content) return null
+  const { mounted, visible } = usePresence(Boolean(item), 220)
+  // 关闭时 item 已变 null，留住上一次的内容把滑出动画播完
+  const [lastItem, setLastItem] = useState(item)
+  const [lastContent, setLastContent] = useState(content)
+  useEffect(() => {
+    if (item) setLastItem(item)
+    if (content) setLastContent(content)
+  }, [item, content])
+
+  if (!mounted) return null
+  const shownItem = item ?? lastItem
+  const shownContent = content ?? lastContent
+  if (!shownItem || !shownContent) return null
   const previewHeight =
-    device === 'mobile' ? (item.kind === 'page' ? 'h-[400px]' : 'h-[230px]') : 'h-[210px]'
+    device === 'mobile' ? (shownItem.kind === 'page' ? 'h-[400px]' : 'h-[230px]') : 'h-[210px]'
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -345,21 +358,25 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
         type="button"
         aria-label={t('drawer.closeAria')}
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-black/35 backdrop-blur-[1px]"
+        className={`absolute inset-0 cursor-default bg-black/35 backdrop-blur-[1px] transition-opacity duration-200 ${
+          visible ? 'opacity-100' : 'opacity-0'
+        }`}
       />
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label={t('drawer.ariaLabel', { name: content.title })}
-        className="relative flex h-full w-full max-w-[440px] flex-col border-l border-line bg-canvas shadow-2xl"
+        aria-label={t('drawer.ariaLabel', { name: shownContent.title })}
+        className={`relative flex h-full w-full max-w-[440px] flex-col border-l border-line bg-canvas shadow-2xl transition-[transform,opacity] duration-[240ms] ease-[cubic-bezier(.22,1,.36,1)] ${
+          visible ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'
+        }`}
       >
         <header className="flex items-start gap-2 border-b border-line px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-accent/80">
-              {content.kindLabel}
+              {shownContent.kindLabel}
             </p>
-            <p className="mt-0.5 truncate text-[15px] font-semibold text-ink">{content.title}</p>
-            <p className="truncate font-mono text-[10px] text-faint">{content.subtitle}</p>
+            <p className="mt-0.5 truncate text-[15px] font-semibold text-ink">{shownContent.title}</p>
+            <p className="truncate font-mono text-[10px] text-faint">{shownContent.subtitle}</p>
           </div>
           <button
             type="button"
@@ -373,12 +390,12 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
 
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className={`w-full overflow-hidden border-b border-line bg-canvas ${previewHeight}`}>
-            {content.preview}
+            {shownContent.preview}
           </div>
-          <div className="pb-1">{content.body}</div>
+          <div className="pb-1">{shownContent.body}</div>
           <div className="px-4 py-3">
             <Link
-              to={content.href}
+              to={shownContent.href}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-[11px] text-faint transition hover:text-accent"
