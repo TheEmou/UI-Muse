@@ -79,7 +79,10 @@ export function AppLayout() {
       </a>
       <Header />
       <main id="main" className="flex-1">
-        <Outlet />
+        {/* 翻页时内容淡入上移：路由变化换 key，重挂载即播一次入场 */}
+        <div key={pathname} className="animate-fade-up">
+          <Outlet />
+        </div>
       </main>
       <Footer />
       <RecipeBar />

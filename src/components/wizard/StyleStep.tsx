@@ -1,6 +1,7 @@
 import { Check, Monitor, PaintBucket, Smartphone } from 'lucide-react'
 import { designStyles, getPalette, getStyle } from '@/data/styles'
 import { PreviewThumb } from '@/components/preview/PreviewThumb'
+import { Collapse } from '@/components/ui/Collapse'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import type { WizardPlatform } from './PlatformStep'
@@ -123,7 +124,7 @@ export function StyleStep({
               </button>
 
               {/* 配色只出现在被选中的卡片底部：同一个骨架换一组强调色 */}
-              {active && (
+              <Collapse open={active}>
                 <div className="border-t border-line bg-elevated/60 px-2.5 py-2.5">
                   <div className="flex items-center gap-1">
                     <PaintBucket size={10} className="text-accent" />
@@ -186,7 +187,7 @@ export function StyleStep({
                     <p className="mt-1.5 text-[9.5px] leading-4 text-faint">{t('wizard.style.paletteEmpty')}</p>
                   )}
                 </div>
-              )}
+              </Collapse>
             </div>
           )
         })}

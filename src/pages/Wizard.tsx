@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react'
 import type { PageSelection, RecipeState } from '@/types'
@@ -20,6 +20,9 @@ import { cn } from '@/lib/utils'
 const emptyPick = (pageId: string): PageSelection => ({ pageId, componentIds: [], variants: {}, interactions: {} })
 
 const unique = (list: (string | undefined)[]) => [...new Set(list.filter((x): x is string => Boolean(x)))]
+
+/** 悬停多久才切换右侧预览面板 */
+const HOVER_FOCUS_DELAY = 260
 
 export function WizardPage() {
   const applyRecipe = useAppStore((s) => s.applyRecipe)
@@ -46,7 +49,32 @@ export function WizardPage() {
   const pickOf = (pageId: string) => picks[pageId] ?? emptyPick(pageId)
   const setPick = (pageId: string, next: PageSelection) => setPicks((prev) => ({ ...prev, [pageId]: next }))
 
+  // hover 预览防抖：停留够久才切换右侧面板，划过去不会一路刷新
+  const focusTimer = useRef<number | null>(null)
+  const cancelFocus = useCallback(() => {
+    if (focusTimer.current !== null) {
+      window.clearTimeout(focusTimer.current)
+      focusTimer.current = null
+    }
+  }, [])
+  const focusLater = useCallback(
+    (item: FocusItem | null) => {
+      cancelFocus()
+      if (!item) {
+        setFocus(null)
+        return
+      }
+      focusTimer.current = window.setTimeout(() => {
+        focusTimer.current = null
+        setFocus(item)
+      }, HOVER_FOCUS_DELAY)
+    },
+    [cancelFocus],
+  )
+  useEffect(() => cancelFocus, [cancelFocus])
+
   const goStep = (next: number) => {
+    cancelFocus()
     setFocus(null)
     setStep(next)
   }
@@ -129,6 +157,7 @@ export function WizardPage() {
   )
 
   const reset = () => {
+    cancelFocus()
     setStep(0)
     setPlatform(null)
     setStyleId(null)
@@ -232,7 +261,8 @@ export function WizardPage() {
             onToggleExpand={toggleExpand}
             onSelectVariant={setVariant}
             onToggleInteraction={toggleInteraction}
-            onFocusItem={setFocus}
+            onFocusItem={focusLater}
+            onFocusCancel={cancelFocus}
             onOpenDetail={setDetail}
           />
         )}

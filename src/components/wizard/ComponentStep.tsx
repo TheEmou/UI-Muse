@@ -11,6 +11,7 @@ import { designStyles } from '@/data/styles'
 import { PreviewThumb } from '@/components/preview/PreviewThumb'
 import type { PreviewDevice } from '@/components/preview/device'
 import { OptionTile } from '@/components/ui/OptionTile'
+import { Collapse } from '@/components/ui/Collapse'
 import { useI18n } from '@/i18n'
 import { labelsFor, pickName } from '@/i18n/labels'
 import { FocusPreview } from './FocusPreview'
@@ -32,6 +33,8 @@ interface ComponentStepProps {
   onSelectVariant: (pageId: string, componentId: string, variantId?: string) => void
   onToggleInteraction: (pageId: string, componentId: string, interactionId: string) => void
   onFocusItem: (item: FocusItem | null) => void
+  /** 指针离开组件列表时取消还在等待的 hover 预览，避免滑走之后仍然切换 */
+  onFocusCancel?: () => void
   onOpenDetail: (item: FocusItem) => void
 }
 
@@ -314,9 +317,8 @@ function ComponentRow({
         </button>
       </div>
 
-      {open && (
-        <div className="border-t border-line bg-surface px-2.5 pb-2.5 pt-2">
-          {/* 窄屏没有右侧焦点面板，展开时给一块够大的预览，选中变体即刻反映 */}
+      <Collapse open={open}>
+        <div className="border-t border-line bg-surface px-2.5 pb-2.5 pt-2">          {/* 窄屏没有右侧焦点面板，展开时给一块够大的预览，选中变体即刻反映 */}
           <div
             className={cn(
               'mb-2 overflow-hidden rounded-lg border border-line bg-canvas lg:hidden',
@@ -403,7 +405,7 @@ function ComponentRow({
             onOpenDetail={onOpenDetail}
           />
         </div>
-      )}
+      </Collapse>
     </div>
   )
 }
@@ -570,6 +572,7 @@ export function ComponentStep({
   onSelectVariant,
   onToggleInteraction,
   onFocusItem,
+  onFocusCancel,
   onOpenDetail,
 }: ComponentStepProps) {
   const styleId = styleIdProp
@@ -605,7 +608,7 @@ export function ComponentStep({
       </p>
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="min-w-0 space-y-4">
+        <div className="min-w-0 space-y-4" onMouseLeave={onFocusCancel}>
           {!pageIds.length && (
             <CustomPageCard
               pick={picks[CUSTOM_PAGE_ID] ?? { pageId: CUSTOM_PAGE_ID, componentIds: [], variants: {}, interactions: {} }}

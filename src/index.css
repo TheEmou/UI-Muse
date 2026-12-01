@@ -882,6 +882,10 @@
   [class*='pv-demo-'] {
     animation: none;
   }
+  .animate-fade-up,
+  .animate-fade-in {
+    animation: none !important;
+  }
   html {
     scroll-behavior: auto;
   }
