@@ -174,15 +174,25 @@ export function PromptStep({
           variant="solid"
           className="!px-4 !py-2 !text-[12.5px]"
         />
-        <button type="button" onClick={onSave} className="btn-ghost">
-          {saved ? <Check size={14} /> : <Sparkles size={14} />}
+        <button
+          type="button"
+          onClick={onSave}
+          className={
+            saved
+              ? 'btn-ghost !border-accent/40 !text-accent'
+              : 'btn-ghost'
+          }
+        >
+          <span key={String(saved)} className="flex animate-icon-in items-center justify-center">
+            {saved ? <Check size={14} /> : <Sparkles size={14} />}
+          </span>
           {saved ? t('promptStep.saved') : t('promptStep.save')}
         </button>
         <button type="button" onClick={onReset} className="btn-ghost text-muted">
           <RotateCcw size={14} /> {t('promptStep.reset')}
         </button>
         {saved && (
-          <Link to="/recipe" className="text-[12px] text-accent hover:underline">
+          <Link to="/recipe" className="animate-fade-in text-[12px] text-accent hover:underline">
             {t('promptStep.goRecipe')}
           </Link>
         )}

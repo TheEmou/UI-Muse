@@ -46,7 +46,7 @@ export function OptionTile({
       onMouseEnter={onFocusItem}
       onFocus={onFocusItem}
       className={cn(
-        'group relative flex flex-col overflow-hidden rounded-xl border text-left transition',
+        'group relative flex flex-col overflow-hidden rounded-xl border text-left transition active:scale-[0.99]',
         selected
           ? 'border-accent bg-accent-soft/40 ring-1 ring-accent/25'
           : 'border-line bg-surface hover:border-accent/40 hover:shadow-card',
@@ -66,7 +66,7 @@ export function OptionTile({
           </span>
         )}
         {selected && (
-          <span className="pointer-events-none absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-white">
+          <span className="pointer-events-none absolute right-1 top-1 flex h-4 w-4 animate-pop-in items-center justify-center rounded-full bg-accent text-white">
             <Check size={9} />
           </span>
         )}

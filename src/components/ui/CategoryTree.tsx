@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ChevronRight, LayoutGrid } from 'lucide-react'
 import type { CategoryId } from '@/types'
 import { categories } from '@/data/categories'
+import { Collapse } from '@/components/ui/Collapse'
 import { components } from '@/data/components'
 import { useI18n } from '@/i18n'
 import { labelsFor, pickName } from '@/i18n/labels'
@@ -82,8 +83,7 @@ export function CategoryTree({ activeCategory, activeSub, onSelect }: CategoryTr
               </button>
             </div>
 
-            {isOpen && (
-              <div className="mb-1 ml-3 border-l border-line pl-2">
+            <Collapse open={isOpen} className="mb-1 ml-3 border-l border-line pl-2">
                 {category.children.map((child) => (
                   <button
                     key={child.id}
@@ -102,8 +102,7 @@ export function CategoryTree({ activeCategory, activeSub, onSelect }: CategoryTr
                     <span className="text-[9px] opacity-70">{counts.bySub[child.id] ?? 0}</span>
                   </button>
                 ))}
-              </div>
-            )}
+            </Collapse>
           </div>
         )
       })}

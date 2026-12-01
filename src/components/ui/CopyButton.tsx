@@ -45,7 +45,9 @@ export function CopyButton({ text, label, copiedLabel, className, variant = 'gho
         className,
       )}
     >
-      {copied ? <Check size={12} /> : <Copy size={12} />}
+      <span key={String(copied)} className="flex animate-icon-in items-center justify-center">
+        {copied ? <Check size={12} /> : <Copy size={12} />}
+      </span>
       {copied ? copiedLabel ?? t('ui.copied') : label ?? t('ui.copy')}
     </button>
   )

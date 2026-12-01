@@ -38,7 +38,7 @@ export function ComponentCard({
       style={styleOverride}
       className={cn(
         'group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition duration-300',
-        'hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lift',
+        'hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lift active:scale-[0.995]',
         className,
       )}
     >
