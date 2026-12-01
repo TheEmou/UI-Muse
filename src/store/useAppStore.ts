@@ -5,6 +5,7 @@ import type { PlatformScope, RecipeKind, RecipeState } from '@/types'
 const emptyRecipe: RecipeState = {
   platform: 'all',
   styleIds: [],
+  paletteId: null,
   componentIds: [],
   variantIds: [],
   interactionIds: [],
@@ -53,7 +54,9 @@ export const useAppStore = create<AppState>()(
           const key = keyOf[kind]
           const current = s.recipe[key] as string[]
           const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id]
-          return { recipe: { ...s.recipe, [key]: next } }
+          // 风格单选：换风格时旧配色不再适用
+          const paletteId = kind === 'style' ? null : s.recipe.paletteId
+          return { recipe: { ...s.recipe, [key]: next, paletteId } }
         }),
       hasRecipeItem: (kind, id) => (get().recipe[keyOf[kind]] as string[]).includes(id),
       applyRecipe: (recipe) => set({ recipe }),

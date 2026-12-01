@@ -49,7 +49,7 @@ Style previews are generated as `component × style` combinations — do not cou
 | Guidelines | Accessibility, common mistakes, platform boundaries |
 | Style library | Style metadata, full token set, CSS / Tailwind / JSON / HTML / React export |
 | Naming matrix | 79 components × 6 systems, distinguishing verified, no-equivalent and unverified |
-| Style wizard | Platform → pages → style → components → prompt. Platform is required (Web / mobile), pages can be skipped, styles are compared as full pages, interactions stack, and the full spec opens in a right-hand drawer without losing your selection |
+| Style wizard | Platform → pages → style → components → prompt. Platform is required (Web / mobile), pages can be skipped, **exactly one style** is chosen and its colour sets live inside the selected card, interactions stack, and the full spec opens in a right-hand drawer without losing your selection |
 | My recipe | Multi-select content, notes, Markdown / JSON export |
 | Favorites | Local favourites, Markdown / JSON export, random inspiration |
 | Global | Light/dark theme, responsive nav, ⌘K search, keyboard result navigation, per-page metadata |
@@ -75,6 +75,16 @@ Tokens cover radius, border width, surfaces, text, primary colour, shadows, blur
 Available exports: CSS variables, Tailwind config, JSON, Button HTML, Button React.
 
 The exported Button only demonstrates the tokens — it is not a production component.
+
+## Colour sets
+
+Recolouring a style by hand means keeping dozens of tokens in sync, so palettes are a separate layer: a `StylePalette` only overrides four accent tokens — `primary / primarySoft / onPrimary / buttonBg` — while radius, borders, shadows and type scale still come from the style.
+
+- `src/data/stylePalettes.ts` defines 2–4 colour sets per style and exposes `palettesOf(styleId)`. `getStyle(id, paletteId?)` merges the palette into the tokens and recomputes derived colours; `getPalette(styleId, paletteId)` returns its metadata.
+- Previews receive the selection through `PaletteProvider` / `usePaletteId`; `PreviewThumb` and `InteractionDemo` read it from context, so wizard steps, the detail drawer and the focus panel follow it without prop drilling.
+- Wizard step 3 selects **one style**, and the colour row unfolds inside the bottom of that card. The prompt gets an accent block: palette name, primary / soft background / on-primary text, and the explicit recolour scope.
+- The recipe persists `RecipeState.paletteId`; `styleIds` stays an array only for backwards compatibility with older `localStorage` payloads and holds a single id.
+
 
 ## Preview and thumbnails
 
@@ -110,7 +120,13 @@ Page selection can be skipped entirely: with no pages, step 4 shows an empty sta
 
 The UI ships in Chinese and English. The switcher sits in the header, the choice persists in `localStorage`, and `<html lang>` follows it.
 
-Copy lives in `src/i18n/messages.ts` as two parallel trees with identical key paths; a missing translation falls back to Chinese, then to the key itself. Coverage today is the application chrome and the whole style wizard. The content library (component / variant / style descriptions) is Chinese source data — English readers see the canonical `nameEn` alongside it.
+Copy lives in `src/i18n/`: `messages.ts` for the application chrome and the wizard, `pages.ts` for every page and drawer, and `labels.ts` for bilingual enum labels (category, platform, complexity, style category, accessibility, motion, variant family, interaction category, guideline category, severity) plus `pickName`. Both trees share identical key paths (`en: typeof zh`), so a missing key is a type error; at runtime it falls back to Chinese, then to the key.
+
+Coverage is the **whole UI**: navigation, home, component library, component detail, variants, interactions, style library and detail, state matrix, page patterns, guidelines, naming matrix, recipe, favourites, 404, the five wizard steps and the full-spec drawer. Data entries show `nameEn` as the English headline with the Chinese name kept as the subtitle, and enums go through `labels`.
+
+Still untranslated: the **content library prose** (component / variant / style / page-pattern descriptions and summaries) and the generated prompt — those are content assets rather than interface copy, so the UI never pretends they are English.
+
+New copy goes into `messages.ts` for chrome or `pages.ts` for pages (keeping `pagesEn: typeof pagesZh`); list copy (nav, step names, bullet points) uses arrays read via `list('a.b')`.
 
 ## Data model
 

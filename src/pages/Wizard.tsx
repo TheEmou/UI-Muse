@@ -11,6 +11,7 @@ import { StyleStep } from '@/components/wizard/StyleStep'
 import { ComponentStep } from '@/components/wizard/ComponentStep'
 import { PromptStep } from '@/components/wizard/PromptStep'
 import { DetailDrawer } from '@/components/wizard/DetailDrawer'
+import { PaletteProvider } from '@/components/preview/palette'
 import type { FocusItem } from '@/components/wizard/types'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
@@ -22,13 +23,16 @@ const unique = (list: (string | undefined)[]) => [...new Set(list.filter((x): x 
 export function WizardPage() {
   const applyRecipe = useAppStore((s) => s.applyRecipe)
   const existing = useAppStore((s) => s.recipe)
-  const { t, list } = useI18n()
+  const { t, list, lang } = useI18n()
+  const countLabel = (n: number, zh: string, en: string) =>
+    lang === 'en' ? `${n} ${en}${n === 1 ? '' : 's'}` : `${n} 个${zh}`
   const stepTitles = list('wizard.steps')
   const [step, setStep] = useState(0)
   const [platform, setPlatform] = useState<WizardPlatform | null>(
     existing.platform === 'web' || existing.platform === 'app' ? existing.platform : null,
   )
-  const [styleIds, setStyleIds] = useState<string[]>(existing.styleIds)
+  const [styleId, setStyleId] = useState<string | null>(existing.styleIds[0] ?? null)
+  const [paletteId, setPaletteId] = useState<string | null>(existing.paletteId ?? null)
   const [note, setNote] = useState('')
   const [pageIds, setPageIds] = useState<string[]>([])
   const [picks, setPicks] = useState<Record<string, PageSelection>>({})
@@ -49,10 +53,13 @@ export function WizardPage() {
   const togglePage = (id: string) =>
     setPageIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
 
-  const toggleStyle = (id: string) =>
-    setStyleIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= 2 ? prev : [...prev, id],
-    )
+  // 单选：点已选中的风格即取消，换风格时旧配色自动失效
+  const selectStyle = (id: string) => {
+    setStyleId((prev) => (prev === id ? null : id))
+    setPaletteId(null)
+  }
+
+  const selectPalette = (id: string | null) => setPaletteId((prev) => (prev === id ? null : id))
 
   const toggleMore = (id: string) =>
     setMoreOpen((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
@@ -103,7 +110,8 @@ export function WizardPage() {
   const chosen = pageIds.map(pickOf)
   const recipe: RecipeState = {
     platform: platform ?? 'web',
-    styleIds,
+    styleIds: styleId ? [styleId] : [],
+    paletteId,
     componentIds: unique(chosen.flatMap((p) => p.componentIds)),
     variantIds: unique(chosen.flatMap((p) => p.componentIds.map((c) => p.variants[c]))),
     interactionIds: unique(
@@ -114,13 +122,14 @@ export function WizardPage() {
   const prompt = useMemo(
     () => buildPrompt({ recipe, note, pages: pageIds.map(pickOf), title: '设计规格补充（定调向导）' }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [platform, styleIds, note, pageIds, picks],
+    [platform, styleId, paletteId, note, pageIds, picks],
   )
 
   const reset = () => {
     setStep(0)
     setPlatform(null)
-    setStyleIds([])
+    setStyleId(null)
+    setPaletteId(null)
     setNote('')
     setPageIds([])
     setPicks({})
@@ -140,8 +149,7 @@ export function WizardPage() {
     }, 80)
   }
 
-  const canNext =
-    step === 0 ? platform !== null : step === 2 ? styleIds.length > 0 : true
+  const canNext = step === 0 ? platform !== null : step === 2 ? styleId !== null : true
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
@@ -181,6 +189,7 @@ export function WizardPage() {
         ))}
       </div>
 
+      <PaletteProvider paletteId={paletteId}>
       <div className="mt-8">
         {step === 0 && <PlatformStep platform={platform} onChange={setPlatform} />}
 
@@ -197,8 +206,10 @@ export function WizardPage() {
           <StyleStep
             platform={platform ?? 'web'}
             onEditPlatform={() => goStep(0)}
-            styleIds={styleIds}
-            onToggleStyle={toggleStyle}
+            styleId={styleId}
+            onSelectStyle={selectStyle}
+            paletteId={paletteId}
+            onSelectPalette={selectPalette}
             note={note}
             onNoteChange={setNote}
           />
@@ -209,7 +220,7 @@ export function WizardPage() {
             pageIds={pageIds}
             picks={picks}
             platform={platform ?? 'web'}
-            styleIds={styleIds}
+            styleId={styleId ?? 'business'}
             moreOpen={moreOpen}
             expandedKey={expandedKey}
             focus={focus}
@@ -226,7 +237,8 @@ export function WizardPage() {
         {step === 4 && (
           <PromptStep
             platform={platform ?? 'web'}
-            styleIds={styleIds}
+            styleId={styleId ?? 'business'}
+            paletteId={paletteId}
             pageIds={pageIds}
             picks={picks}
             prompt={prompt}
@@ -242,6 +254,7 @@ export function WizardPage() {
           />
         )}
       </div>
+      </PaletteProvider>
 
       {/* 底部导航：吸附视口底部，长内容滚动时按钮始终可点 */}
       {step < 4 && (
@@ -262,10 +275,10 @@ export function WizardPage() {
               {step === 3 && (
                 <span className="hidden truncate text-[11px] text-faint sm:inline">
                   {t('wizard.summary', {
-                    pages: pageIds.length,
-                    components: recipe.componentIds.length,
-                    variants: recipe.variantIds.length,
-                    interactions: recipe.interactionIds.length,
+                    pages: countLabel(pageIds.length, '页面', 'page'),
+                    components: countLabel(recipe.componentIds.length, '组件', 'component'),
+                    variants: countLabel(recipe.variantIds.length, '变体', 'variant'),
+                    interactions: countLabel(recipe.interactionIds.length, '交互', 'interaction'),
                   })}
                 </span>
               )}
@@ -285,7 +298,7 @@ export function WizardPage() {
 
       <DetailDrawer
         item={detail}
-        styleId={styleIds[0] ?? 'business'}
+        styleId={styleId ?? 'business'}
         device={platform === 'app' ? 'mobile' : 'desktop'}
         onClose={() => setDetail(null)}
         onOpenDetail={setDetail}

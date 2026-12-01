@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { ChevronDown, Info, X } from 'lucide-react'
 import type { InteractionPattern, PageSelection, PlatformScope, UIComponent } from '@/types'
-import { variantFamilyLabels } from '@/types'
 import { components, componentMap } from '@/data/components'
-import { categories, categoryMap } from '@/data/categories'
+import { categories } from '@/data/categories'
 import { designVariants, variantMap } from '@/data/variants'
 import { interactions, interactionMap } from '@/data/interactions'
 import { pagePatternMap } from '@/data/patterns'
@@ -12,6 +11,7 @@ import { PreviewThumb } from '@/components/preview/PreviewThumb'
 import type { PreviewDevice } from '@/components/preview/device'
 import { OptionTile } from '@/components/ui/OptionTile'
 import { useI18n } from '@/i18n'
+import { labelsFor, pickName } from '@/i18n/labels'
 import { FocusPreview } from './FocusPreview'
 import type { WizardPlatform } from './PlatformStep'
 import { cn } from '@/lib/utils'
@@ -21,7 +21,7 @@ interface ComponentStepProps {
   pageIds: string[]
   picks: Record<string, PageSelection>
   platform: WizardPlatform
-  styleIds: string[]
+  styleId: string
   moreOpen: string[]
   expandedKey?: string
   focus: FocusItem | null
@@ -64,6 +64,7 @@ function ComponentPickCard({
   onToggle: () => void
   onFocusItem: () => void
 }) {
+  const { t } = useI18n()
   return (
     <OptionTile
       selected={active}
@@ -73,7 +74,9 @@ function ComponentPickCard({
       preview={<PreviewThumb kind="component" id={component.id} styleId={styleId} device={device} />}
       title={component.name}
       subtitle={component.nameCn}
-      ariaLabel={`${active ? '取消选择' : '选择'} ${component.name} ${component.nameCn}`}
+      ariaLabel={t(active ? 'componentStep.deselectAria' : 'componentStep.selectAria', {
+        name: `${component.name} ${component.nameCn}`,
+      })}
     />
   )
 }
@@ -102,17 +105,20 @@ function InteractionPicker({
   onOpenDetail: (item: FocusItem) => void
 }) {
   const [othersOpen, setOthersOpen] = useState(false)
+  const { t, lang } = useI18n()
   const pool = othersOpen ? [...related, ...others] : related
 
   return (
     <div className="mt-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[10.5px] font-medium text-faint">
-          交互
-          <span className="ml-1 font-normal">可多选，互不冲突的可以叠加</span>
+          {t('componentStep.interactions')}
+          <span className="ml-1 font-normal">{t('componentStep.interactionsHint')}</span>
         </span>
         <span className="truncate text-[10px] text-faint">
-          {selectedIds.length ? `已选 ${selectedIds.length} 个` : '不选即默认做法'}
+          {selectedIds.length
+            ? t('componentStep.interactionCount', { n: selectedIds.length })
+            : t('componentStep.interactionNone')}
         </span>
       </div>
 
@@ -136,18 +142,20 @@ function InteractionPicker({
                   playing={playId === item.id}
                 />
               }
-              title={item.name}
-              subtitle={`${item.trigger.split('，')[0]}`}
-              ariaLabel={`为 ${componentName} ${selectedIds.includes(item.id) ? '取消' : '选择'}交互 ${item.name}`}
-              badge={related.some((r) => r.id === item.id) ? undefined : '其它'}
+              title={pickName(lang, item)}
+              subtitle={`${item.trigger.split(lang === 'en' ? ',' : '，')[0]}`}
+              ariaLabel={t(selectedIds.includes(item.id) ? 'componentStep.removeInteraction' : 'componentStep.selectAria', {
+                name: pickName(lang, item),
+              })}
+              badge={related.some((r) => r.id === item.id) ? undefined : t('componentStep.otherBadge')}
             />
           ))}
         </div>
       ) : (
         <p className="mt-1.5 rounded-lg border border-dashed border-line px-2.5 py-2 text-[10.5px] text-faint">
           {others.length > 0
-            ? `${componentName} 没有专属交互模式，多数交互是页面级通用的；可展开下方「其它可用交互」挑一个，不选即按默认行为。`
-            : '这个组件暂时没有可复用的交互模式，按组件默认行为实现即可。'}
+            ? t('componentStep.noRelatedWithOthers', { name: componentName })
+            : t('componentStep.noInteractions')}
         </p>
       )}
 
@@ -159,7 +167,7 @@ function InteractionPicker({
           className="mt-1 inline-flex items-center gap-1 text-[10.5px] text-muted transition hover:text-accent"
         >
           <ChevronDown size={11} className={cn('transition-transform', othersOpen && 'rotate-180')} />
-          {othersOpen ? '只看该组件的常用交互' : `其它可用交互 ${others.length}`}
+          {othersOpen ? t('componentStep.onlyRelated') : t('componentStep.otherInteractions', { n: others.length })}
         </button>
       )}
 
@@ -173,11 +181,11 @@ function InteractionPicker({
                 key={id}
                 className="flex items-center gap-1 rounded-md border border-accent/30 bg-accent-soft/40 py-0.5 pl-1.5 pr-0.5 text-[10px] text-ink"
               >
-                {item.name}
+                {pickName(lang, item)}
                 <button
                   type="button"
                   onClick={() => onOpenDetail({ kind: 'interaction', id })}
-                  aria-label={`查看 ${item.name} 完整说明`}
+                  aria-label={t('componentStep.viewDetail', { name: pickName(lang, item) })}
                   className="flex h-5 w-5 items-center justify-center rounded text-accent/70 transition hover:text-accent"
                 >
                   <Info size={10} />
@@ -185,7 +193,7 @@ function InteractionPicker({
                 <button
                   type="button"
                   onClick={() => onToggle(id)}
-                  aria-label={`移除交互 ${item.name}`}
+                  aria-label={t('componentStep.removeInteraction', { name: pickName(lang, item) })}
                   className="flex h-5 w-5 items-center justify-center rounded text-faint transition hover:text-ink"
                 >
                   <X size={10} />
@@ -230,6 +238,8 @@ function ComponentRow({
   onFocusItem: (item: FocusItem | null) => void
   onOpenDetail: (item: FocusItem) => void
 }) {
+  const { t, lang } = useI18n()
+  const labels = labelsFor(lang)
   const component = componentMap[componentId]
   if (!component) return null
 
@@ -263,17 +273,19 @@ function ComponentRow({
             <span className="flex items-baseline gap-1.5">
               <span className="truncate font-mono text-[12px] font-semibold text-ink">{component.name}</span>
               <span className="shrink-0 text-[10px] text-faint">
-                {component.nameCn} · {categoryMap[component.category]?.name ?? component.category}
+                {component.nameCn} · {labels.category[component.category] ?? component.category}
               </span>
             </span>
             <span className="mt-1 flex flex-wrap items-center gap-1">
-              <span className="chip !px-1.5 !py-0.5 !text-[9.5px]">{variant?.name ?? '默认做法'}</span>
+              <span className="chip !px-1.5 !py-0.5 !text-[9.5px]">
+                {variant ? pickName(lang, variant) : t('componentStep.defaultImpl')}
+              </span>
               {interactionIds.map((id) => (
                 <span key={id} className="chip !px-1.5 !py-0.5 !text-[9.5px]">
-                  {interactionMap[id]?.name ?? id}
+                  {interactionMap[id] ? pickName(lang, interactionMap[id]) : id}
                 </span>
               ))}
-              {!variants.length && <span className="text-[9.5px] text-faint">暂无形态变体</span>}
+              {!variants.length && <span className="text-[9.5px] text-faint">{t('componentStep.noVariants')}</span>}
             </span>
           </span>
           <ChevronDown
@@ -284,8 +296,8 @@ function ComponentRow({
         <button
           type="button"
           onClick={() => onOpenDetail({ kind: 'component', id: componentId })}
-          aria-label={`查看 ${component.name} 完整说明`}
-          title="完整说明"
+          aria-label={t('componentStep.viewDetail', { name: component.name })}
+          title={t('componentStep.detailTitle')}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-faint transition hover:bg-elevated hover:text-accent sm:h-7 sm:w-7"
         >
           <Info size={12} />
@@ -293,7 +305,7 @@ function ComponentRow({
         <button
           type="button"
           onClick={onRemove}
-          aria-label={`移除 ${component.name}`}
+          aria-label={t('componentStep.removeComponent', { name: component.name })}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-faint transition hover:bg-elevated hover:text-ink sm:h-7 sm:w-7"
         >
           <X size={12} />
@@ -315,14 +327,14 @@ function ComponentRow({
           {variants.length > 0 ? (
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10.5px] font-medium text-faint">变体</span>
+                <span className="text-[10.5px] font-medium text-faint">{t('componentStep.variants')}</span>
                 <span className="flex items-center gap-1 truncate text-[10px] text-faint">
-                  {variant?.name ?? '默认做法'}
+                  {variant ? pickName(lang, variant) : t('componentStep.defaultImpl')}
                   {variant && (
                     <button
                       type="button"
                       onClick={() => onOpenDetail({ kind: 'variant', id: variant.id, componentId })}
-                      aria-label={`查看变体 ${variant.name} 完整说明`}
+                      aria-label={t('componentStep.viewVariantDetail', { name: pickName(lang, variant) })}
                       className="text-accent/70 transition hover:text-accent"
                     >
                       <Info size={10} />
@@ -339,9 +351,9 @@ function ComponentRow({
                   onSelect={() => onSelectVariant(undefined)}
                   onFocusItem={() => onFocusItem({ kind: 'component', id: componentId })}
                   preview={<PreviewThumb kind="component" id={componentId} styleId={styleId} device={device} />}
-                  title="默认做法"
-                  subtitle="不做特殊处理"
-                  ariaLabel={`${component.name} 使用默认做法`}
+                  title={t('componentStep.defaultImpl')}
+                  subtitle={t('componentStep.defaultSubtitle')}
+                  ariaLabel={t('componentStep.defaultAria', { name: component.name })}
                 />
                 {variants.map((item) => (
                   <OptionTile
@@ -353,22 +365,26 @@ function ComponentRow({
                     onSelect={() => onSelectVariant(variantId === item.id ? undefined : item.id)}
                     onFocusItem={() => onFocusItem({ kind: 'variant', id: item.id, componentId })}
                     preview={<PreviewThumb kind="variant" id={item.id} styleId={styleId} device={device} />}
-                    title={item.name}
-                    subtitle={variantFamilyLabels[item.family].name}
-                    badge={item.animated ? '动效' : undefined}
-                    ariaLabel={`${component.name} 使用变体 ${item.name}`}
+                    title={pickName(lang, item)}
+                    subtitle={labels.family[item.family]}
+                    badge={item.animated ? t('componentStep.animatedBadge') : undefined}
+                    ariaLabel={t('componentStep.variantAria', { name: component.name, variant: pickName(lang, item) })}
                   />
                 ))}
               </div>
               {variant?.interactionId && (
                 <p className="mt-1 text-[10px] text-accent/80">
-                  已按变体自动带入交互「{interactionMap[variant.interactionId]?.name}」，可在下方继续叠加。
+                  {t('componentStep.variantAuto', {
+                    name: interactionMap[variant.interactionId]
+                      ? pickName(lang, interactionMap[variant.interactionId])
+                      : variant.interactionId,
+                  })}
                 </p>
               )}
             </div>
           ) : (
             <p className="rounded-lg border border-dashed border-line px-2.5 py-2 text-[10.5px] text-faint">
-              {component.name} 暂无形态变体，按默认做法实现。
+              {t('componentStep.noVariantsNote', { name: component.name })}
             </p>
           )}
 
@@ -394,7 +410,7 @@ export function ComponentStep({
   pageIds,
   picks,
   platform,
-  styleIds,
+  styleId: styleIdProp,
   moreOpen,
   expandedKey,
   focus,
@@ -406,10 +422,11 @@ export function ComponentStep({
   onFocusItem,
   onOpenDetail,
 }: ComponentStepProps) {
-  const styleId = styleIds[0] ?? 'business'
-  const styleName = designStyles.find((style) => style.id === styleId)?.name ?? 'Business'
+  const styleId = styleIdProp
+  const { t, lang } = useI18n()
+  const style = designStyles.find((item) => item.id === styleId)
+  const styleName = style ? pickName(lang, style) : 'Business'
   const device: PreviewDevice = platform === 'app' ? 'mobile' : 'desktop'
-  const { t } = useI18n()
 
   // 同一时刻只播一个动效：优先跟随焦点，其次跟随已选的第一个交互
   const playId =
@@ -429,7 +446,7 @@ export function ComponentStep({
         {t('wizard.component.descPre')}
         <span className="mx-1 font-medium text-ink">{styleName}</span>
         <span className="hidden lg:inline">{t('wizard.component.descTailDesktop')}</span>
-        <span className="lg:hidden">。</span>
+        <span className="lg:hidden">{t('componentStep.period')}</span>
       </p>
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -455,15 +472,17 @@ export function ComponentStep({
             return (
               <div key={pageId} className="overflow-hidden rounded-2xl border border-line bg-surface">
                 <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
-                  <span className="text-[13px] font-semibold text-ink">{pattern.name}</span>
-                  <span className="font-mono text-[9.5px] text-faint">{pattern.nameEn}</span>
+                  <span className="text-[13px] font-semibold text-ink">{pickName(lang, pattern)}</span>
+                  <span className="font-mono text-[9.5px] text-faint">
+                    {lang === 'en' ? pattern.name : pattern.nameEn}
+                  </span>
                   <span className="ml-auto text-[10.5px] text-muted">
-                    {t('wizard.page.selected', { n: activeCount })}
+                    {t('wizard.component.selectedCount', { n: activeCount })}
                   </span>
                 </div>
 
                 <div className="p-3.5">
-                  <p className="text-[10.5px] text-faint">常用组件</p>
+                  <p className="text-[10.5px] text-faint">{t('componentStep.common')}</p>
                   <div
                     className={cn(
                       'mt-2 grid gap-1.5',
@@ -486,7 +505,7 @@ export function ComponentStep({
                   </div>
                   {common.length === 0 && (
                     <p className="mt-2 rounded-lg border border-dashed border-line px-2.5 py-2 text-[10.5px] text-faint">
-                      该端暂时没有推荐组件，点下面的「更多组件」按分类挑选。
+                      {t('componentStep.noCommon')}
                     </p>
                   )}
 
@@ -497,7 +516,7 @@ export function ComponentStep({
                     className="mt-3 inline-flex items-center gap-1 text-[11.5px] text-muted transition hover:text-accent"
                   >
                     <ChevronDown size={12} className={cn('transition-transform', more && 'rotate-180')} />
-                    {more ? '收起全部组件' : '更多组件（按分类）'}
+                    {more ? t('componentStep.less') : t('componentStep.more')}
                   </button>
 
                   {more && (
@@ -511,7 +530,7 @@ export function ComponentStep({
                         return (
                           <div key={category.id}>
                             <p className="text-[10.5px] font-medium text-muted">
-                              {category.name}
+                              {pickName(lang, category)}
                               <span className="ml-1 text-faint">{list.length}</span>
                             </p>
                             <div
@@ -542,9 +561,7 @@ export function ComponentStep({
 
                   {activeCount > 0 && (
                     <div className="mt-3.5 space-y-2">
-                      <p className="text-[10.5px] text-faint">
-                        已选组件 · 点开可换变体与交互（不选即默认做法）
-                      </p>
+                      <p className="text-[10.5px] text-faint">{t('componentStep.selectedHeader')}</p>
                       {pick.componentIds.map((componentId) => {
                         const key = `${pageId}:${componentId}`
                         return (

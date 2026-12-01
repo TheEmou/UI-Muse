@@ -4,8 +4,9 @@ import type { UIComponent } from '@/types'
 import { ComponentPreview } from '@/components/preview'
 import { RecipeToggleDot } from '@/components/ui/RecipeToggle'
 import { getStyle } from '@/data/styles'
-import { platformLabels } from '@/data/categories'
 import { useAppStore } from '@/store/useAppStore'
+import { useI18n } from '@/i18n'
+import { labelsFor, pickName } from '@/i18n/labels'
 import { cn } from '@/lib/utils'
 
 interface ComponentCardProps {
@@ -20,16 +21,22 @@ export function ComponentCard({ component, styleId = 'business', variant = 'defa
   const isFavorite = favorites.includes(component.id)
   const style = getStyle(styleId)
   const compact = variant === 'compact'
+  const { t, lang } = useI18n()
+  const labels = labelsFor(lang)
 
   return (
     <article className={cn('group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition duration-300', 'hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lift')}>
-      <Link to={`/component/${component.id}`} aria-label={`查看 ${component.name} ${component.nameCn}`} className="flex flex-1 flex-col">
+      <Link
+        to={`/component/${component.id}`}
+        aria-label={t('ui.viewComponent', { name: component.name, cn: component.nameCn })}
+        className="flex flex-1 flex-col"
+      >
         <div className={cn('relative overflow-hidden border-b border-line', compact ? 'aspect-[16/10]' : 'aspect-[4/3]')}>
           <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
             <ComponentPreview id={component.id} styleId={styleId} scale={compact ? 1 : 1.1} />
           </div>
           <span className="absolute left-2 top-2 rounded-md bg-canvas/70 px-1.5 py-0.5 text-[10px] font-medium text-ink/70">
-            {style.name}
+            {pickName(lang, style)}
           </span>
         </div>
 
@@ -42,16 +49,18 @@ export function ComponentCard({ component, styleId = 'business', variant = 'defa
           <div className="mt-auto flex flex-wrap items-center gap-1 pt-0.5">
             {component.platforms.map((platform) => (
               <span key={platform} className="rounded border border-line px-1 py-0.5 text-[9.5px] font-medium text-faint">
-                {platformLabels[platform]}
+                {labels.platform[platform]}
               </span>
             ))}
-            <span className="ml-auto text-[9.5px] text-faint">{component.variants.length} 风格</span>
+            <span className="ml-auto text-[9.5px] text-faint">{t('ui.styleCount', { n: component.variants.length })}</span>
           </div>
         </div>
       </Link>
       <button
         type="button"
-        aria-label={isFavorite ? `取消收藏 ${component.name}` : `收藏 ${component.name}`}
+        aria-label={
+          isFavorite ? t('ui.favoriteOff', { name: component.name }) : t('ui.favoriteOn', { name: component.name })
+        }
         onClick={() => toggleFavorite(component.id)}
         className={cn(
           'absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-line/80 bg-canvas/80 backdrop-blur-sm transition sm:h-8 sm:w-8',

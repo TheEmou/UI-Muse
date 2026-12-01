@@ -11,6 +11,8 @@ import { RecipeToggle } from '@/components/ui/RecipeToggle'
 import { CopyButton } from '@/components/ui/CopyButton'
 import { ScopeSwitch } from '@/components/ui/ScopeSwitch'
 import { buildVariantPrompt } from '@/lib/prompt'
+import { useI18n } from '@/i18n'
+import { labelsFor } from '@/i18n/labels'
 import { cn } from '@/lib/utils'
 
 const inScope = (platforms: string[], scope: PlatformScope) => {
@@ -29,6 +31,8 @@ function VariantRow({
   variants: typeof designVariants
 }) {
   const scroller = useRef<HTMLDivElement>(null)
+  const { t, lang } = useI18n()
+  const labels = labelsFor(lang)
   const scroll = (direction: 1 | -1) => {
     scroller.current?.scrollBy({ left: direction * 320, behavior: 'smooth' })
   }
@@ -37,14 +41,14 @@ function VariantRow({
     <div className="group relative">
       <button
         onClick={() => scroll(-1)}
-        aria-label="向左滚动"
+        aria-label={t('variants.scrollLeft')}
         className="absolute -left-3 top-[92px] z-10 hidden h-7 w-7 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-card transition hover:text-accent lg:flex"
       >
         <ChevronLeft size={13} />
       </button>
       <button
         onClick={() => scroll(1)}
-        aria-label="向右滚动"
+        aria-label={t('variants.scrollRight')}
         className="absolute -right-3 top-[92px] z-10 hidden h-7 w-7 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-card transition hover:text-accent lg:flex"
       >
         <ChevronRight size={13} />
@@ -68,19 +72,23 @@ function VariantRow({
                 </div>
                 {variant.animated && (
                   <span className="absolute right-2 top-2 rounded bg-accent/90 px-1.5 py-0.5 text-[9px] font-semibold text-white">
-                    动效
+                    {t('variants.animated')}
                   </span>
                 )}
                 <span className="absolute left-2 top-2 rounded bg-canvas/75 px-1.5 py-0.5 text-[9px] text-ink/60 backdrop-blur-sm">
-                  {variantFamilyLabels[variant.family].name}
+                  {labels.family[variant.family]}
                 </span>
               </div>
 
               <div className="p-3.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="truncate text-[13px] font-semibold text-ink">{variant.name}</h3>
-                    <p className="truncate font-mono text-[9.5px] text-faint">{variant.nameEn}</p>
+                    <h3 className="truncate text-[13px] font-semibold text-ink">
+                      {lang === 'en' ? variant.nameEn : variant.name}
+                    </h3>
+                    <p className="truncate font-mono text-[9.5px] text-faint">
+                      {lang === 'en' ? variant.name : variant.nameEn}
+                    </p>
                   </div>
                   <RecipeToggle kind="variant" id={variant.id} compact />
                 </div>
@@ -95,17 +103,25 @@ function VariantRow({
                       </span>
                     ))}
                   </div>
-                  <CopyButton text={buildVariantPrompt(variant.id)} label="复制" className="!shrink-0" />
+                  <CopyButton text={buildVariantPrompt(variant.id)} label={t('variants.copy')} className="!shrink-0" />
                 </div>
                 <Link
                   to={`/component/${componentId}`}
                   className="mt-2 flex items-center gap-1 text-[10px] text-faint transition hover:text-accent"
                 >
-                  查看 {component?.name} 详情 <ArrowRight size={9} />
+                  {t('variants.detail')} · {component?.name} <ArrowRight size={9} />
                 </Link>
                 {variant.interactionId && (
-                  <Link to={`/interactions?interaction=${variant.interactionId}`} className="mt-1 flex items-center gap-1 text-[10px] text-accent hover:underline">
-                    关联交互：{interactionMap[variant.interactionId]?.name ?? variant.interactionId}
+                  <Link
+                    to={`/interactions?interaction=${variant.interactionId}`}
+                    className="mt-1 flex items-center gap-1 text-[10px] text-accent hover:underline"
+                  >
+                    {t('variants.relatedInteraction', {
+                      name:
+                        (lang === 'en'
+                          ? interactionMap[variant.interactionId]?.nameEn
+                          : interactionMap[variant.interactionId]?.name) ?? variant.interactionId,
+                    })}
                   </Link>
                 )}
               </div>
@@ -126,6 +142,8 @@ export function VariantsPage() {
   const componentFilter = params.get('component') ?? ''
   const targetVariant = params.get('variant') ?? ''
   const [activeComponent, setActiveComponent] = useState(componentFilter)
+  const { t, lang } = useI18n()
+  const labels = labelsFor(lang)
 
   const update = (patch: Record<string, string | undefined>) => {
     const next = new URLSearchParams(params)
@@ -192,22 +210,31 @@ export function VariantsPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <p className="label-xs">Shape Variants</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">形态变体库</h1>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">
+            {t('variants.title')}
+          </h1>
           <p className="mt-3 text-[13.5px] leading-7 text-muted">
-            变体不是换配色，而是换做法。同样是底部标签栏，可以贴边、可以悬浮成胶囊、还可以做成中心凸起或随滚动隐藏。
-            左侧按组件浏览，每行向右滑动看这个组件的全部形态。
+            {t('variants.desc1')}
+            {lang === 'en' ? ' ' : ''}
+            {t('variants.desc2')}
           </p>
         </div>
         <div className="flex flex-col items-end gap-2">
           <ScopeSwitch value={scope} onChange={(next) => update({ scope: next === 'all' ? undefined : next, variant: undefined })} />
           <p className="text-[11px] text-faint">
-            {grouped.reduce((sum, [, list]) => sum + list.length, 0)} / {designVariants.length} 个变体 · {families.length} 个家族
+            {t('variants.count', {
+              n: grouped.reduce((sum, [, list]) => sum + list.length, 0),
+              total: designVariants.length,
+              families: families.length,
+            })}
           </p>
         </div>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-1.5 border-b border-line pb-5">
-        <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-faint">变体家族</span>
+        <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-faint">
+          {t('variants.family')}
+        </span>
         <button
           onClick={() => update({ family: 'all', variant: undefined })}
           aria-pressed={family === 'all'}
@@ -218,10 +245,9 @@ export function VariantsPage() {
               : 'border-line text-muted hover:text-ink',
           )}
         >
-          全部
+          {t('variants.familyAll')}
         </button>
         {families.map((id) => {
-          const meta = variantFamilyLabels[id]
           const count = designVariants.filter(
             (v) => v.family === id && inScope(v.platforms, scope),
           ).length
@@ -230,7 +256,7 @@ export function VariantsPage() {
               key={id}
               onClick={() => update({ family: id, variant: undefined })}
               aria-pressed={family === id}
-              title={meta.desc}
+              title={labels.familyDesc[id]}
               className={cn(
                 'rounded-full border px-2.5 py-1 text-[11.5px] transition',
                 family === id
@@ -238,21 +264,21 @@ export function VariantsPage() {
                   : 'border-line text-muted hover:text-ink',
               )}
             >
-              {meta.name}
+              {labels.family[id]}
               <span className="ml-1 text-[10px] opacity-60">{count}</span>
             </button>
           )
         })}
         {family !== 'all' && (
-          <span className="ml-1 hidden text-[11px] text-faint lg:inline">{variantFamilyLabels[family].desc}</span>
+          <span className="ml-1 hidden text-[11px] text-faint lg:inline">{labels.familyDesc[family]}</span>
         )}
       </div>
 
       {componentFilter && (
         <div className="mt-4 flex items-center gap-2 text-[12px] text-muted">
-          正在查看 {componentMap[componentFilter]?.name ?? componentFilter} 的变体
+          {t('variants.viewing', { name: componentMap[componentFilter]?.name ?? componentFilter })}
           <button onClick={() => update({ component: undefined, variant: undefined })} className="rounded-full border border-line px-2 py-0.5 text-[10px] hover:text-accent">
-            查看全部组件
+            {t('variants.viewAllComponents')}
           </button>
         </div>
       )}
@@ -261,7 +287,7 @@ export function VariantsPage() {
         {/* 左侧组件竖向导航 */}
         <aside className="hidden lg:block">
           <div className="sticky top-24">
-            <p className="label-xs mb-2">组件</p>
+            <p className="label-xs mb-2">{t('variants.componentNav')}</p>
             <nav className="max-h-[calc(100vh-11rem)] space-y-0.5 overflow-y-auto pr-1 [scrollbar-width:thin]">
               {grouped.map(([componentId, list]) => {
                 const component = componentMap[componentId]
@@ -283,9 +309,7 @@ export function VariantsPage() {
               })}
             </nav>
             <div className="mt-4 rounded-xl border border-dashed border-line p-3">
-              <p className="text-[10.5px] leading-4 text-faint">
-                变体 = 形态 + 交互。选好后加入配方，可一键生成提示词。
-              </p>
+              <p className="text-[10.5px] leading-4 text-faint">{t('variants.sideNote')}</p>
             </div>
           </div>
         </aside>
@@ -328,13 +352,13 @@ export function VariantsPage() {
                     <div className="flex items-center gap-2">
                       <h2 className="font-mono text-[16px] font-semibold text-ink">{component?.name}</h2>
                       <span className="text-[11.5px] text-muted">{component?.nameCn}</span>
-                      <span className="chip !py-0.5">{list.length} 个变体</span>
+                      <span className="chip !py-0.5">{t('variants.groupCount', { n: list.length })}</span>
                     </div>
                     <Link
                       to={`/component/${componentId}`}
                       className="flex items-center gap-1 text-[11px] text-faint transition hover:text-accent"
                     >
-                      组件详情 <ArrowRight size={10} />
+                      {t('variants.detail')} <ArrowRight size={10} />
                     </Link>
                   </div>
                   <VariantRow componentId={componentId} variants={list} />
@@ -345,21 +369,19 @@ export function VariantsPage() {
 
           {grouped.length === 0 && (
             <div className="rounded-2xl border border-dashed border-line py-16 text-center text-[13px] text-muted">
-              该端 / 该家族暂时没有变体，试试切换筛选条件
+              {t('variants.empty')}
             </div>
           )}
 
           <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-5">
             <div>
               <p className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
-                <Layers size={14} className="text-accent" /> 不知道选哪个变体？
+                <Layers size={14} className="text-accent" /> {t('variants.ctaTitle')}
               </p>
-              <p className="mt-1 text-[12px] text-muted">
-                用定调向导按「端 → 风格 → 组件 → 交互」走一遍，最后自动带上推荐变体并生成提示词。
-              </p>
+              <p className="mt-1 text-[12px] text-muted">{t('variants.ctaDesc')}</p>
             </div>
             <Link to="/wizard" className="btn-primary">
-              打开定调向导 <ArrowRight size={14} />
+              {t('variants.ctaAction')} <ArrowRight size={14} />
             </Link>
           </div>
         </div>

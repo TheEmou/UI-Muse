@@ -5,10 +5,11 @@ import type { PlatformScope } from '@/types'
 import { pagePatterns } from '@/data/patterns'
 import { componentStates } from '@/data/states'
 import { componentMap } from '@/data/components'
-import { platformLabels } from '@/data/categories'
 import { PatternPreview } from '@/components/preview'
 import { ScopeSwitch } from '@/components/ui/ScopeSwitch'
 import { useAppStore } from '@/store/useAppStore'
+import { useI18n } from '@/i18n'
+import { labelsFor } from '@/i18n/labels'
 import { cn } from '@/lib/utils'
 
 const inScope = (platforms: string[], scope: PlatformScope) => {
@@ -23,6 +24,7 @@ function PatternComponents({ componentIds }: { componentIds: string[] }) {
   const recipeComponentIds = useAppStore((state) => state.recipe.componentIds)
   const hasRecipeItem = useAppStore((state) => state.hasRecipeItem)
   const toggleRecipeItem = useAppStore((state) => state.toggleRecipeItem)
+  const { t } = useI18n()
   const allAdded = componentIds.every((id) => recipeComponentIds.includes(id))
 
   const addAll = () => {
@@ -34,7 +36,7 @@ function PatternComponents({ componentIds }: { componentIds: string[] }) {
   return (
     <section className="mt-3 border-t border-line pt-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-faint">组件清单</p>
+        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-faint">{t('patterns.componentList')}</p>
         <button
           type="button"
           onClick={addAll}
@@ -42,23 +44,24 @@ function PatternComponents({ componentIds }: { componentIds: string[] }) {
           className="inline-flex min-h-11 items-center gap-1 rounded-md border border-line px-1.5 py-1 text-[10px] text-muted transition hover:border-accent/40 hover:text-accent disabled:cursor-default disabled:opacity-50 sm:min-h-0"
         >
           {allAdded ? <Check size={10} /> : <Plus size={10} />}
-          {allAdded ? '已全部加入' : '全部加入配方'}
+          {allAdded ? t('patterns.allAdded') : t('patterns.addAll')}
         </button>
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {componentIds.map((id) => {
           const active = recipeComponentIds.includes(id)
+          const name = componentMap[id]?.name ?? id
           return (
             <div key={id} className="inline-flex items-center overflow-hidden rounded-md border border-line bg-canvas">
               <Link to={`/component/${id}`} className="px-1.5 py-1 font-mono text-[9.5px] text-muted transition hover:text-accent">
-                {componentMap[id]?.name ?? id}
+                {name}
               </Link>
               <button
                 type="button"
                 onClick={() => toggleRecipeItem('component', id)}
                 aria-pressed={active}
-                aria-label={active ? `从配方移除 ${componentMap[id]?.name ?? id}` : `将 ${componentMap[id]?.name ?? id} 加入配方`}
-                title={active ? '从配方移除' : '加入配方'}
+                aria-label={active ? t('patterns.removeAria', { name }) : t('patterns.addAria', { name })}
+                title={active ? t('patterns.remove') : t('patterns.add')}
                 className={cn(
                   'flex h-11 w-11 items-center justify-center border-l border-line transition sm:h-6 sm:w-6',
                   active ? 'bg-accent-soft text-accent' : 'text-faint hover:bg-elevated hover:text-accent',
@@ -79,6 +82,8 @@ export function PatternsPage() {
   const paramScope = params.get('scope')
   const scope: PlatformScope = paramScope === 'web' || paramScope === 'app' ? paramScope : 'all'
   const targetPattern = params.get('pattern') ?? ''
+  const { t, lang } = useI18n()
+  const labels = labelsFor(lang)
 
   const update = (patch: Record<string, string | undefined>) => {
     const next = new URLSearchParams(params)
@@ -104,10 +109,11 @@ export function PatternsPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <p className="label-xs">Page Patterns</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">页面范式库</h1>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">{t('patterns.title')}</h1>
           <p className="mt-3 text-[13.5px] leading-7 text-muted">
-            范式不是完整页面稿，而是可复用的信息架构：先确定布局、组件与必须覆盖的状态，再套用设计风格。
-            每个范式都可以把所需组件逐项加入配方，交给 AI 继续生成。
+            {t('patterns.desc1')}
+            {lang === 'en' ? ' ' : ''}
+            {t('patterns.desc2')}
           </p>
         </div>
         <ScopeSwitch value={scope} onChange={(next) => update({ scope: next === 'all' ? undefined : next, pattern: undefined })} />
@@ -115,8 +121,8 @@ export function PatternsPage() {
 
       <div className="mt-6 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-3.5 text-[11.5px] text-muted">
         <Layers size={14} className="text-accent" />
-        当前展示 <span className="font-medium text-ink">{filtered.length}</span> / {pagePatterns.length} 个范式
-        <span className="ml-auto hidden text-faint sm:inline">布局 → 组件 → 状态 → 平台边界</span>
+        {t('patterns.showing', { n: filtered.length, total: pagePatterns.length })}
+        <span className="ml-auto hidden text-faint sm:inline">{t('patterns.flow')}</span>
       </div>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
@@ -135,34 +141,40 @@ export function PatternsPage() {
             <div className="flex flex-1 flex-col p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-[15px] font-semibold text-ink">{item.name}</h2>
-                  <p className="mt-0.5 font-mono text-[10px] text-faint">{item.nameEn}</p>
+                  <h2 className="text-[15px] font-semibold text-ink">{lang === 'en' ? item.nameEn : item.name}</h2>
+                  <p className="mt-0.5 font-mono text-[10px] text-faint">{lang === 'en' ? item.name : item.nameEn}</p>
                 </div>
                 <div className="flex shrink-0 flex-wrap justify-end gap-1">
                   {item.platforms.map((platform) => (
-                    <span key={platform} className="rounded border border-line px-1 py-0.5 text-[9px] text-faint">{platformLabels[platform]}</span>
+                    <span key={platform} className="rounded border border-line px-1 py-0.5 text-[9px] text-faint">
+                      {labels.platform[platform]}
+                    </span>
                   ))}
                 </div>
               </div>
               <p className="mt-2 text-[11.5px] leading-5 text-muted">{item.summary}</p>
               <div className="mt-3 rounded-lg bg-elevated p-2.5">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-faint">布局</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-faint">{t('patterns.layout')}</p>
                 <p className="mt-1 text-[11px] leading-5 text-muted">{item.layout}</p>
               </div>
               <div className="mt-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-faint">必须覆盖的状态</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-faint">{t('patterns.states')}</p>
                 <div className="mt-1.5 flex flex-wrap gap-1">
-                  {item.stateIds.map((id) => <span key={id} className="chip !py-0.5 !text-[9.5px]">{stateMap[id]?.name ?? id}</span>)}
+                  {item.stateIds.map((id) => (
+                    <span key={id} className="chip !py-0.5 !text-[9.5px]">
+                      {stateMap[id] ? (lang === 'en' ? stateMap[id].nameEn : stateMap[id].name) : id}
+                    </span>
+                  ))}
                 </div>
               </div>
               <div className="mt-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-faint">适用</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-faint">{t('patterns.bestFor')}</p>
                 <ul className="mt-1 space-y-1 text-[11px] leading-5 text-muted">
                   {item.bestFor.map((entry) => <li key={entry}>· {entry}</li>)}
                 </ul>
               </div>
               <p className="mt-3 rounded-lg bg-elevated px-2.5 py-2 text-[10.5px] leading-5 text-muted">
-                <span className="font-medium text-ink">避免：</span>{item.avoid}
+                <span className="font-medium text-ink">{t('patterns.avoid')}</span>{item.avoid}
               </p>
               <PatternComponents componentIds={item.componentIds} />
             </div>
@@ -171,15 +183,19 @@ export function PatternsPage() {
       </div>
 
       {filtered.length === 0 && (
-        <div className="mt-10 rounded-2xl border border-dashed border-line py-16 text-center text-[13px] text-muted">该端暂无页面范式</div>
+        <div className="mt-10 rounded-2xl border border-dashed border-line py-16 text-center text-[13px] text-muted">
+          {t('patterns.empty')}
+        </div>
       )}
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-5">
         <div>
-          <p className="text-[13px] font-semibold text-ink">把多个范式的组件合成一份实现提示词</p>
-          <p className="mt-1 text-[12px] text-muted">加入配方后可继续搭配风格、变体与交互，再统一输出。</p>
+          <p className="text-[13px] font-semibold text-ink">{t('patterns.ctaTitle')}</p>
+          <p className="mt-1 text-[12px] text-muted">{t('patterns.ctaDesc')}</p>
         </div>
-        <Link to="/recipe" className="btn-primary">查看我的配方 <ArrowRight size={14} /></Link>
+        <Link to="/recipe" className="btn-primary">
+          {t('patterns.ctaAction')} <ArrowRight size={14} />
+        </Link>
       </div>
     </div>
   )

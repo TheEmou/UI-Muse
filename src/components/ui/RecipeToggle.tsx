@@ -1,6 +1,7 @@
 import { Check, Plus } from 'lucide-react'
 import type { RecipeKind } from '@/types'
 import { recipeIds, useAppStore } from '@/store/useAppStore'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 interface RecipeToggleProps {
@@ -14,6 +15,7 @@ interface RecipeToggleProps {
 export function RecipeToggle({ kind, id, className, compact = false }: RecipeToggleProps) {
   const recipe = useAppStore((s) => s.recipe)
   const toggleRecipeItem = useAppStore((s) => s.toggleRecipeItem)
+  const { t } = useI18n()
   const active = recipeIds(recipe, kind).includes(id)
 
   return (
@@ -25,8 +27,8 @@ export function RecipeToggle({ kind, id, className, compact = false }: RecipeTog
         toggleRecipeItem(kind, id)
       }}
       aria-pressed={active}
-      aria-label={active ? '从配方中移除' : '加入配方'}
-      title={active ? '已加入配方' : '加入配方（可一键生成提示词）'}
+      aria-label={active ? t('ui.removeRecipe') : t('ui.addRecipe')}
+      title={active ? t('ui.addedRecipeTitle') : t('ui.addRecipeTitle')}
       className={cn(
         'inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition',
         active
@@ -36,7 +38,7 @@ export function RecipeToggle({ kind, id, className, compact = false }: RecipeTog
       )}
     >
       {active ? <Check size={11} /> : <Plus size={11} />}
-      {compact ? null : active ? '已加入' : '加入配方'}
+      {compact ? null : active ? t('ui.inRecipe') : t('ui.addRecipe')}
     </button>
   )
 }
@@ -45,6 +47,7 @@ export function RecipeToggle({ kind, id, className, compact = false }: RecipeTog
 export function RecipeToggleDot({ kind, id }: { kind: RecipeKind; id: string }) {
   const recipe = useAppStore((s) => s.recipe)
   const toggleRecipeItem = useAppStore((s) => s.toggleRecipeItem)
+  const { t } = useI18n()
   const active = recipeIds(recipe, kind).includes(id)
 
   return (
@@ -56,7 +59,7 @@ export function RecipeToggleDot({ kind, id }: { kind: RecipeKind; id: string }) 
         toggleRecipeItem(kind, id)
       }}
       aria-pressed={active}
-      aria-label={active ? '从配方中移除' : '加入配方'}
+      aria-label={active ? t('ui.removeRecipe') : t('ui.addRecipe')}
       className={cn(
         'flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-sm transition sm:h-7 sm:w-7',
         active

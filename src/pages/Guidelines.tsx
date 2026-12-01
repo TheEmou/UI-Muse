@@ -2,9 +2,11 @@ import { useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, BookOpenCheck } from 'lucide-react'
 import type { Guideline, GuidelineCategory, PlatformScope } from '@/types'
-import { guidelines, guidelineCategoryLabels, guidelineSeverityLabels } from '@/data/guidelines'
+import { guidelines } from '@/data/guidelines'
 import { componentMap } from '@/data/components'
 import { ScopeSwitch } from '@/components/ui/ScopeSwitch'
+import { useI18n } from '@/i18n'
+import { labelsFor } from '@/i18n/labels'
 import { cn } from '@/lib/utils'
 
 const categoryIds: GuidelineCategory[] = ['accessibility', 'mistake', 'platform']
@@ -28,6 +30,8 @@ export function GuidelinesPage() {
   const paramCategory = params.get('category')
   const category = categoryIds.includes(paramCategory as GuidelineCategory) ? (paramCategory as GuidelineCategory) : 'all'
   const targetGuide = params.get('guide') ?? ''
+  const { t, lang } = useI18n()
+  const labels = labelsFor(lang)
 
   const update = (patch: Record<string, string | undefined>) => {
     const next = new URLSearchParams(params)
@@ -57,17 +61,18 @@ export function GuidelinesPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <p className="label-xs">Guidelines</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">避坑与无障碍指南</h1>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">{t('guidelines.title')}</h1>
           <p className="mt-3 text-[13.5px] leading-7 text-muted">
-            在实现前排除会直接伤害可用性的决定：键盘是否可达、错误是否可恢复、移动端是否照搬桌面交互。
-            每条指南都给出问题、建议与关联组件，严重级别表示不遵守时对任务完成的阻碍程度。
+            {t('guidelines.desc1')}
+            {lang === 'en' ? ' ' : ''}
+            {t('guidelines.desc2')}
           </p>
         </div>
         <ScopeSwitch value={scope} onChange={(next) => update({ scope: next === 'all' ? undefined : next, guide: undefined })} />
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-1.5 border-b border-line pb-5">
-        <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-faint">分类</span>
+        <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-faint">{t('guidelines.category')}</span>
         <button
           onClick={() => update({ category: undefined, guide: undefined })}
           aria-pressed={category === 'all'}
@@ -76,7 +81,7 @@ export function GuidelinesPage() {
             category === 'all' ? 'border-accent bg-accent-soft font-medium text-accent' : 'border-line text-muted hover:text-ink',
           )}
         >
-          全部
+          {t('guidelines.all')}
         </button>
         {categoryIds.map((id) => {
           const count = guidelines.filter((item) => item.category === id).length
@@ -90,11 +95,11 @@ export function GuidelinesPage() {
                 category === id ? 'border-accent bg-accent-soft font-medium text-accent' : 'border-line text-muted hover:text-ink',
               )}
             >
-              {guidelineCategoryLabels[id]}<span className="ml-1 text-[10px] opacity-60">{count}</span>
+              {labels.guidelineCategory[id]}<span className="ml-1 text-[10px] opacity-60">{count}</span>
             </button>
           )
         })}
-        <span className="ml-auto hidden text-[11px] text-faint md:inline">{filtered.length} 条指南</span>
+        <span className="ml-auto hidden text-[11px] text-faint md:inline">{t('guidelines.count', { n: filtered.length })}</span>
       </div>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
@@ -106,20 +111,24 @@ export function GuidelinesPage() {
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-accent">{guidelineCategoryLabels[item.category]}</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-accent">
+                  {labels.guidelineCategory[item.category]}
+                </p>
                 <h2 className="mt-1 text-[15px] font-semibold leading-6 text-ink">{item.title}</h2>
               </div>
               <span className={cn('shrink-0 rounded-md border px-1.5 py-0.5 text-[9.5px] font-medium', severityStyles[item.severity])}>
-                {guidelineSeverityLabels[item.severity]}
+                {labels.severity[item.severity]}
               </span>
             </div>
             <p className="mt-3 text-[11.5px] leading-5 text-muted">{item.summary}</p>
             <div className="mt-3 rounded-xl border border-line bg-canvas p-3">
-              <p className="flex items-center gap-1.5 text-[10.5px] font-semibold text-ink"><BookOpenCheck size={12} className="text-accent" /> 建议</p>
+              <p className="flex items-center gap-1.5 text-[10.5px] font-semibold text-ink">
+                <BookOpenCheck size={12} className="text-accent" /> {t('guidelines.recommendation')}
+              </p>
               <p className="mt-1.5 text-[11.5px] leading-6 text-muted">{item.recommendation}</p>
             </div>
             <div className="mt-auto flex flex-wrap items-center gap-1.5 border-t border-line pt-3">
-              <span className="mr-1 text-[10px] text-faint">关联组件</span>
+              <span className="mr-1 text-[10px] text-faint">{t('guidelines.related')}</span>
               {item.relatedComponentIds.map((id) => (
                 <Link key={id} to={`/component/${id}`} className="chip !py-0.5 !text-[9.5px] transition hover:border-accent/40 hover:text-accent">
                   {componentMap[id]?.name ?? id}
@@ -131,15 +140,19 @@ export function GuidelinesPage() {
       </div>
 
       {filtered.length === 0 && (
-        <div className="mt-10 rounded-2xl border border-dashed border-line py-16 text-center text-[13px] text-muted">该条件下暂无指南</div>
+        <div className="mt-10 rounded-2xl border border-dashed border-line py-16 text-center text-[13px] text-muted">
+          {t('guidelines.empty')}
+        </div>
       )}
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-5">
         <div>
-          <p className="text-[13px] font-semibold text-ink">按组件继续核对具体实现</p>
-          <p className="mt-1 text-[12px] text-muted">查看组件结构、变体、状态与关联交互，再决定采用哪条建议。</p>
+          <p className="text-[13px] font-semibold text-ink">{t('guidelines.ctaTitle')}</p>
+          <p className="mt-1 text-[12px] text-muted">{t('guidelines.ctaDesc')}</p>
         </div>
-        <Link to="/components" className="btn-primary">浏览组件库 <ArrowRight size={14} /></Link>
+        <Link to="/components" className="btn-primary">
+          {t('guidelines.ctaAction')} <ArrowRight size={14} />
+        </Link>
       </div>
     </div>
   )

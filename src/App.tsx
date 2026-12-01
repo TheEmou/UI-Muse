@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { useAppStore } from '@/store/useAppStore'
+import { useI18n } from '@/i18n'
 
 const HomePage = lazy(() => import('@/pages/Home').then((m) => ({ default: m.HomePage })))
 const BrowsePage = lazy(() => import('@/pages/Browse').then((m) => ({ default: m.BrowsePage })))
@@ -21,6 +22,7 @@ const NotFoundPage = lazy(() => import('@/pages/NotFound').then((m) => ({ defaul
 
 export default function App() {
   const theme = useAppStore((s) => s.theme)
+  const { t } = useI18n()
 
   useEffect(() => {
     const root = document.documentElement
@@ -29,7 +31,7 @@ export default function App() {
   }, [theme])
 
   return (
-    <Suspense fallback={<div className="shell py-24 text-center text-sm text-muted">正在加载内容…</div>}>
+    <Suspense fallback={<div className="shell py-24 text-center text-sm text-muted">{t('common.loading')}</div>}>
       <Routes>
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />

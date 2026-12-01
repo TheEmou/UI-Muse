@@ -1,11 +1,6 @@
 import type { PlatformScope } from '@/types'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
-
-const options: { id: PlatformScope; label: string; hint: string }[] = [
-  { id: 'all', label: '全部端', hint: 'Web + App' },
-  { id: 'web', label: 'Web 端', hint: '桌面 / 平板' },
-  { id: 'app', label: 'App 端', hint: 'iOS / Android' },
-]
 
 /** 端切换：Web 与移动端的组件、交互逻辑并不相同，先选端再选内容 */
 export function ScopeSwitch({
@@ -19,11 +14,18 @@ export function ScopeSwitch({
   className?: string
   size?: 'sm' | 'md'
 }) {
+  const { t } = useI18n()
+  const options: { id: PlatformScope; label: string }[] = [
+    { id: 'all', label: t('ui.scopeAll') },
+    { id: 'web', label: t('ui.scopeWeb') },
+    { id: 'app', label: t('ui.scopeApp') },
+  ]
+
   return (
     <div
       className={cn('inline-flex items-center gap-0.5 rounded-xl border border-line bg-surface p-0.5', className)}
       role="group"
-      aria-label="选择端"
+      aria-label={t('ui.chooseScope')}
     >
       {options.map((option) => (
         <button

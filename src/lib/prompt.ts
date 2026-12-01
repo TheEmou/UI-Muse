@@ -1,7 +1,7 @@
 import type { InteractionPattern, PageSelection, PlatformScope, RecipeState } from '@/types'
 import { variantFamilyLabels } from '@/types'
 import { componentMap } from '@/data/components'
-import { getStyle } from '@/data/styles'
+import { getPalette, getStyle } from '@/data/styles'
 import { variantMap } from '@/data/variants'
 import { interactionMap } from '@/data/interactions'
 import { categoryMap, platformLabels } from '@/data/categories'
@@ -15,32 +15,34 @@ const scopeText: Record<PlatformScope, string> = {
 
 const platformList = (platforms: string[]) => platforms.map((p) => platformLabels[p as 'web'] ?? p).join(' / ')
 
-const styleSection = (ids: string[]) => {
-  if (!ids.length) return ''
-  const styles = ids.map(getStyle)
-  const blocks = styles.map((style, index) => {
-    const p = style.colorPalette
-    return [
-      `### ${index + 1}. ${style.name}（${style.nameEn}）`,
-      `- 气质：${style.tagline}`,
-      `- 关键特征：${style.features.join('、')}`,
-      `- 设计令牌：主色 \`${p.primary}\` / 辅助 \`${p.secondary}\` / 背景 \`${p.background}\` / 表面 \`${p.surface}\` / 文字 \`${p.text}\``,
-      `- 形态令牌：圆角 \`${style.tokens.radius}\` / 小圆角 \`${style.tokens.radiusSm}\` / 大圆角 \`${style.tokens.radiusLg}\` / 描边 \`${style.tokens.borderWidth}\``,
-      `- 层级与材质：阴影 \`${style.tokens.shadow}\` / 浮层阴影 \`${style.tokens.shadowLg}\` / 模糊 \`${style.tokens.blur}\``,
-      `- 字体建议：${style.fontHint}`,
-      `- 动效与无障碍：${style.motion} / ${style.accessibility}`,
-      `- 适合：${style.bestFor.join('、')}；避免：${style.avoid}`,
-      `- 参考产品：${style.representatives.join('、')}`,
-      '',
-    ].join('\n')
-  })
+const styleSection = (styleId?: string | null, paletteId?: string | null) => {
+  if (!styleId) return ''
+  const style = getStyle(styleId, paletteId)
+  const palette = getPalette(styleId, paletteId)
+  const p = style.colorPalette
+  const paletteLines = palette
+    ? [
+        `- 强调配色：**${palette.name}**（${palette.nameEn}）—— 主色 \`${palette.primary}\` / 浅底 \`${palette.primarySoft}\` / 主色上的文字 \`${style.tokens.onPrimary}\`；${palette.note}`,
+        `- 换色范围：只替换强调色，圆角、描边、投影、字阶与密度必须沿用上面的风格令牌，不要因为换色改骨架。`,
+      ]
+    : [`- 强调配色：使用风格自带配色（主色 \`${style.tokens.primary}\`）。`]
 
-  const combos =
-    styles.length > 1
-      ? `\n> 组合规则：以「${styles[0].name}」为主风格，其余风格只借用配色或材质，不要混用圆角与投影体系。\n`
-      : ''
+  const block = [
+    `### ${style.name}（${style.nameEn}）`,
+    `- 气质：${style.tagline}`,
+    `- 关键特征：${style.features.join('、')}`,
+    `- 设计令牌：主色 \`${p.primary}\` / 辅助 \`${p.secondary}\` / 背景 \`${p.background}\` / 表面 \`${p.surface}\` / 文字 \`${p.text}\``,
+    ...paletteLines,
+    `- 形态令牌：圆角 \`${style.tokens.radius}\` / 小圆角 \`${style.tokens.radiusSm}\` / 大圆角 \`${style.tokens.radiusLg}\` / 描边 \`${style.tokens.borderWidth}\``,
+    `- 层级与材质：阴影 \`${style.tokens.shadow}\` / 浮层阴影 \`${style.tokens.shadowLg}\` / 模糊 \`${style.tokens.blur}\``,
+    `- 字体建议：${style.fontHint}`,
+    `- 动效与无障碍：${style.motion} / ${style.accessibility}`,
+    `- 适合：${style.bestFor.join('、')}；避免：${style.avoid}`,
+    `- 参考产品：${style.representatives.join('、')}`,
+    '',
+  ].join('\n')
 
-  return ['## 2. 视觉风格', '', ...blocks, combos].join('\n')
+  return ['## 2. 视觉风格', '', '> 只使用一种风格。换配色时不得混入其他风格的圆角、描边或投影。', '', block].join('\n')
 }
 
 const componentSection = (ids: string[]) => {
@@ -182,7 +184,7 @@ export const buildPrompt = ({ recipe, note, title = '设计规格补充', pages 
   ].join('\n')
 
   const sections = [
-    styleSection(recipe.styleIds),
+    styleSection(recipe.styleIds[0], recipe.paletteId),
     pages?.length ? pageSection(pages) : componentSection(recipe.componentIds),
     variantSection(recipe.variantIds),
     interactionSection(recipe.interactionIds),

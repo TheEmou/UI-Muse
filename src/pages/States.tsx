@@ -6,13 +6,9 @@ import { categories, categoryMap } from '@/data/categories'
 import { componentStates } from '@/data/states'
 import { StatePreview } from '@/components/preview'
 import { ScopeSwitch } from '@/components/ui/ScopeSwitch'
+import { useI18n } from '@/i18n'
+import { labelsFor } from '@/i18n/labels'
 import { cn } from '@/lib/utils'
-
-const scopeNotes: Record<PlatformScope, string> = {
-  all: '同一套状态需要在鼠标、键盘与触屏上分别验证；颜色之外始终保留文字、图标或形状提示。',
-  web: 'Web 端重点检查 :focus-visible、悬停与聚焦的区分，以及弹层打开后的焦点顺序。',
-  app: 'App 端重点检查按压反馈、44pt 以上触控热区与系统安全区；不要依赖 hover 展示关键操作。',
-}
 
 const categoryIds: CategoryId[] = categories.map((item) => item.id)
 
@@ -23,6 +19,13 @@ export function StatesPage() {
   const paramCategory = params.get('category')
   const category = categoryIds.includes(paramCategory as CategoryId) ? (paramCategory as CategoryId) : 'all'
   const targetState = params.get('state') ?? ''
+  const { t, lang } = useI18n()
+  const labels = labelsFor(lang)
+
+  const scopeNote =
+    scope === 'web' ? t('states.noteWeb') : scope === 'app' ? t('states.noteApp') : t('states.noteAll')
+  const checkTitle =
+    scope === 'web' ? t('states.checkTitleWeb') : scope === 'app' ? t('states.checkTitleApp') : t('states.checkTitleAll')
 
   const update = (patch: Record<string, string | undefined>) => {
     const next = new URLSearchParams(params)
@@ -48,10 +51,13 @@ export function StatesPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <p className="label-xs">Component States</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">组件状态矩阵</h1>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">
+            {t('states.title')}
+          </h1>
           <p className="mt-3 text-[13.5px] leading-7 text-muted">
-            默认、悬停、聚焦、加载、错误等状态不是九张皮肤，而是同一组件在不同时刻必须给出的反馈。
-            这里统一描述视觉反馈、无障碍要求与适用边界，避免只画默认态。
+            {t('states.desc1')}
+            {lang === 'en' ? ' ' : ''}
+            {t('states.desc2')}
           </p>
         </div>
         <ScopeSwitch value={scope} onChange={(next) => update({ scope: next === 'all' ? undefined : next, state: undefined })} />
@@ -60,13 +66,15 @@ export function StatesPage() {
       <div className="mt-6 flex items-start gap-3 rounded-xl border border-line bg-surface p-4">
         <ShieldCheck size={17} className="mt-0.5 shrink-0 text-accent" />
         <div>
-          <p className="text-[12px] font-semibold text-ink">{scope === 'all' ? '跨端检查重点' : scope === 'web' ? 'Web 端检查重点' : 'App 端检查重点'}</p>
-          <p className="mt-1 text-[11.5px] leading-5 text-muted">{scopeNotes[scope]}</p>
+          <p className="text-[12px] font-semibold text-ink">{checkTitle}</p>
+          <p className="mt-1 text-[11.5px] leading-5 text-muted">{scopeNote}</p>
         </div>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-1.5 border-b border-line pb-5">
-        <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-faint">适用分类</span>
+        <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-faint">
+          {t('states.appliesTo')}
+        </span>
         <button
           onClick={() => update({ category: undefined, state: undefined })}
           aria-pressed={category === 'all'}
@@ -75,7 +83,7 @@ export function StatesPage() {
             category === 'all' ? 'border-accent bg-accent-soft font-medium text-accent' : 'border-line text-muted hover:text-ink',
           )}
         >
-          全部分类
+          {t('states.allCategories')}
         </button>
         {categories.map((item) => (
           <button
@@ -87,7 +95,7 @@ export function StatesPage() {
               category === item.id ? 'border-accent bg-accent-soft font-medium text-accent' : 'border-line text-muted hover:text-ink',
             )}
           >
-            {item.name}
+            {labels.category[item.id]}
           </button>
         ))}
       </div>
@@ -108,25 +116,29 @@ export function StatesPage() {
             <div className="flex flex-1 flex-col p-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h2 className="text-[14px] font-semibold text-ink">{item.name}状态</h2>
-                  <p className="mt-0.5 font-mono text-[10px] text-faint">{item.nameEn}</p>
+                  <h2 className="text-[14px] font-semibold text-ink">
+                    {t('states.stateSuffix', { name: lang === 'en' ? item.nameEn : item.name })}
+                  </h2>
+                  <p className="mt-0.5 font-mono text-[10px] text-faint">{lang === 'en' ? item.name : item.nameEn}</p>
                 </div>
-                <span className="chip !py-0.5 !text-[9.5px]">{item.appliesTo.length} 类适用</span>
+                <span className="chip !py-0.5 !text-[9.5px]">
+                  {t('states.appliesCount', { n: item.appliesTo.length })}
+                </span>
               </div>
               <p className="mt-2 text-[11.5px] leading-5 text-muted">{item.description}</p>
               <dl className="mt-3 space-y-2 text-[11px] leading-5">
-                <div><dt className="font-medium text-ink">反馈</dt><dd className="text-muted">{item.feedback}</dd></div>
-                <div><dt className="font-medium text-ink">无障碍</dt><dd className="text-muted">{item.accessibility}</dd></div>
+                <div><dt className="font-medium text-ink">{t('states.feedback')}</dt><dd className="text-muted">{item.feedback}</dd></div>
+                <div><dt className="font-medium text-ink">{t('states.accessibility')}</dt><dd className="text-muted">{item.accessibility}</dd></div>
               </dl>
               <div className="mt-3 flex flex-wrap gap-1">
                 {item.appliesTo.map((id) => (
                   <Link key={id} to={`/components?category=${id}`} className="chip !py-0.5 !text-[9.5px] transition hover:border-accent/40 hover:text-accent">
-                    {categoryMap[id]?.name ?? id}
+                    {labels.category[id] ?? categoryMap[id]?.name ?? id}
                   </Link>
                 ))}
               </div>
               <p className="mt-3 rounded-lg bg-elevated px-2.5 py-2 text-[10.5px] leading-5 text-muted">
-                <span className="font-medium text-ink">避免：</span>{item.avoid}
+                <span className="font-medium text-ink">{t('states.avoid')}</span>{item.avoid}
               </p>
             </div>
           </article>
@@ -134,15 +146,19 @@ export function StatesPage() {
       </div>
 
       {filtered.length === 0 && (
-        <div className="mt-10 rounded-2xl border border-dashed border-line py-16 text-center text-[13px] text-muted">该分类下暂无状态</div>
+        <div className="mt-10 rounded-2xl border border-dashed border-line py-16 text-center text-[13px] text-muted">
+          {t('states.empty')}
+        </div>
       )}
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-5">
         <div>
-          <p className="text-[13px] font-semibold text-ink">状态确定后，再组合页面结构</p>
-          <p className="mt-1 text-[12px] text-muted">查看页面范式如何搭配加载、空态、错误与选中状态。</p>
+          <p className="text-[13px] font-semibold text-ink">{t('states.ctaTitle')}</p>
+          <p className="mt-1 text-[12px] text-muted">{t('states.ctaDesc')}</p>
         </div>
-        <Link to="/patterns" className="btn-primary">浏览页面范式 <ArrowRight size={14} /></Link>
+        <Link to="/patterns" className="btn-primary">
+          {t('states.ctaAction')} <ArrowRight size={14} />
+        </Link>
       </div>
     </div>
   )

@@ -9,11 +9,13 @@ import { CopyButton } from '@/components/ui/CopyButton'
 import { RecipeToggle } from '@/components/ui/RecipeToggle'
 import { componentMap, getComponent, namingOf, relatedOf } from '@/data/components'
 import { variantsOf } from '@/data/variants'
-import { interactionsForComponent, interactionCategoryLabels } from '@/data/interactions'
+import { interactionsForComponent } from '@/data/interactions'
 import { buildComponentPrompt, buildInteractionPrompt, buildVariantPrompt } from '@/lib/prompt'
-import { categoryMap, complexityLabels, platformLabels } from '@/data/categories'
+import { categoryMap } from '@/data/categories'
 import { designStyles, getStyle } from '@/data/styles'
 import { useAppStore } from '@/store/useAppStore'
+import { useI18n } from '@/i18n'
+import { labelsFor, pickName } from '@/i18n/labels'
 import { cn } from '@/lib/utils'
 
 export function ComponentDetailPage() {
@@ -25,6 +27,8 @@ export function ComponentDetailPage() {
   const [copied, setCopied] = useState(false)
   const favorites = useAppStore((s) => s.favorites)
   const toggleFavorite = useAppStore((s) => s.toggleFavorite)
+  const { t, lang } = useI18n()
+  const labels = labelsFor(lang)
 
   useEffect(() => {
     if (component) {
@@ -40,10 +44,12 @@ export function ComponentDetailPage() {
     return (
       <div className="shell py-24 text-center">
         <p className="font-mono text-sm text-faint">404 / Component Not Found</p>
-        <h1 className="mt-3 text-2xl font-semibold">这个组件还没有被收录</h1>
-        <p className="mt-2 text-sm text-muted">它可能在路上，先去组件库看看已有的 {Object.keys(componentMap).length} 个组件。</p>
+        <h1 className="mt-3 text-2xl font-semibold">{t('detail.notFoundTitle')}</h1>
+        <p className="mt-2 text-sm text-muted">
+          {t('detail.notFoundDesc', { n: Object.keys(componentMap).length })}
+        </p>
         <Link to="/components" className="btn-primary mt-6">
-          返回组件库
+          {t('detail.backToLibrary')}
         </Link>
       </div>
     )
@@ -56,6 +62,7 @@ export function ComponentDetailPage() {
   const currentVariant = variants.find((v) => v.id === activeVariantId) ?? variants[0]
   const interactions = interactionsForComponent(component.id)
   const style = getStyle(activeStyle)
+  const subCategory = category?.children.find((c) => c.id === component.subCategory)
 
   const copyName = async () => {
     try {
@@ -71,15 +78,15 @@ export function ComponentDetailPage() {
     <div className="shell py-8 lg:py-10">
       <nav className="flex flex-wrap items-center gap-1.5 text-[11px] text-faint">
         <Link to="/" className="transition hover:text-accent">
-          首页
+          {t('common.home')}
         </Link>
         <ChevronRight size={10} />
         <Link to="/components" className="transition hover:text-accent">
-          组件库
+          {t('nav.components')}
         </Link>
         <ChevronRight size={10} />
         <Link to={`/components?category=${component.category}`} className="transition hover:text-accent">
-          {category?.name}
+          {labels.category[component.category] ?? category?.name}
         </Link>
         <ChevronRight size={10} />
         <span className="text-muted">{component.name}</span>
@@ -100,29 +107,27 @@ export function ComponentDetailPage() {
               )}
             >
               {copied ? <Check size={11} /> : <Copy size={11} />}
-              {copied ? '已复制' : '复制名称'}
+              {copied ? t('common.copied') : t('detail.copyName')}
             </button>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <span className="chip">{category?.name}</span>
-            <span className="chip">
-              {category?.children.find((c) => c.id === component.subCategory)?.name ?? '通用'}
-            </span>
-            <span className="chip">{complexityLabels[component.complexity]}</span>
+            <span className="chip">{labels.category[component.category] ?? category?.name}</span>
+            <span className="chip">{subCategory ? pickName(lang, subCategory) : t('detail.general')}</span>
+            <span className="chip">{labels.complexity[component.complexity]}</span>
             {component.platforms.map((platform) => (
               <span key={platform} className="chip">
-                {platformLabels[platform]}
+                {labels.platform[platform]}
               </span>
             ))}
           </div>
           <p className="mt-4 max-w-2xl text-[13.5px] leading-7 text-muted">{component.description}</p>
           <p className="mt-2 text-[12px] text-faint">
-            别名：{component.aliases.join(' · ') || '—'}
+            {t('detail.alias', { list: component.aliases.join(' · ') || '—' })}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <CopyButton text={buildComponentPrompt(component.id)} label="复制说明" />
+          <CopyButton text={buildComponentPrompt(component.id)} label={t('detail.copySpec')} />
           <RecipeToggle kind="component" id={component.id} />
           <button
             onClick={() => toggleFavorite(component.id)}
@@ -134,7 +139,7 @@ export function ComponentDetailPage() {
             )}
           >
             <Heart size={14} fill={isFavorite ? 'currentColor' : 'none'} />
-            {isFavorite ? '已收藏' : '收藏组件'}
+            {isFavorite ? t('detail.favorited') : t('detail.favorite')}
           </button>
         </div>
       </header>
@@ -152,7 +157,7 @@ export function ComponentDetailPage() {
                     previewMode === 'style' ? 'bg-surface text-ink shadow-card' : 'text-muted hover:text-ink',
                   )}
                 >
-                  风格变体 <span className="ml-0.5 text-[10px] text-faint">{designStyles.length}</span>
+                  {t('detail.styleVariants')} <span className="ml-0.5 text-[10px] text-faint">{designStyles.length}</span>
                 </button>
                 {variants.length > 0 && (
                   <button
@@ -162,12 +167,19 @@ export function ComponentDetailPage() {
                       previewMode === 'variant' ? 'bg-surface text-ink shadow-card' : 'text-muted hover:text-ink',
                     )}
                   >
-                    形态变体 <span className="ml-0.5 text-[10px] text-faint">{variants.length}</span>
+                    {t('detail.shapeVariants')} <span className="ml-0.5 text-[10px] text-faint">{variants.length}</span>
                   </button>
                 )}
               </div>
               <span className="text-[11px] text-faint">
-                {previewMode === 'style' ? `当前：${style.name}` : `当前：${currentVariant?.name ?? ''}`}
+                {t('detail.current', {
+                  name:
+                    previewMode === 'style'
+                      ? pickName(lang, style)
+                      : currentVariant
+                        ? pickName(lang, currentVariant)
+                        : '',
+                })}
               </span>
             </div>
 
@@ -191,7 +203,7 @@ export function ComponentDetailPage() {
                         ? 'border-accent ring-2 ring-accent/20'
                         : 'border-line hover:border-accent/40',
                     )}
-                    aria-label={`查看 ${item.name} 风格`}
+                    aria-label={t('detail.ariaStyle', { name: pickName(lang, item) })}
                   >
                     <div className="absolute inset-0">
                       <ComponentPreview id={component.id} styleId={item.id} scale={0.46} />
@@ -202,7 +214,7 @@ export function ComponentDetailPage() {
                         activeStyle === item.id ? 'bg-accent text-white' : 'bg-canvas/75 text-ink/80',
                       )}
                     >
-                      {item.name}
+                      {pickName(lang, item)}
                     </span>
                   </button>
                 ))}
@@ -223,7 +235,7 @@ export function ComponentDetailPage() {
                           ? 'border-accent ring-2 ring-accent/20'
                           : 'border-line hover:border-accent/40',
                       )}
-                      aria-label={`查看 ${variant.name} 变体`}
+                      aria-label={t('detail.ariaVariant', { name: pickName(lang, variant) })}
                     >
                       <div className="absolute inset-0">
                         <VariantPreview id={variant.id} styleId={style.id} scale={0.42} />
@@ -234,7 +246,7 @@ export function ComponentDetailPage() {
                           currentVariant.id === variant.id ? 'bg-accent text-white' : 'bg-canvas/75 text-ink/80',
                         )}
                       >
-                        {variant.name}
+                        {pickName(lang, variant)}
                       </span>
                       {variant.animated && (
                         <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-accent" />
@@ -250,7 +262,7 @@ export function ComponentDetailPage() {
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
-                    <CopyButton text={buildVariantPrompt(currentVariant.id)} label="复制变体" />
+                    <CopyButton text={buildVariantPrompt(currentVariant.id)} label={t('detail.copyVariant')} />
                     <RecipeToggle kind="variant" id={currentVariant.id} compact />
                   </div>
                 </div>
@@ -262,20 +274,20 @@ export function ComponentDetailPage() {
           <section className="rounded-2xl border border-line bg-surface">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
               <div className="flex items-center gap-2">
-                <span className="text-[13px] font-semibold text-ink">命名对照表</span>
-                <span className="chip">6 个设计体系</span>
+                <span className="text-[13px] font-semibold text-ink">{t('detail.namingTable')}</span>
+                <span className="chip">{t('detail.sixSystems')}</span>
               </div>
               <Link to="/naming" className="flex items-center gap-1 text-[11px] text-muted hover:text-accent">
-                查看完整对照 <ArrowUpRight size={11} />
+                {t('detail.viewFull')} <ArrowUpRight size={11} />
               </Link>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[520px] text-left text-[12.5px]">
                 <thead>
                   <tr className="border-b border-line text-[11px] uppercase tracking-wider text-faint">
-                    <th className="px-4 py-2.5 font-medium">设计体系</th>
-                    <th className="px-4 py-2.5 font-medium">命名</th>
-                    <th className="px-4 py-2.5 font-medium">与标准名对比</th>
+                    <th className="px-4 py-2.5 font-medium">{t('detail.thSystem')}</th>
+                    <th className="px-4 py-2.5 font-medium">{t('detail.thName')}</th>
+                    <th className="px-4 py-2.5 font-medium">{t('detail.thDiff')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -285,13 +297,13 @@ export function ComponentDetailPage() {
                       <td className="px-4 py-2.5 font-mono text-[12.5px] text-ink">{row.value}</td>
                       <td className="px-4 py-2.5">
                         {row.status === 'unknown' ? (
-                          <span className="italic text-faint">待核验</span>
+                          <span className="italic text-faint">{t('detail.pending')}</span>
                         ) : row.absent ? (
-                          <span className="text-faint">该体系无对应组件</span>
+                          <span className="text-faint">{t('detail.noneInSystem')}</span>
                         ) : row.differs ? (
-                          <span className="text-amber-600 dark:text-amber-400">命名差异</span>
+                          <span className="text-amber-600 dark:text-amber-400">{t('detail.namingDiff')}</span>
                         ) : (
-                          <span className="text-faint">与标准名一致</span>
+                          <span className="text-faint">{t('detail.namingSame')}</span>
                         )}
                       </td>
                     </tr>
@@ -301,7 +313,7 @@ export function ComponentDetailPage() {
             </div>
             <p className="flex items-start gap-1.5 border-t border-line px-4 py-3 text-[11px] leading-5 text-faint">
               <Info size={12} className="mt-0.5 shrink-0" />
-              标准名采用 PascalCase 大驼峰，与组件库的英文 API 命名保持一致；跨体系对接时优先使用标准名，避免「弹窗 / 对话框 / Dialog」混用。
+              {t('detail.namingNote')}
             </p>
           </section>
         </div>
@@ -315,20 +327,23 @@ export function ComponentDetailPage() {
               <button
                 onClick={copyName}
                 className="text-faint transition hover:text-accent"
-                aria-label="复制标准名称"
+                aria-label={t('detail.copyStandard')}
               >
                 {copied ? <Check size={13} /> : <Copy size={13} />}
               </button>
             </div>
             <dl className="mt-3 space-y-2 text-[12px]">
               {[
-                ['中文名称', component.nameCn],
-                ['所属分类', category?.name ?? '—'],
-                ['二级分类', category?.children.find((c) => c.id === component.subCategory)?.name ?? '—'],
-                ['适用平台', component.platforms.map((p) => platformLabels[p]).join(' / ')],
-                ['组件层级', complexityLabels[component.complexity]],
-                ['风格变体', `${component.variants.length} 种`],
-                ['形态变体', variants.length ? `${variants.length} 种` : '—'],
+                [t('detail.metaCn'), component.nameCn],
+                [t('detail.metaCategory'), labels.category[component.category] ?? category?.name ?? '—'],
+                [t('detail.metaSubCategory'), subCategory ? pickName(lang, subCategory) : '—'],
+                [t('detail.metaPlatforms'), component.platforms.map((p) => labels.platform[p]).join(' / ')],
+                [t('detail.metaLevel'), labels.complexity[component.complexity]],
+                [t('detail.metaStyles'), t('detail.countKinds', { n: component.variants.length })],
+                [
+                  t('detail.metaVariants'),
+                  variants.length ? t('detail.countKinds', { n: variants.length }) : '—',
+                ],
               ].map(([key, value]) => (
                 <div key={key} className="flex items-start justify-between gap-3">
                   <dt className="shrink-0 text-faint">{key}</dt>
@@ -339,7 +354,7 @@ export function ComponentDetailPage() {
           </section>
 
           <section className="rounded-2xl border border-line bg-surface p-4">
-            <p className="label-xs">使用场景</p>
+            <p className="label-xs">{t('detail.useCases')}</p>
             <ul className="mt-2 space-y-2">
               {component.useCases.map((useCase) => (
                 <li key={useCase} className="flex items-start gap-2 text-[12.5px] leading-5 text-muted">
@@ -352,7 +367,7 @@ export function ComponentDetailPage() {
 
           {component.anatomy && (
             <section className="rounded-2xl border border-line bg-surface p-4">
-              <p className="label-xs">结构拆解</p>
+              <p className="label-xs">{t('detail.anatomy')}</p>
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {component.anatomy.map((part) => (
                   <span key={part} className="chip">
@@ -364,18 +379,21 @@ export function ComponentDetailPage() {
           )}
 
           <section className="rounded-2xl border border-dashed border-line p-4">
-            <p className="label-xs">组件状态</p>
-            <p className="mt-2 text-[11.5px] leading-5 text-muted">聚焦、加载、错误与空状态应有明确反馈，不能只画默认样式。</p>
-            <Link to={`/states?category=${component.category}`} className="mt-2 inline-flex items-center gap-1 text-[11px] text-accent hover:underline">
-              查看适用状态矩阵 <ArrowUpRight size={11} />
+            <p className="label-xs">{t('detail.componentStates')}</p>
+            <p className="mt-2 text-[11.5px] leading-5 text-muted">{t('detail.statesNote')}</p>
+            <Link
+              to={`/states?category=${component.category}`}
+              className="mt-2 inline-flex items-center gap-1 text-[11px] text-accent hover:underline"
+            >
+              {t('detail.viewStates')} <ArrowUpRight size={11} />
             </Link>
           </section>
 
           <section className="rounded-2xl border border-line bg-surface p-4">
             <div className="flex items-center justify-between">
-              <p className="label-xs">当前风格配色</p>
+              <p className="label-xs">{t('detail.stylePalette')}</p>
               <Link to={`/styles/${style.id}`} className="text-[10.5px] text-muted hover:text-accent">
-                {style.name} →
+                {pickName(lang, style)} →
               </Link>
             </div>
             <div className="mt-3 flex overflow-hidden rounded-lg border border-line">
@@ -395,11 +413,10 @@ export function ComponentDetailPage() {
 
           <section className="rounded-2xl border border-dashed border-line p-4">
             <p className="flex items-center gap-1.5 text-[12px] font-semibold text-ink">
-              <Sparkles size={13} className="text-accent" /> 命名建议
+              <Sparkles size={13} className="text-accent" /> {t('detail.namingAdvice')}
             </p>
             <p className="mt-1.5 text-[11.5px] leading-5 text-muted">
-              业务组件命名建议采用「场景 + {component.name}」的形式，例如 UserCard、OrderTable，
-              保证在搜索与代码提示里都能被准确识别。
+              {t('detail.namingAdviceBody', { name: component.name })}
             </p>
           </section>
         </aside>
@@ -407,11 +424,12 @@ export function ComponentDetailPage() {
 
       {variants.length > 0 && (
         <section className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-4 py-3">
-          <p className="text-[12px] text-muted">
-            上方「形态变体」可逐一切换查看；想横向对比同组件的全部形态？
-          </p>
-          <Link to={`/variants?component=${component.id}`} className="flex items-center gap-1 text-[12px] text-accent hover:underline">
-            去变体库对比 <ArrowUpRight size={12} />
+          <p className="text-[12px] text-muted">{t('detail.variantsHint')}</p>
+          <Link
+            to={`/variants?component=${component.id}`}
+            className="flex items-center gap-1 text-[12px] text-accent hover:underline"
+          >
+            {t('detail.goVariantLibrary')} <ArrowUpRight size={12} />
           </Link>
         </section>
       )}
@@ -421,10 +439,11 @@ export function ComponentDetailPage() {
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <p className="label-xs">Interactions</p>
-              <h2 className="section-title mt-2">常见交互搭配</h2>
-              <p className="mt-1.5 text-[12.5px] text-muted">触发条件、反馈与参数都写明，可直接复制给 AI。</p>
+              <h2 className="section-title mt-2">{t('detail.interactionsTitle')}</h2>
+              <p className="mt-1.5 text-[12.5px] text-muted">{t('detail.interactionsDesc')}</p>
             </div>
-            <Link to="/interactions" className="text-[12px] text-muted hover:text-accent">              交互库 →
+            <Link to="/interactions" className="text-[12px] text-muted hover:text-accent">
+              {t('detail.interactionLib')}
             </Link>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -435,14 +454,14 @@ export function ComponentDetailPage() {
                     <InteractionDemo id={item.id} styleId={style.id} />
                   </div>
                   <span className="absolute left-2 top-2 rounded bg-canvas/75 px-1.5 py-0.5 text-[9.5px] text-ink/70 backdrop-blur-sm">
-                    {interactionCategoryLabels[item.category]}
+                    {labels.interactionCategory[item.category]}
                   </span>
                 </div>
                 <div className="p-3.5">
-                  <h3 className="text-[13px] font-semibold text-ink">{item.name}</h3>
+                  <h3 className="text-[13px] font-semibold text-ink">{pickName(lang, item)}</h3>
                   <p className="mt-1 text-[11px] leading-5 text-muted">{item.trigger}</p>
                   <div className="mt-2.5 flex items-center gap-2">
-                    <CopyButton text={buildInteractionPrompt(item.id)} label="复制" />
+                    <CopyButton text={buildInteractionPrompt(item.id)} label={t('ui.copy')} />
                     <RecipeToggle kind="interaction" id={item.id} compact />
                   </div>
                 </div>
@@ -457,10 +476,10 @@ export function ComponentDetailPage() {
           <div className="flex items-end justify-between">
             <div>
               <p className="label-xs">Related</p>
-              <h2 className="section-title mt-2">相关组件</h2>
+              <h2 className="section-title mt-2">{t('detail.relatedTitle')}</h2>
             </div>
             <Link to={`/components?category=${component.category}`} className="text-[12px] text-muted hover:text-accent">
-              同类组件 →
+              {t('detail.sameCategory')}
             </Link>
           </div>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

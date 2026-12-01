@@ -5,11 +5,13 @@ import { components, componentMap } from '@/data/components'
 import { designStyles } from '@/data/styles'
 import { ComponentCard } from '@/components/ui/ComponentCard'
 import { useAppStore } from '@/store/useAppStore'
+import { useI18n } from '@/i18n'
 import { downloadFile, exportAsJson, exportAsMarkdown, shuffle } from '@/lib/utils'
 
 export function FavoritesPage() {
   const favorites = useAppStore((s) => s.favorites)
   const clearFavorites = useAppStore((s) => s.clearFavorites)
+  const { t } = useI18n()
   const [randomIds, setRandomIds] = useState<string[]>(() => shuffle(components.map((c) => c.id), 6))
 
   const favoriteComponents = useMemo(
@@ -25,12 +27,12 @@ export function FavoritesPage() {
         <div>
           <p className="label-xs">My Collection</p>
           <h1 className="mt-2 flex items-center gap-2 text-3xl font-semibold tracking-tight text-ink">
-            我的收藏
+            {t('favorites.title')}
             <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[12px] font-medium text-accent">
               {favoriteComponents.length}
             </span>
           </h1>
-          <p className="mt-2 text-[13px] text-muted">收藏记录保存在本地浏览器，可导出为命名清单直接进文档。</p>
+          <p className="mt-2 text-[13px] text-muted">{t('favorites.desc')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -43,7 +45,7 @@ export function FavoritesPage() {
             }
             className="btn-ghost"
           >
-            <Download size={14} /> 导出 Markdown
+            <Download size={14} /> {t('favorites.exportMd')}
           </button>
           <button
             onClick={() =>
@@ -55,11 +57,11 @@ export function FavoritesPage() {
             }
             className="btn-ghost"
           >
-            <Download size={14} /> 导出 JSON
+            <Download size={14} /> {t('favorites.exportJson')}
           </button>
           {favoriteComponents.length > 0 && (
             <button onClick={clearFavorites} className="btn-ghost text-muted hover:text-red-500">
-              <Trash2 size={14} /> 清空
+              <Trash2 size={14} /> {t('favorites.clear')}
             </button>
           )}
         </div>
@@ -70,12 +72,12 @@ export function FavoritesPage() {
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent">
             <Heart size={22} />
           </span>
-          <p className="mt-4 text-[15px] font-medium text-ink">还没有收藏任何组件</p>
+          <p className="mt-4 text-[15px] font-medium text-ink">{t('favorites.emptyTitle')}</p>
           <p className="mt-1.5 text-[12.5px] text-muted">
-            在组件卡片右上角点击 ♡，就能把常用组件收进这里；导出时会自动使用全量清单。
+            {t('favorites.emptyDesc')}
           </p>
           <Link to="/components" className="btn-primary mt-6">
-            去组件库逛逛
+            {t('favorites.browse')}
           </Link>
         </div>
       ) : (
@@ -96,17 +98,17 @@ export function FavoritesPage() {
           <div>
             <p className="label-xs">Random Inspiration</p>
             <h2 className="section-title mt-2 flex items-center gap-2">
-              <Shuffle size={18} className="text-accent" /> 随机灵感
+              <Shuffle size={18} className="text-accent" /> {t('favorites.inspiration')}
             </h2>
             <p className="mt-1.5 text-[12.5px] text-muted">
-              随机抽取 6 个组件并随机分配设计风格，用来打破默认思路。
+              {t('favorites.inspirationDesc')}
             </p>
           </div>
           <button
             onClick={() => setRandomIds(shuffle(components.map((c) => c.id), 6))}
             className="btn-ghost"
           >
-            <RefreshCw size={14} /> 换一组
+            <RefreshCw size={14} /> {t('favorites.shuffle')}
           </button>
         </div>
 

@@ -3,24 +3,14 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { ChevronDown, Filter, ListFilter, Search, SlidersHorizontal, X } from 'lucide-react'
 import type { CategoryId, Platform, PlatformScope } from '@/types'
 import { components } from '@/data/components'
-import { categories, categoryMap, complexityLabels } from '@/data/categories'
+import { categories, categoryMap } from '@/data/categories'
 import { designStyles } from '@/data/styles'
 import { ComponentCard } from '@/components/ui/ComponentCard'
 import { CategoryTree } from '@/components/ui/CategoryTree'
 import { ScopeSwitch } from '@/components/ui/ScopeSwitch'
+import { useI18n } from '@/i18n'
+import { labelsFor, pickName } from '@/i18n/labels'
 import { cn, matchesQuery } from '@/lib/utils'
-
-const complexityOptions = [
-  { id: 'basic', label: complexityLabels.basic },
-  { id: 'composite', label: complexityLabels.composite },
-  { id: 'business', label: complexityLabels.business },
-]
-
-const sortOptions = [
-  { id: 'default', label: '默认排序' },
-  { id: 'name', label: '按英文名 A→Z' },
-  { id: 'category', label: '按分类聚合' },
-]
 
 const categoryOrder = categories.map((c) => c.id)
 
@@ -28,6 +18,8 @@ export function BrowsePage() {
   const [params, setParams] = useSearchParams()
   const [visible, setVisible] = useState(12)
   const [catOpen, setCatOpen] = useState(false)
+  const { t, lang } = useI18n()
+  const labels = labelsFor(lang)
 
   const q = params.get('q') ?? ''
   const category = (params.get('category') ?? 'all') as CategoryId | 'all'
@@ -37,6 +29,18 @@ export function BrowsePage() {
   const selectedStyles = (params.get('style') ?? '').split(',').filter(Boolean)
   const complexity = params.get('complexity') ?? ''
   const sort = params.get('sort') ?? 'default'
+
+  const complexityOptions = [
+    { id: 'basic', label: labels.complexity.basic },
+    { id: 'composite', label: labels.complexity.composite },
+    { id: 'business', label: labels.complexity.business },
+  ]
+
+  const sortOptions = [
+    { id: 'default', label: t('browse.sortDefault') },
+    { id: 'name', label: t('browse.sortName') },
+    { id: 'category', label: t('browse.sortCategory') },
+  ]
 
   const update = (patch: Record<string, string | undefined>) => {
     const next = new URLSearchParams(params)
@@ -75,12 +79,18 @@ export function BrowsePage() {
 
   const clearAll = () => setParams(new URLSearchParams(), { replace: true })
 
+  const categoryName = (id: CategoryId) => labels.category[id] ?? categoryMap[id]?.name ?? id
+  const subName = (id: CategoryId, subId: string) => {
+    const child = categoryMap[id]?.children.find((c) => c.id === subId)
+    return child ? pickName(lang, child) : ''
+  }
+
   const title =
     category === 'all'
-      ? '全部组件'
+      ? t('browse.subtitleAll')
       : sub
-        ? `${categoryMap[category]?.name} · ${categoryMap[category]?.children.find((c) => c.id === sub)?.name ?? ''}`
-        : categoryMap[category]?.name
+        ? `${categoryName(category)} · ${subName(category, sub)}`
+        : categoryName(category)
 
   return (
     <div className="shell py-8 lg:py-10">
@@ -88,14 +98,14 @@ export function BrowsePage() {
         <div>
           <nav className="flex items-center gap-1.5 text-[11px] text-faint">
             <Link to="/" className="transition hover:text-accent">
-              首页
+              {t('common.home')}
             </Link>
             <span>/</span>
-            <span>组件库</span>
+            <span>{t('nav.components')}</span>
             {category !== 'all' && (
               <>
                 <span>/</span>
-                <span className="text-muted">{categoryMap[category]?.name}</span>
+                <span className="text-muted">{categoryName(category)}</span>
               </>
             )}
           </nav>
@@ -103,10 +113,11 @@ export function BrowsePage() {
           <p className="mt-1.5 text-[13px] text-muted">
             {q ? (
               <>
-                关键词「<span className="text-accent">{q}</span>」·{' '}
+                {t('browse.searchHit', { q: '' }).replace('{q}', '')}
+                <span className="text-accent">{q}</span>」·{' '}
               </>
             ) : null}
-            共 {filtered.length} 个组件
+            {t('browse.count', { n: filtered.length })}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -115,7 +126,7 @@ export function BrowsePage() {
               value={sort}
               onChange={(e) => update({ sort: e.target.value === 'default' ? undefined : e.target.value })}
               className="h-9 appearance-none rounded-xl border border-line bg-surface pl-3 pr-8 text-[12.5px] text-ink outline-none"
-              aria-label="排序方式"
+              aria-label={t('browse.sort')}
             >
               {sortOptions.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -126,7 +137,7 @@ export function BrowsePage() {
             <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-3 text-faint" />
           </div>
           <button onClick={() => setCatOpen((v) => !v)} className="btn-ghost lg:hidden">
-            <SlidersHorizontal size={14} /> 分类
+            <SlidersHorizontal size={14} /> {t('browse.categoryNav')}
           </button>
         </div>
       </div>
@@ -136,7 +147,7 @@ export function BrowsePage() {
         <aside className="hidden lg:block">
           <div className="sticky top-24 space-y-5">
             <div>
-              <p className="label-xs mb-2">分类导航</p>
+              <p className="label-xs mb-2">{t('browse.categoryNav')}</p>
               <CategoryTree
                 activeCategory={category}
                 activeSub={sub}
@@ -146,10 +157,8 @@ export function BrowsePage() {
               />
             </div>
             <div className="rounded-xl border border-dashed border-line p-3">
-              <p className="text-[11px] font-medium text-ink">找不到想要的组件？</p>
-              <p className="mt-1 text-[11px] leading-5 text-faint">
-                试试用别名搜索，比如「弹窗」→ Modal、「骨架屏」→ Skeleton。
-              </p>
+              <p className="text-[11px] font-medium text-ink">{t('browse.asideTitle')}</p>
+              <p className="mt-1 text-[11px] leading-5 text-faint">{t('browse.asideDesc')}</p>
             </div>
           </div>
         </aside>
@@ -173,7 +182,7 @@ export function BrowsePage() {
           <div className="space-y-3 rounded-2xl border border-line bg-surface p-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-faint">
-                <Filter size={11} /> 端
+                <Filter size={11} /> {t('browse.filterPlatform')}
               </span>
               <ScopeSwitch
                 value={scope}
@@ -184,7 +193,7 @@ export function BrowsePage() {
               />
               <span className="mx-1 hidden h-4 w-px bg-line sm:block" />
               <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-faint">
-                复杂度
+                {t('browse.filterComplexity')}
               </span>
               {complexityOptions.map((option) => (
                 <button
@@ -203,8 +212,10 @@ export function BrowsePage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-faint">预览风格</span>
-              <span className="text-[10.5px] text-faint">仅改变卡片皮肤，不减少结果</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-faint">
+                {t('browse.previewStyle')}
+              </span>
+              <span className="text-[10.5px] text-faint">{t('browse.previewStyleHint')}</span>
               {designStyles.map((style) => (
                 <button
                   key={style.id}
@@ -221,16 +232,16 @@ export function BrowsePage() {
                     className="h-2 w-2 rounded-full border border-black/10"
                     style={{ background: style.colorPalette.primary }}
                   />
-                  {style.name}
+                  {pickName(lang, style)}
                 </button>
               ))}
             </div>
 
             {activeFilterCount > 0 && (
               <div className="flex items-center justify-between border-t border-line pt-3 text-[11.5px]">
-                <span className="text-faint">已启用 {activeFilterCount} 个筛选条件</span>
+                <span className="text-faint">{t('browse.activeFilters', { n: activeFilterCount })}</span>
                 <button onClick={clearAll} className="flex items-center gap-1 text-muted hover:text-accent">
-                  <X size={11} /> 清除全部
+                  <X size={11} /> {t('browse.clearAll')}
                 </button>
               </div>
             )}
@@ -238,12 +249,12 @@ export function BrowsePage() {
 
           {q && (
             <div className="mt-4 flex items-center gap-2 text-[12px] text-muted">
-              <ListFilter size={12} /> 搜索：{q}
+              <ListFilter size={12} /> {t('browse.searchChip', { q })}
               <button
                 onClick={() => update({ q: undefined })}
                 className="ml-1 rounded-full border border-line px-2 py-0.5 text-[10px] hover:text-accent"
               >
-                清除
+                {t('common.clear')}
               </button>
             </div>
           )}
@@ -254,10 +265,10 @@ export function BrowsePage() {
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-elevated text-faint">
                 <Search size={18} />
               </span>
-              <p className="mt-4 text-[14px] font-medium text-ink">没有匹配的组件</p>
-              <p className="mt-1 text-[12px] text-muted">换个关键词，或减少筛选条件再试一次</p>
+              <p className="mt-4 text-[14px] font-medium text-ink">{t('browse.emptyTitle')}</p>
+              <p className="mt-1 text-[12px] text-muted">{t('browse.emptyDesc')}</p>
               <button onClick={clearAll} className="btn-primary mt-5">
-                重置全部筛选
+                {t('common.resetFilters')}
               </button>
             </div>
           ) : (
@@ -277,14 +288,14 @@ export function BrowsePage() {
 
               <div className="mt-8 flex flex-col items-center gap-3">
                 <p className="text-[11.5px] text-faint">
-                  已展示 {Math.min(visible, filtered.length)} / {filtered.length} 个组件
+                  {t('browse.shown', { visible: Math.min(visible, filtered.length), total: filtered.length })}
                 </p>
                 {visible < filtered.length ? (
                   <button onClick={() => setVisible((v) => v + 12)} className="btn-ghost">
-                    加载更多组件
+                    {t('browse.loadMore')}
                   </button>
                 ) : (
-                  <p className="text-[11.5px] text-faint">已经到底了，去风格专题看看？</p>
+                  <p className="text-[11.5px] text-faint">{t('browse.tail')}</p>
                 )}
               </div>
             </>

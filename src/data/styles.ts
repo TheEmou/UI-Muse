@@ -1,8 +1,10 @@
-import type { DesignStyle } from '@/types'
+import type { DesignStyle, StylePalette } from '@/types'
 import { deriveColorPalette } from '@/lib/styleCode'
+import { palettesOf } from './stylePalettes'
 
-const defineStyle = (style: Omit<DesignStyle, 'colorPalette'>): DesignStyle => ({
+const defineStyle = (style: Omit<DesignStyle, 'colorPalette' | 'palettes'>): DesignStyle => ({
   ...style,
+  palettes: palettesOf(style.id),
   colorPalette: deriveColorPalette(style.tokens),
 })
 
@@ -643,4 +645,24 @@ export const designStyles: DesignStyle[] = [
 
 export const styleMap = Object.fromEntries(designStyles.map((style) => [style.id, style])) as Record<string, DesignStyle>
 
-export const getStyle = (id: string): DesignStyle => styleMap[id] ?? designStyles[0]
+/** 取配色组：找不到返回 undefined，调用方回落到风格自带配色 */
+export const getPalette = (styleId: string, paletteId?: string | null): StylePalette | undefined =>
+  paletteId ? palettesOf(styleId).find((palette) => palette.id === paletteId) : undefined
+
+/**
+ * 取风格。带 paletteId 时把强调色系换掉，其余令牌（圆角/描边/投影/字阶/密度）不动，
+ * 这样「同一风格换一组配色」不会连骨架一起变。
+ */
+export const getStyle = (id: string, paletteId?: string | null): DesignStyle => {
+  const base = styleMap[id] ?? designStyles[0]
+  const palette = getPalette(base.id, paletteId)
+  if (!palette) return base
+  const tokens = {
+    ...base.tokens,
+    primary: palette.primary,
+    primarySoft: palette.primarySoft,
+    onPrimary: palette.onPrimary ?? base.tokens.onPrimary,
+    buttonBg: palette.buttonBg ?? palette.primary,
+  }
+  return { ...base, tokens, colorPalette: deriveColorPalette(tokens) }
+}

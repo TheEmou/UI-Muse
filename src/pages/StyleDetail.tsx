@@ -3,33 +3,15 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Code2, Download, Layers, TriangleAlert, Type } from 'lucide-react'
 import { designStyles, getStyle } from '@/data/styles'
 import { components } from '@/data/components'
-import { platformLabels } from '@/data/categories'
 import { ComponentCard } from '@/components/ui/ComponentCard'
 import { ComponentPreview } from '@/components/preview'
 import { CopyButton } from '@/components/ui/CopyButton'
 import { buildStyleCode, styleCodeFormats, type StyleCodeFormatId } from '@/lib/styleCode'
+import { useI18n } from '@/i18n'
+import { labelsFor, pickName } from '@/i18n/labels'
 import { downloadFile } from '@/lib/utils'
-import type { DesignStyle } from '@/types'
 
 const VISIBLE_STEP = 12
-
-const categoryLabels: Record<DesignStyle['category'], string> = {
-  system: '设计体系',
-  aesthetic: '视觉美学',
-  tone: '产品调性',
-}
-
-const accessibilityLabels: Record<DesignStyle['accessibility'], string> = {
-  AA: 'WCAG AA',
-  'AA-large': 'AA（大文本）',
-  review: '需对比度复核',
-}
-
-const motionLabels: Record<DesignStyle['motion'], string> = {
-  minimal: '极简动效',
-  subtle: '细微动效',
-  expressive: '表现力动效',
-}
 
 export function StyleDetailPage() {
   const { id = '' } = useParams()
@@ -38,6 +20,8 @@ export function StyleDetailPage() {
   const [exportFormat, setExportFormat] = useState<StyleCodeFormatId>('css')
   const [downloadNotice, setDownloadNotice] = useState('')
   const exists = designStyles.some((s) => s.id === id)
+  const { t, lang } = useI18n()
+  const labels = labelsFor(lang)
 
   useEffect(() => {
     setVisible(VISIBLE_STEP)
@@ -49,9 +33,9 @@ export function StyleDetailPage() {
     return (
       <div className="shell py-24 text-center">
         <p className="font-mono text-sm text-faint">404 / Style Not Found</p>
-        <h1 className="mt-3 text-2xl font-semibold">这种风格还没被收录</h1>
+        <h1 className="mt-3 text-2xl font-semibold">{t('styleDetail.notFoundTitle')}</h1>
         <Link to="/styles" className="btn-primary mt-6">
-          浏览全部风格
+          {t('styleDetail.browseAll')}
         </Link>
       </div>
     )
@@ -64,15 +48,15 @@ export function StyleDetailPage() {
   const code = buildStyleCode(exportFormat, style)
   const filename = `${style.id}.${activeFormat.fileSuffix}`
   const metadata = [
-    { label: '风格分类', value: categoryLabels[style.category] },
-    { label: '适用平台', value: style.platforms.map((platform) => platformLabels[platform]).join(' / ') },
-    { label: '无障碍', value: accessibilityLabels[style.accessibility] },
-    { label: '动效强度', value: motionLabels[style.motion] },
+    { label: t('styleDetail.metaCategory'), value: labels.styleCategory[style.category] },
+    { label: t('styleDetail.metaPlatforms'), value: style.platforms.map((platform) => labels.platform[platform]).join(' / ') },
+    { label: t('styleDetail.metaAccessibility'), value: labels.accessibility[style.accessibility] },
+    { label: t('styleDetail.metaMotion'), value: labels.motion[style.motion] },
   ]
 
   const downloadCode = () => {
     downloadFile(filename, code, activeFormat.mime)
-    setDownloadNotice(`已下载 ${filename}`)
+    setDownloadNotice(t('styleDetail.downloaded', { name: filename }))
   }
 
   return (
@@ -83,20 +67,24 @@ export function StyleDetailPage() {
           <div className="rounded-3xl border border-line bg-surface/95 p-5 shadow-lift backdrop-blur-2xl sm:p-7 lg:p-8">
           <nav className="flex items-center gap-1.5 text-[11px] text-muted">
             <Link to="/" className="hover:text-accent">
-              首页
+              {t('common.home')}
             </Link>
             <span>/</span>
             <Link to="/styles" className="hover:text-accent">
-              风格专题
+              {t('styleDetail.breadcrumb')}
             </Link>
             <span>/</span>
-            <span className="text-ink">{style.name}</span>
+            <span className="text-ink">{pickName(lang, style)}</span>
           </nav>
 
           <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-faint">{style.nameEn}</p>
-              <h1 className="mt-2 text-[30px] font-semibold tracking-tight text-ink sm:text-[38px]">{style.name}</h1>
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-faint">
+                {lang === 'en' ? style.name : style.nameEn}
+              </p>
+              <h1 className="mt-2 text-[30px] font-semibold tracking-tight text-ink sm:text-[38px]">
+                {pickName(lang, style)}
+              </h1>
               <p className="mt-2 text-[14px] text-muted">{style.tagline}</p>
               <p className="mt-4 max-w-2xl text-[13px] leading-7 text-muted">{style.description}</p>
 
@@ -119,10 +107,10 @@ export function StyleDetailPage() {
 
               <div className="mt-6 flex flex-wrap items-center gap-2">
                 <Link to={`/components?style=${style.id}`} className="btn-primary">
-                  浏览该风格全部组件 <ArrowRight size={14} />
+                  {t('styleDetail.browseAllComponents')} <ArrowRight size={14} />
                 </Link>
                 <Link to={`/styles/${nextStyle.id}`} className="btn-ghost">
-                  下一风格：{nextStyle.name}
+                  {t('styleDetail.nextStyle', { name: pickName(lang, nextStyle) })}
                 </Link>
               </div>
             </div>
@@ -147,7 +135,7 @@ export function StyleDetailPage() {
         <div className="grid gap-4 lg:grid-cols-3">
           <section className="rounded-2xl border border-line bg-surface p-5">
             <p className="flex items-center gap-2 text-[13px] font-semibold text-ink">
-              <Check size={14} className="text-accent" /> 关键特征
+              <Check size={14} className="text-accent" /> {t('styleDetail.features')}
             </p>
             <ul className="mt-3 space-y-2">
               {style.features.map((feature) => (
@@ -161,15 +149,15 @@ export function StyleDetailPage() {
 
           <section className="rounded-2xl border border-line bg-surface p-5">
             <p className="flex items-center gap-2 text-[13px] font-semibold text-ink">
-              <Layers size={14} className="text-accent" /> 代表配色
+              <Layers size={14} className="text-accent" /> {t('styleDetail.palette')}
             </p>
             <div className="mt-3 space-y-2">
               {[
-                ['主色 Primary', style.colorPalette.primary],
-                ['辅助色 Secondary', style.colorPalette.secondary],
-                ['背景 Background', style.colorPalette.background],
-                ['表面 Surface', style.colorPalette.surface],
-                ['文字 Text', style.colorPalette.text],
+                [t('styleDetail.colorPrimary'), style.colorPalette.primary],
+                [t('styleDetail.colorSecondary'), style.colorPalette.secondary],
+                [t('styleDetail.colorBackground'), style.colorPalette.background],
+                [t('styleDetail.colorSurface'), style.colorPalette.surface],
+                [t('styleDetail.colorText'), style.colorPalette.text],
               ].map(([label, color]) => (
                 <div key={label} className="flex items-center gap-2.5">
                   <span
@@ -185,10 +173,10 @@ export function StyleDetailPage() {
 
           <section className="rounded-2xl border border-line bg-surface p-5">
             <p className="flex items-center gap-2 text-[13px] font-semibold text-ink">
-              <Type size={14} className="text-accent" /> 字体建议
+              <Type size={14} className="text-accent" /> {t('styleDetail.fontHint')}
             </p>
             <p className="mt-3 text-[12.5px] leading-6 text-muted">{style.fontHint}</p>
-            <p className="label-xs mt-4">代表产品</p>
+            <p className="label-xs mt-4">{t('styleDetail.representatives')}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {style.representatives.map((item) => (
                 <span key={item} className="chip">
@@ -202,7 +190,7 @@ export function StyleDetailPage() {
         <div className="mt-4 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
           <section className="rounded-2xl border border-line bg-surface p-5">
             <p className="flex items-center gap-2 text-[13px] font-semibold text-ink">
-              <Check size={14} className="text-accent" /> 适合场景
+              <Check size={14} className="text-accent" /> {t('styleDetail.bestFor')}
             </p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {style.bestFor.map((item) => (
@@ -214,7 +202,7 @@ export function StyleDetailPage() {
           </section>
           <section className="rounded-2xl border border-line bg-surface p-5">
             <p className="flex items-center gap-2 text-[13px] font-semibold text-ink">
-              <TriangleAlert size={14} className="text-accent" /> 使用边界
+              <TriangleAlert size={14} className="text-accent" /> {t('styleDetail.boundaries')}
             </p>
             <p className="mt-3 text-[12.5px] leading-6 text-muted">{style.avoid}</p>
           </section>
@@ -225,14 +213,14 @@ export function StyleDetailPage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="label-xs">Token-based code export</p>
-              <h2 id="code-export-title" className="section-title mt-2">导出 {style.name}</h2>
+              <h2 id="code-export-title" className="section-title mt-2">
+                {t('styleDetail.exportTitle', { name: pickName(lang, style) })}
+              </h2>
             </div>
-            <p className="max-w-xl text-[11.5px] leading-5 text-faint">
-              五种格式均由同一份 style.tokens 生成；Button 仅提供原生按钮样式，不包含加载、提交或业务状态。
-            </p>
+            <p className="max-w-xl text-[11.5px] leading-5 text-faint">{t('styleDetail.exportDesc')}</p>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-2" aria-label="选择代码导出格式">
+          <div className="mt-4 flex flex-wrap gap-2" aria-label={t('styleDetail.formatLabel')}>
             {styleCodeFormats.map((format) => (
               <button
                 key={format.id}
@@ -248,7 +236,7 @@ export function StyleDetailPage() {
                     : 'border-line bg-surface text-muted hover:text-ink'
                 }`}
               >
-                {format.label}
+                {lang === 'en' ? format.labelEn : format.label}
               </button>
             ))}
           </div>
@@ -257,17 +245,17 @@ export function StyleDetailPage() {
             <div className="flex flex-wrap items-center gap-2 border-b border-white/10 px-3 py-2.5">
               <Code2 size={14} className="text-white/50" />
               <code className="min-w-0 flex-1 truncate font-mono text-[11px] text-white/60">{filename}</code>
-              <CopyButton text={code} label="复制代码" className="border-white/15 bg-white/5 text-white/75 hover:text-white" />
+              <CopyButton text={code} label={t('styleDetail.copyCode')} className="border-white/15 bg-white/5 text-white/75 hover:text-white" />
               <button type="button" onClick={downloadCode} className="btn-ghost min-h-11 sm:min-h-0">
-                <Download size={13} /> 下载
+                <Download size={13} /> {t('styleDetail.download')}
               </button>
             </div>
-            <pre tabIndex={0} aria-label={`${activeFormat.label} 代码`} className="max-h-[380px] min-h-[240px] overflow-auto p-4 font-mono text-[11.5px] leading-6 text-[#d7dae2]">
+            <pre tabIndex={0} aria-label={lang === 'en' ? activeFormat.labelEn : activeFormat.label} className="max-h-[380px] min-h-[240px] overflow-auto p-4 font-mono text-[11.5px] leading-6 text-[#d7dae2]">
               <code>{code}</code>
             </pre>
           </div>
           <p className="mt-2 min-h-5 text-[11px] text-faint" aria-live="polite">
-            {downloadNotice || 'Tailwind 输出的是 theme.extend 片段；JSON 包含完整风格元信息与令牌。'}
+            {downloadNotice || t('styleDetail.exportNote')}
           </p>
         </section>
 
@@ -275,10 +263,10 @@ export function StyleDetailPage() {
         <div className="mt-10 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="label-xs">Components in this style</p>
-            <h2 className="section-title mt-2">{style.name} · 全部组件</h2>
+            <h2 className="section-title mt-2">{t('styleDetail.allComponents', { name: pickName(lang, style) })}</h2>
           </div>
           <p className="text-[11.5px] text-faint">
-            共 {components.length} 个组件，已展示 {Math.min(visible, components.length)} 个
+            {t('styleDetail.componentCount', { total: components.length, visible: Math.min(visible, components.length) })}
           </p>
         </div>
 
@@ -291,14 +279,14 @@ export function StyleDetailPage() {
         {visible < components.length && (
           <div className="mt-8 text-center">
             <button onClick={() => setVisible((v) => v + VISIBLE_STEP)} className="btn-ghost">
-              加载更多组件
+              {t('styleDetail.loadMore')}
             </button>
           </div>
         )}
 
         <div className="mt-10">
           <Link to="/styles" className="inline-flex items-center gap-1.5 text-[12px] text-muted hover:text-accent">
-            <ArrowLeft size={13} /> 返回风格专题
+            <ArrowLeft size={13} /> {t('styleDetail.backToStyles')}
           </Link>
         </div>
       </div>

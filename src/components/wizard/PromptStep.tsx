@@ -2,18 +2,20 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Check, RotateCcw, Sparkles, Wand2 } from 'lucide-react'
 import type { PageSelection } from '@/types'
 import { pagePatternMap } from '@/data/patterns'
-import { designStyles } from '@/data/styles'
+import { designStyles, getPalette } from '@/data/styles'
 import { componentMap } from '@/data/components'
 import { variantMap } from '@/data/variants'
 import { interactionMap } from '@/data/interactions'
 import { PreviewThumb } from '@/components/preview/PreviewThumb'
 import { CopyButton } from '@/components/ui/CopyButton'
 import { useI18n } from '@/i18n'
+import { pickName } from '@/i18n/labels'
 import type { WizardPlatform } from './PlatformStep'
 
 interface PromptStepProps {
   platform: WizardPlatform
-  styleIds: string[]
+  styleId: string
+  paletteId?: string | null
   pageIds: string[]
   picks: Record<string, PageSelection>
   prompt: string
@@ -30,7 +32,8 @@ const emptyPick = (pageId: string): PageSelection => ({ pageId, componentIds: []
 /** 第 4 步：先让用户复核「到底选了哪些东西」，再给可复制的提示词 */
 export function PromptStep({
   platform,
-  styleIds,
+  styleId,
+  paletteId,
   pageIds,
   picks,
   prompt,
@@ -41,7 +44,9 @@ export function PromptStep({
   onReset,
   onJump,
 }: PromptStepProps) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const style = designStyles.find((item) => item.id === styleId)
+  const palette = paletteId ? getPalette(styleId, paletteId) : undefined
 
   return (
     <section>
@@ -52,14 +57,11 @@ export function PromptStep({
 
       <div className="mt-5 flex flex-wrap gap-1.5">
         <span className="chip">{platform === 'app' ? t('wizard.prompt.app') : t('wizard.prompt.web')}</span>
-        {styleIds.map((id) => (
-          <span key={id} className="chip">
-            {designStyles.find((style) => style.id === id)?.name}
-          </span>
-        ))}
+        <span className="chip">{style ? pickName(lang, style) : styleId}</span>
+        {palette && <span className="chip">{pickName(lang, palette)}</span>}
         {pageIds.map((id) => (
           <span key={id} className="chip">
-            {pagePatternMap[id]?.name} · {(picks[id] ?? emptyPick(id)).componentIds.length}
+            {pagePatternMap[id] ? pickName(lang, pagePatternMap[id]) : id} · {(picks[id] ?? emptyPick(id)).componentIds.length}
           </span>
         ))}
         <span className="chip">{t('wizard.prompt.variants', { n: variantCount })}</span>
@@ -86,8 +88,12 @@ export function PromptStep({
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-[12px] font-semibold text-ink">{pattern.name}</span>
-                    <span className="text-[10px] text-faint">{pick.componentIds.length} 件组件</span>
+                    <span className="text-[12px] font-semibold text-ink">{pickName(lang, pattern)}</span>
+                    <span className="text-[10px] text-faint">
+                      {lang === 'en'
+                        ? `${pick.componentIds.length} component${pick.componentIds.length === 1 ? '' : 's'}`
+                        : t('promptStep.items', { n: pick.componentIds.length })}
+                    </span>
                   </div>
                   {pick.componentIds.length ? (
                     <ul className="mt-1 grid gap-0.5 sm:grid-cols-2">
@@ -95,7 +101,7 @@ export function PromptStep({
                         const component = componentMap[componentId]
                         const variant = variantMap[pick.variants[componentId]]
                         const actions = (pick.interactions[componentId] ?? [])
-                          .map((id) => interactionMap[id]?.name)
+                          .map((id) => (interactionMap[id] ? pickName(lang, interactionMap[id]) : undefined))
                           .filter(Boolean)
                         return (
                           <li key={componentId}>
@@ -115,7 +121,7 @@ export function PromptStep({
                                   {component?.name ?? componentId}
                                 </span>
                                 <span className="block truncate text-[9.5px] text-faint">
-                                  {variant?.name ?? '默认做法'}
+                                  {variant ? pickName(lang, variant) : t('promptStep.defaultImpl')}
                                   {actions.length ? ` · ${actions.join(' + ')}` : ''}
                                 </span>
                               </span>
@@ -126,7 +132,7 @@ export function PromptStep({
                       })}
                     </ul>
                   ) : (
-                    <p className="mt-1 text-[10.5px] text-faint">未指定组件，按页面职责自行选用。</p>
+                    <p className="mt-1 text-[10.5px] text-faint">{t('promptStep.noComponents')}</p>
                   )}
                 </div>
               </div>
@@ -137,8 +143,8 @@ export function PromptStep({
 
       <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-          <span className="text-[12px] font-semibold text-ink">提示词</span>
-          <span className="text-[10.5px] text-faint">{prompt.length} 字符</span>
+          <span className="text-[12px] font-semibold text-ink">{t('promptStep.prompt')}</span>
+          <span className="text-[10.5px] text-faint">{t('promptStep.chars', { n: prompt.length })}</span>
         </div>
         <pre className="max-h-[380px] overflow-auto whitespace-pre-wrap break-words px-4 py-3 font-mono text-[11px] leading-5 text-muted">
           {prompt}
@@ -148,21 +154,21 @@ export function PromptStep({
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <CopyButton
           text={prompt}
-          label="复制提示词"
-          copiedLabel="已复制到剪贴板"
+          label={t('promptStep.copy')}
+          copiedLabel={t('promptStep.copied')}
           variant="solid"
           className="!px-4 !py-2 !text-[12.5px]"
         />
         <button type="button" onClick={onSave} className="btn-ghost">
           {saved ? <Check size={14} /> : <Sparkles size={14} />}
-          {saved ? '已存入配方' : '存入我的配方'}
+          {saved ? t('promptStep.saved') : t('promptStep.save')}
         </button>
         <button type="button" onClick={onReset} className="btn-ghost text-muted">
-          <RotateCcw size={14} /> 重新来一次
+          <RotateCcw size={14} /> {t('promptStep.reset')}
         </button>
         {saved && (
           <Link to="/recipe" className="text-[12px] text-accent hover:underline">
-            去配方页查看 →
+            {t('promptStep.goRecipe')}
           </Link>
         )}
       </div>

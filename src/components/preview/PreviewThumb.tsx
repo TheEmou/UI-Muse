@@ -1,5 +1,6 @@
 import { ComponentPreview, InteractionPreview, PatternPreview, StylePageFrame, VariantPreview } from './index'
 import type { PreviewDevice } from './device'
+import { usePaletteId } from './palette'
 import { useInView } from '@/lib/useInView'
 import { cn } from '@/lib/utils'
 
@@ -9,6 +10,8 @@ interface PreviewThumbProps {
   kind: PreviewThumbKind
   id: string
   styleId?: string
+  /** 该风格下选定的配色组 */
+  paletteId?: string | null
   /** 交互类缩略默认冻结首帧，只有当前焦点项才播放 */
   playing?: boolean
   /** mobile 时整块预览装进手机框，跟随用户选择的端 */
@@ -24,18 +27,21 @@ export function PreviewThumb({
   kind,
   id,
   styleId = 'business',
+  paletteId: paletteProp,
   playing = false,
   device = 'desktop',
   className,
 }: PreviewThumbProps) {
   const { ref, inView } = useInView<HTMLDivElement>()
-  const frame = { id, styleId, fit: true, padding: 'tight' as const, device }
+  const contextPalette = usePaletteId()
+  const paletteId = paletteProp ?? contextPalette
+  const frame = { id, styleId, paletteId, fit: true, padding: 'tight' as const, device }
 
   return (
     <div ref={ref} aria-hidden="true" className={cn('relative h-full w-full overflow-hidden', className)}>
       {inView ? (
         kind === 'style' ? (
-          <StylePageFrame styleId={styleId} fit padding="tight" device={device} />
+          <StylePageFrame styleId={styleId} paletteId={paletteId} fit padding="tight" device={device} />
         ) : kind === 'pattern' ? (
           <PatternPreview {...frame} />
         ) : kind === 'variant' ? (

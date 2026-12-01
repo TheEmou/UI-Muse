@@ -4,7 +4,9 @@
  * 英文侧沿用各条目自带的 nameEn 规范名。
  */
 
-export const zh = {
+import { pagesEn, pagesZh } from './pages'
+
+const zhBase = {
   brand: {
     tagline: '组件命名与风格参考',
   },
@@ -159,7 +161,7 @@ export const zh = {
     next: '下一步',
     skipPages: '跳过，直接定风格',
     generate: '生成提示词',
-    summary: '{pages} 个页面 · {components} 个组件 · {variants} 个变体 · {interactions} 个交互',
+    summary: '{pages} · {components} · {variants} · {interactions}',
     platform: {
       title: '先定做在哪一端',
       desc: '端决定组件范围、断点和示例的展示比例，必须先选一个。选移动端后，后面每一步的预览都会按手机布局显示。',
@@ -182,7 +184,14 @@ export const zh = {
     },
     style: {
       title: '要什么气质',
-      desc: '风格最多选 2 个，第二个只借用配色或材质。每一项都是同一个工作台页面的完整渲染，横向比配色、圆角、字阶和留白。',
+      desc: '风格只选一种，先把骨架定下来。选完可以再挑一组配色 —— 只换强调色，圆角、描边、投影不动。每一项都是同一个工作台页面的完整渲染，横向比配色、圆角、字阶和留白。',
+      single: '单选 · 再点一次已选中的风格可取消',
+      paletteTitle: '配一组配色',
+      paletteDesc: '骨架不变，只换强调色。默认用风格自带配色，也可以从下面几组里挑一组。',
+      paletteDefault: '风格自带',
+      paletteNote: '换色不换骨：圆角、描边、投影、字阶仍由这个风格决定。',
+      paletteEmpty: '这个风格以单色骨架为主，没有额外的配色组。',
+      palettePicked: '已选',
       current: '当前端：',
       web: 'Web 端',
       app: '移动端',
@@ -194,11 +203,12 @@ export const zh = {
     },
     component: {
       title: '每个页面用哪些组件',
-      descPre: '先看常用组件，不够就点「更多组件」按分类展开；选中的组件可以单独指定变体与交互（交互可多选）。预览用的是已选主风格',
+      descPre: '先看常用组件，不够就点「更多组件」按分类展开；选中的组件可以单独指定变体与交互（交互可多选）。预览用的是已选风格',
       descTailDesktop: '，鼠标移到选项上会在右侧放大，点「完整说明」看细节。',
       emptyTitle: '这次没有指定页面',
       emptyDesc: '提示词只会约束端、风格、变体与交互，不会带页面骨架和组件清单。',
       emptyHint: '可以回「选页面」补，也可以直接下一步拿提示词。',
+      selectedCount: '已选 {n} 个组件',
     },
     prompt: {
       title: '提示词好了',
@@ -214,7 +224,7 @@ export const zh = {
   },
 }
 
-export const en: typeof zh = {
+const enBase: typeof zhBase = {
   brand: {
     tagline: 'Component naming & style reference',
   },
@@ -369,7 +379,7 @@ export const en: typeof zh = {
     next: 'Next',
     skipPages: 'Skip to style',
     generate: 'Generate prompt',
-    summary: '{pages} pages · {components} components · {variants} variants · {interactions} interactions',
+    summary: '{pages} · {components} · {variants} · {interactions}',
     platform: {
       title: 'Pick the platform first',
       desc: 'The platform decides component scope, breakpoints and how previews are rendered. It is required. Pick mobile and every later step shows a phone layout.',
@@ -392,7 +402,14 @@ export const en: typeof zh = {
     },
     style: {
       title: 'What temperament',
-      desc: 'Pick up to two styles; the second only lends palette or material. Every tile is the same workspace page fully rendered, so you compare palette, radius, type scale and spacing side by side.',
+      desc: 'Pick exactly one style to fix the skeleton. Then pick one of its colour sets — only the accent changes; radius, borders and shadows stay. Every tile is the same workspace page fully rendered, so you compare palette, radius, type scale and spacing side by side.',
+      single: 'Single choice · click the selected style again to clear it',
+      paletteTitle: 'Pick a colour set',
+      paletteDesc: 'Same skeleton, different accent. The style ships with a default set; you can also pick one below.',
+      paletteDefault: 'Style default',
+      paletteNote: 'Recolour, not rebuild: radius, borders, shadows and type scale still come from the style.',
+      paletteEmpty: 'This style is built around a monochrome skeleton, so it has no extra colour sets.',
+      palettePicked: 'Selected',
       current: 'Platform:',
       web: 'Web',
       app: 'Mobile',
@@ -409,6 +426,7 @@ export const en: typeof zh = {
       emptyTitle: 'No pages selected this time',
       emptyDesc: 'The prompt will only constrain platform, style, variants and interactions — no page skeletons or component lists.',
       emptyHint: 'Go back to "pages" to add them, or continue to the prompt.',
+      selectedCount: '{n} components selected',
     },
     prompt: {
       title: 'Your prompt is ready',
@@ -425,3 +443,6 @@ export const en: typeof zh = {
 }
 
 export type Messages = typeof zh
+
+export const zh = { ...zhBase, ...pagesZh }
+export const en: typeof zh = { ...enBase, ...pagesEn }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Check, Copy } from 'lucide-react'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 interface CopyButtonProps {
@@ -10,7 +11,8 @@ interface CopyButtonProps {
   variant?: 'solid' | 'ghost'
 }
 
-export function CopyButton({ text, label = '复制', copiedLabel = '已复制', className, variant = 'ghost' }: CopyButtonProps) {
+export function CopyButton({ text, label, copiedLabel, className, variant = 'ghost' }: CopyButtonProps) {
+  const { t } = useI18n()
   const [copied, setCopied] = useState(false)
 
   const copy = async () => {
@@ -44,7 +46,7 @@ export function CopyButton({ text, label = '复制', copiedLabel = '已复制', 
       )}
     >
       {copied ? <Check size={12} /> : <Copy size={12} />}
-      {copied ? copiedLabel : label}
+      {copied ? copiedLabel ?? t('ui.copied') : label ?? t('ui.copy')}
     </button>
   )
 }

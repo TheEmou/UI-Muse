@@ -82,6 +82,8 @@ function RegistryPreview({
 interface PreviewProps {
   id: string
   styleId?: string
+  /** 该风格下选定的配色组，缺省用风格自带配色 */
+  paletteId?: string | null
   scale?: number
   /** 容器尺寸不固定时用 fit 自动缩放 */
   fit?: boolean
@@ -98,41 +100,41 @@ const registryForComponent = (id: string) => {
   return componentLoaders.mobile
 }
 
-export function ComponentPreview({ id, styleId = 'business', scale = 1, fit = false, padding = 'normal', device = 'desktop', className }: PreviewProps) {
+export function ComponentPreview({ id, styleId = 'business', paletteId = null, scale = 1, fit = false, padding = 'normal', device = 'desktop', className }: PreviewProps) {
   return (
-    <PreviewFrame style={getStyle(styleId)} scale={scale} fit={fit} padding={padding} className={className}>
+    <PreviewFrame style={getStyle(styleId, paletteId)} scale={scale} fit={fit} padding={padding} className={className}>
       <RegistryPreview id={id} loader={registryForComponent(id)} mobileLoader={loadComponentsMobile} device={device} />
     </PreviewFrame>
   )
 }
 
-export function VariantPreview({ id, styleId = 'business', scale = 1, fit = false, padding = 'normal', device = 'desktop', className }: PreviewProps) {
+export function VariantPreview({ id, styleId = 'business', paletteId = null, scale = 1, fit = false, padding = 'normal', device = 'desktop', className }: PreviewProps) {
   return (
-    <PreviewFrame style={getStyle(styleId)} scale={scale} fit={fit} padding={padding} className={className}>
+    <PreviewFrame style={getStyle(styleId, paletteId)} scale={scale} fit={fit} padding={padding} className={className}>
       <RegistryPreview id={id} loader={loadVariants} device={device} />
     </PreviewFrame>
   )
 }
 
-export function InteractionPreview({ id, styleId = 'business', scale = 1, fit = false, padding = 'normal', device = 'desktop', className }: PreviewProps) {
+export function InteractionPreview({ id, styleId = 'business', paletteId = null, scale = 1, fit = false, padding = 'normal', device = 'desktop', className }: PreviewProps) {
   return (
-    <PreviewFrame style={getStyle(styleId)} scale={scale} fit={fit} padding={padding} className={className}>
+    <PreviewFrame style={getStyle(styleId, paletteId)} scale={scale} fit={fit} padding={padding} className={className}>
       <RegistryPreview id={id} loader={loadInteractions} device={device} />
     </PreviewFrame>
   )
 }
 
-export function StatePreview({ id, styleId = 'business', scale = 1, fit = false, padding = 'normal', device = 'desktop', className }: PreviewProps) {
+export function StatePreview({ id, styleId = 'business', paletteId = null, scale = 1, fit = false, padding = 'normal', device = 'desktop', className }: PreviewProps) {
   return (
-    <PreviewFrame style={getStyle(styleId)} scale={scale} fit={fit} padding={padding} className={className}>
+    <PreviewFrame style={getStyle(styleId, paletteId)} scale={scale} fit={fit} padding={padding} className={className}>
       <RegistryPreview id={id} loader={loadStates} device={device} />
     </PreviewFrame>
   )
 }
 
-export function PatternPreview({ id, styleId = 'business', scale = 1, fit = false, padding = 'normal', device = 'desktop', className }: PreviewProps) {
+export function PatternPreview({ id, styleId = 'business', paletteId = null, scale = 1, fit = false, padding = 'normal', device = 'desktop', className }: PreviewProps) {
   return (
-    <PreviewFrame style={getStyle(styleId)} scale={scale} fit={fit} padding={padding} className={className}>
+    <PreviewFrame style={getStyle(styleId, paletteId)} scale={scale} fit={fit} padding={padding} className={className}>
       <RegistryPreview id={id} loader={loadPatterns} mobileLoader={loadPatternsMobile} device={device} />
     </PreviewFrame>
   )
@@ -143,13 +145,14 @@ const LazyStylePage = lazy(() => import('./stylePage').then((m) => ({ default: m
 /** 风格整页预览：同一个工作台页面，在各风格令牌下重绘一次，用来看配色/圆角/字阶/密度 */
 export function StylePageFrame({
   styleId = 'business',
+  paletteId = null,
   fit = false,
   padding = 'normal',
   device = 'desktop',
   className,
 }: Omit<PreviewProps, 'id' | 'scale'>) {
   return (
-    <PreviewFrame style={getStyle(styleId)} fit={fit} padding={padding} className={className}>
+    <PreviewFrame style={getStyle(styleId, paletteId)} fit={fit} padding={padding} className={className}>
       <Suspense fallback={fallback()}>
         <LazyStylePage device={device} />
       </Suspense>

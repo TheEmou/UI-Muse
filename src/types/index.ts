@@ -126,6 +126,24 @@ export interface StyleTokens {
   letterSpacing: string
 }
 
+/** 风格的可选配色：只替换强调色系，形状、字阶、密度仍由风格决定 */
+export interface StylePalette {
+  id: string
+  name: string
+  nameEn: string
+  /** 主色：按钮、选中态、强调文字 */
+  primary: string
+  /** 主色的浅底：选中背景、标签底、高亮块 */
+  primarySoft: string
+  /** 主色上的文字色，缺省沿用风格 */
+  onPrimary?: string
+  /** 主按钮底色，缺省等于 primary */
+  buttonBg?: string
+  /** 适合用在哪，一句话 */
+  note: string
+  noteEn: string
+}
+
 export interface DesignStyle {
   id: string
   name: string
@@ -135,6 +153,8 @@ export interface DesignStyle {
   description: string
   features: string[]
   keywords: string[]
+  /** 风格自带配色之外的可选配色组，空数组表示这个风格不适合换色 */
+  palettes?: StylePalette[]
   colorPalette: {
     primary: string
     secondary: string
@@ -242,7 +262,10 @@ export interface PageSelection {
 
 export interface RecipeState {
   platform: PlatformScope
+  /** 只允许一个风格，保留数组是为了兼容已保存的配方 */
   styleIds: string[]
+  /** 该风格下选定的配色组，null/缺省表示用风格自带配色 */
+  paletteId?: string | null
   componentIds: string[]
   variantIds: string[]
   interactionIds: string[]

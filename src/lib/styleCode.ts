@@ -191,17 +191,18 @@ export type StyleCodeFormatId = 'css' | 'tailwind' | 'json' | 'html' | 'react'
 export interface StyleCodeFormat {
   id: StyleCodeFormatId
   label: string
+  labelEn: string
   fileSuffix: string
   mime: string
   build: (style: DesignStyle) => string
 }
 
 export const styleCodeFormats: StyleCodeFormat[] = [
-  { id: 'css', label: 'CSS Variables', fileSuffix: 'tokens.css', mime: 'text/css;charset=utf-8', build: buildCssVariables },
-  { id: 'tailwind', label: 'Tailwind 配置', fileSuffix: 'tailwind.config.js', mime: 'text/javascript;charset=utf-8', build: buildTailwindConfig },
-  { id: 'json', label: 'JSON', fileSuffix: 'style.json', mime: 'application/json;charset=utf-8', build: buildStyleJson },
-  { id: 'html', label: 'Button HTML', fileSuffix: 'button.html', mime: 'text/html;charset=utf-8', build: buildButtonHtml },
-  { id: 'react', label: 'Button React', fileSuffix: 'button.tsx', mime: 'text/plain;charset=utf-8', build: buildButtonReact },
+  { id: 'css', label: 'CSS Variables', labelEn: 'CSS Variables', fileSuffix: 'tokens.css', mime: 'text/css;charset=utf-8', build: buildCssVariables },
+  { id: 'tailwind', label: 'Tailwind 配置', labelEn: 'Tailwind config', fileSuffix: 'tailwind.config.js', mime: 'text/javascript;charset=utf-8', build: buildTailwindConfig },
+  { id: 'json', label: 'JSON', labelEn: 'JSON', fileSuffix: 'style.json', mime: 'application/json;charset=utf-8', build: buildStyleJson },
+  { id: 'html', label: 'Button HTML', labelEn: 'Button HTML', fileSuffix: 'button.html', mime: 'text/html;charset=utf-8', build: buildButtonHtml },
+  { id: 'react', label: 'Button React', labelEn: 'Button React', fileSuffix: 'button.tsx', mime: 'text/plain;charset=utf-8', build: buildButtonReact },
 ]
 
 export function buildStyleCode(formatId: StyleCodeFormatId, style: DesignStyle): string {

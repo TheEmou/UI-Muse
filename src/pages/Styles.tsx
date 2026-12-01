@@ -2,16 +2,24 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Palette } from 'lucide-react'
 import { designStyles } from '@/data/styles'
 import { ComponentPreview } from '@/components/preview'
+import { useI18n } from '@/i18n'
+import { labelsFor } from '@/i18n/labels'
 
 export function StylesPage() {
+  const { t, lang } = useI18n()
+  const labels = labelsFor(lang)
+
   return (
     <div className="shell py-10">
       <div className="max-w-2xl">
         <p className="label-xs">Design Styles</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[34px]">{designStyles.length} 种设计语言</h1>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[34px]">
+          {t('styles.title', { n: designStyles.length })}
+        </h1>
         <p className="mt-3 text-[13.5px] leading-7 text-muted">
-          风格不是贴图皮肤，而是圆角、边框、投影、字体与留白共同形成的语法。这里用同一批组件，
-          展示 {designStyles.length} 种风格在细节决策上的差异，方便你在立项时快速选定方向。
+          {t('styles.desc1')}
+          {lang === 'en' ? ' ' : ''}
+          {t('styles.desc2', { n: designStyles.length })}
         </p>
       </div>
 
@@ -36,8 +44,8 @@ export function StylesPage() {
             <div className="p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-[16px] font-semibold text-ink">{style.name}</h2>
-                  <p className="mt-0.5 font-mono text-[11px] text-faint">{style.nameEn}</p>
+                  <h2 className="text-[16px] font-semibold text-ink">{lang === 'en' ? style.nameEn : style.name}</h2>
+                  <p className="mt-0.5 font-mono text-[11px] text-faint">{lang === 'en' ? style.name : style.nameEn}</p>
                 </div>
                 <span className="text-faint transition group-hover:translate-x-0.5 group-hover:text-accent">
                   <ArrowRight size={16} />
@@ -46,8 +54,14 @@ export function StylesPage() {
               <p className="mt-2.5 text-[12.5px] leading-6 text-muted">{style.description}</p>
 
               <div className="mt-4 flex flex-wrap gap-1.5">
-                <span className="chip">{style.category === 'system' ? '设计体系' : style.category === 'aesthetic' ? '视觉美学' : '产品调性'}</span>
-                <span className="chip">{style.accessibility}</span>
+                <span className="chip">
+                  {style.category === 'system'
+                    ? t('styles.categorySystem')
+                    : style.category === 'aesthetic'
+                      ? t('styles.categoryAesthetic')
+                      : t('styles.categoryTone')}
+                </span>
+                <span className="chip">{labels.accessibility[style.accessibility]}</span>
                 {style.features.slice(0, 2).map((feature) => (
                   <span key={feature} className="chip">
                     {feature}

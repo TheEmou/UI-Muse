@@ -3,6 +3,8 @@ import { ChevronRight, LayoutGrid } from 'lucide-react'
 import type { CategoryId } from '@/types'
 import { categories } from '@/data/categories'
 import { components } from '@/data/components'
+import { useI18n } from '@/i18n'
+import { labelsFor, pickName } from '@/i18n/labels'
 import { cn } from '@/lib/utils'
 
 interface CategoryTreeProps {
@@ -12,6 +14,8 @@ interface CategoryTreeProps {
 }
 
 export function CategoryTree({ activeCategory, activeSub, onSelect }: CategoryTreeProps) {
+  const { t, lang } = useI18n()
+  const labels = labelsFor(lang)
   const [expanded, setExpanded] = useState<CategoryId[]>(() =>
     activeCategory === 'all' ? ['general', 'form'] : [activeCategory],
   )
@@ -30,7 +34,7 @@ export function CategoryTree({ activeCategory, activeSub, onSelect }: CategoryTr
     setExpanded((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
 
   return (
-    <nav aria-label="组件分类" className="space-y-0.5">
+    <nav aria-label={t('ui.categoryNav')} className="space-y-0.5">
       <button
         onClick={() => onSelect('all')}
         className={cn(
@@ -41,7 +45,7 @@ export function CategoryTree({ activeCategory, activeSub, onSelect }: CategoryTr
         )}
       >
         <LayoutGrid size={14} />
-        <span className="flex-1 text-left">全部组件</span>
+        <span className="flex-1 text-left">{t('ui.allComponents')}</span>
         <span className="text-[10px] text-faint">{components.length}</span>
       </button>
 
@@ -66,12 +70,12 @@ export function CategoryTree({ activeCategory, activeSub, onSelect }: CategoryTr
                   isActive ? 'font-semibold text-accent' : 'text-muted',
                 )}
               >
-                <span className="flex-1 text-left">{category.name}</span>
+                <span className="flex-1 text-left">{labels.category[category.id] ?? category.name}</span>
                 <span className="text-[10px] text-faint">{counts.byCategory[category.id] ?? 0}</span>
               </button>
               <button
                 onClick={() => toggle(category.id)}
-                aria-label={isOpen ? '收起子分类' : '展开子分类'}
+                aria-label={isOpen ? t('ui.collapse') : t('ui.expand')}
                 className="flex h-6 w-6 items-center justify-center rounded text-faint transition hover:text-ink"
               >
                 <ChevronRight size={13} className={cn('transition-transform', isOpen && 'rotate-90')} />
@@ -94,7 +98,7 @@ export function CategoryTree({ activeCategory, activeSub, onSelect }: CategoryTr
                         : 'text-faint hover:text-ink',
                     )}
                   >
-                    <span className="flex-1">{child.name}</span>
+                    <span className="flex-1">{pickName(lang, child)}</span>
                     <span className="text-[9px] opacity-70">{counts.bySub[child.id] ?? 0}</span>
                   </button>
                 ))}

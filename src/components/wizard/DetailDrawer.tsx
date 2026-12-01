@@ -1,14 +1,15 @@
 import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, X } from 'lucide-react'
-import { variantFamilyLabels } from '@/types'
 import { componentMap, namingOf } from '@/data/components'
 import { variantMap, variantsOf } from '@/data/variants'
-import { interactionCategoryLabels, interactionMap, interactionsForComponent } from '@/data/interactions'
+import { interactionMap, interactionsForComponent } from '@/data/interactions'
 import { pagePatternMap } from '@/data/patterns'
-import { categoryMap, complexityLabels, platformLabels } from '@/data/categories'
+import { categoryMap } from '@/data/categories'
 import { PreviewThumb } from '@/components/preview/PreviewThumb'
 import { InteractionDemo } from '@/components/preview/InteractionDemo'
+import { useI18n } from '@/i18n'
+import { labelsFor, pickName } from '@/i18n/labels'
 import type { PreviewDevice } from '@/components/preview/device'
 import type { FocusItem } from './types'
 
@@ -66,6 +67,8 @@ const Chips = ({ items, tone = 'line' }: { items: string[]; tone?: 'line' | 'acc
 /** 右侧「完整说明」抽屉：不离开向导，已选状态不丢 */
 export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: DetailDrawerProps) {
   const open = Boolean(item)
+  const { t, lang } = useI18n()
+  const labels = labelsFor(lang)
 
   useEffect(() => {
     if (!open) return
@@ -90,38 +93,44 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
       const variants = variantsOf(component.id)
       const related = interactionsForComponent(component.id)
       const naming = namingOf(component).filter((row) => row.status !== 'unknown').slice(0, 6)
+      const subCategory = categoryMap[component.category]?.children.find((c) => c.id === component.subCategory)
       return {
-        kindLabel: '组件',
+        kindLabel: t('drawer.kindComponent'),
         title: component.name,
-        subtitle: `${component.nameCn} · ${categoryMap[component.category]?.name ?? component.category}`,
+        subtitle: `${lang === 'en' ? component.name : component.nameCn} · ${
+          labels.category[component.category] ?? component.category
+        }`,
         preview: <PreviewThumb kind="component" id={component.id} styleId={styleId} device={device} />,
         href: `/component/${component.id}`,
         body: (
           <>
-            <Section title="用途">
+            <Section title={t('drawer.secPurpose')}>
               <p className="text-[11.5px] leading-5 text-muted">{component.description}</p>
             </Section>
-            <Section title="关键属性">
-              <Field label="所属分类" value={categoryMap[component.category]?.name ?? '—'} />
+            <Section title={t('drawer.secKeyProps')}>
+              <Field label={t('drawer.fieldCategory')} value={labels.category[component.category] ?? '—'} />
               <Field
-                label="二级分类"
-                value={categoryMap[component.category]?.children.find((c) => c.id === component.subCategory)?.name ?? '通用'}
+                label={t('drawer.fieldSubCategory')}
+                value={subCategory ? pickName(lang, subCategory) : t('detail.general')}
               />
-              <Field label="组件层级" value={complexityLabels[component.complexity]} />
-              <Field label="适用平台" value={component.platforms.map((p) => platformLabels[p]).join(' / ')} />
-              <Field label="别名（不要使用）" value={component.aliases.join(' · ') || '—'} />
+              <Field label={t('drawer.fieldLevel')} value={labels.complexity[component.complexity]} />
+              <Field
+                label={t('drawer.fieldPlatforms')}
+                value={component.platforms.map((p) => labels.platform[p]).join(' / ')}
+              />
+              <Field label={t('drawer.fieldAliases')} value={component.aliases.join(' · ') || '—'} />
             </Section>
             {component.useCases.length > 0 && (
-              <Section title="使用场景">
+              <Section title={t('drawer.secUseCases')}>
                 <Lines items={component.useCases} />
               </Section>
             )}
             {component.anatomy?.length ? (
-              <Section title="结构拆解">
+              <Section title={t('drawer.secAnatomy')}>
                 <Chips items={component.anatomy} />
               </Section>
             ) : null}
-            <Section title={`形态变体（${variants.length}）`}>
+            <Section title={t('drawer.secShapeVariants', { n: variants.length })}>
               {variants.length ? (
                 <div className="flex flex-wrap gap-1">
                   {variants.map((variant) => (
@@ -131,15 +140,15 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
                       onClick={() => onOpenDetail({ kind: 'variant', id: variant.id, componentId: component.id })}
                       className="rounded border border-line px-1.5 py-0.5 text-[10px] text-muted transition hover:border-accent/40 hover:text-accent"
                     >
-                      {variant.name}
+                      {pickName(lang, variant)}
                     </button>
                   ))}
                 </div>
               ) : (
-                <p className="text-[10.5px] text-faint">暂无形态变体，按默认做法实现。</p>
+                <p className="text-[10.5px] text-faint">{t('drawer.noVariants')}</p>
               )}
             </Section>
-            <Section title={`常见交互（${related.length}）`}>
+            <Section title={t('drawer.secInteractions', { n: related.length })}>
               {related.length ? (
                 <div className="flex flex-wrap gap-1">
                   {related.map((action) => (
@@ -149,25 +158,25 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
                       onClick={() => onOpenDetail({ kind: 'interaction', id: action.id })}
                       className="rounded border border-line px-1.5 py-0.5 text-[10px] text-muted transition hover:border-accent/40 hover:text-accent"
                     >
-                      {action.name}
+                      {pickName(lang, action)}
                     </button>
                   ))}
                 </div>
               ) : (
-                <p className="text-[10.5px] text-faint">该组件没有专属交互，可在其它可用交互里挑。</p>
+                <p className="text-[10.5px] text-faint">{t('drawer.noInteractions')}</p>
               )}
             </Section>
             {naming.length > 0 && (
-              <Section title="命名对照">
+              <Section title={t('drawer.secNaming')}>
                 {naming.map((row) => (
                   <div key={row.id} className="flex items-center justify-between gap-2 py-0.5">
                     <span className="text-[10.5px] text-faint">{row.label}</span>
                     <span className="flex items-center gap-1.5">
                       <code className="font-mono text-[11px] text-ink">{row.value}</code>
                       {row.absent ? (
-                        <span className="text-[9px] text-faint">无对应</span>
+                        <span className="text-[9px] text-faint">{t('drawer.absent')}</span>
                       ) : row.differs ? (
-                        <span className="text-[9px] text-amber-600 dark:text-amber-400">差异</span>
+                        <span className="text-[9px] text-amber-600 dark:text-amber-400">{t('drawer.differs')}</span>
                       ) : null}
                     </span>
                   </div>
@@ -184,41 +193,48 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
       if (!target) return null
       const component = componentMap[target.componentId]
       return {
-        kindLabel: `形态变体 · ${variantFamilyLabels[target.family].name}`,
-        title: target.name,
-        subtitle: `${component?.name ?? target.componentId} · ${target.nameEn}`,
+        kindLabel: `${t('drawer.kindVariant')} · ${labels.family[target.family]}`,
+        title: pickName(lang, target),
+        subtitle: `${component?.name ?? target.componentId} · ${lang === 'en' ? target.name : target.nameEn}`,
         preview: <PreviewThumb kind="variant" id={target.id} styleId={styleId} device={device} />,
         href: `/variants?variant=${target.id}`,
         body: (
           <>
-            <Section title="形态">
+            <Section title={t('drawer.secShape')}>
               <p className="text-[11.5px] leading-5 text-muted">{target.summary}</p>
             </Section>
-            <Section title="关键属性">
-              <Field label="变体家族" value={`${variantFamilyLabels[target.family].name}（${variantFamilyLabels[target.family].nameEn}）`} />
-              <Field label="所属组件" value={component?.name ?? target.componentId} />
-              <Field label="适用平台" value={target.platforms.map((p) => platformLabels[p]).join(' / ')} />
-              <Field label="是否带动效" value={target.animated ? '是，切到该变体会播放演示' : '否'} />
+            <Section title={t('drawer.secKeyProps')}>
+              <Field
+                label={t('drawer.fieldFamily')}
+                value={`${labels.family[target.family]}（${target.family}）`}
+              />
+              <Field label={t('drawer.fieldComponent')} value={component?.name ?? target.componentId} />
+              <Field
+                label={t('drawer.fieldPlatforms')}
+                value={target.platforms.map((p) => labels.platform[p]).join(' / ')}
+              />
+              <Field
+                label={t('drawer.fieldAnimated')}
+                value={target.animated ? t('drawer.animatedYes') : t('drawer.no')}
+              />
             </Section>
-            <Section title="特征">
+            <Section title={t('drawer.secFeatures')}>
               <Lines items={target.features} />
             </Section>
-            <Section title="行为">
+            <Section title={t('drawer.secBehavior')}>
               <Lines items={target.behaviors} />
             </Section>
             {target.interactionId && interactionMap[target.interactionId] && (
-              <Section title="关联交互">
+              <Section title={t('drawer.secRelated')}>
                 <button
                   type="button"
                   onClick={() => onOpenDetail({ kind: 'interaction', id: target.interactionId as string })}
                   className="inline-flex items-center gap-1 rounded border border-accent/30 bg-accent-soft/40 px-2 py-1 text-[11px] text-accent transition hover:bg-accent-soft"
                 >
-                  {interactionMap[target.interactionId].name}
+                  {pickName(lang, interactionMap[target.interactionId])}
                   <ArrowUpRight size={10} />
                 </button>
-                <p className="mt-1.5 text-[10.5px] leading-4 text-faint">
-                  选中这个变体时会自动带入该交互，还可以继续叠加别的交互。
-                </p>
+                <p className="mt-1.5 text-[10.5px] leading-4 text-faint">{t('drawer.variantAuto')}</p>
               </Section>
             )}
           </>
@@ -230,39 +246,40 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
       const action = interactionMap[item.id]
       if (!action) return null
       return {
-        kindLabel: `交互模式 · ${interactionCategoryLabels[action.category]}`,
-        title: action.name,
-        subtitle: action.nameEn,
+        kindLabel: `${t('drawer.kindInteraction')} · ${labels.interactionCategory[action.category]}`,
+        title: pickName(lang, action),
+        subtitle: lang === 'en' ? action.name : action.nameEn,
         preview: <InteractionDemo id={action.id} styleId={styleId} device={device} />,
         href: `/interactions?interaction=${action.id}`,
         body: (
           <>
-            <Section title="触发与反馈">
+            <Section title={t('drawer.secTrigger')}>
               <p className="text-[11.5px] leading-5 text-muted">
-                <span className="text-faint">触发 · </span>
+                <span className="text-faint">{t('drawer.trigger')}</span>
                 {action.trigger}
               </p>
               <p className="mt-1 text-[11.5px] leading-5 text-muted">
-                <span className="text-faint">反馈 · </span>
+                <span className="text-faint">{t('drawer.feedback')}</span>
                 {action.behavior}
               </p>
               <p className="mt-1 text-[11.5px] leading-5 text-muted">
-                <span className="text-faint">参数 · </span>
+                <span className="text-faint">{t('drawer.params')}</span>
                 {action.params}
               </p>
             </Section>
-            <Section title="适用 / 避免">
+            <Section title={t('drawer.secBestAvoid')}>
               <Lines items={action.bestFor} />
               <p className="mt-1.5 rounded-lg border border-dashed border-line px-2 py-1.5 text-[10.5px] leading-4 text-faint">
-                避免：{action.avoid}
+                {t('drawer.avoid')}
+                {action.avoid}
               </p>
             </Section>
-            <Section title="退出与无障碍">
-              <Field label="取消方式" value={action.cancellation} />
-              <Field label="键盘替代" value={action.keyboardAlternative} />
-              <Field label="减弱动效" value={action.reducedMotion} />
+            <Section title={t('drawer.secExit')}>
+              <Field label={t('drawer.fieldCancel')} value={action.cancellation} />
+              <Field label={t('drawer.fieldKeyboard')} value={action.keyboardAlternative} />
+              <Field label={t('drawer.fieldReduced')} value={action.reducedMotion} />
             </Section>
-            <Section title="可以在哪些组件上用">
+            <Section title={t('drawer.secUsableOn')}>
               <Chips items={action.relatedComponentIds.map((id) => componentMap[id]?.name ?? id)} />
             </Section>
           </>
@@ -273,20 +290,20 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
     const page = pagePatternMap[item.id]
     if (!page) return null
     return {
-      kindLabel: '页面范式',
-      title: page.name,
-      subtitle: page.nameEn,
+      kindLabel: t('drawer.kindPattern'),
+      title: pickName(lang, page),
+      subtitle: lang === 'en' ? page.name : page.nameEn,
       preview: <PreviewThumb kind="pattern" id={page.id} styleId={styleId} device={device} />,
       href: `/patterns?pattern=${page.id}`,
       body: (
         <>
-          <Section title="页面职责">
+          <Section title={t('drawer.secPageDuty')}>
             <p className="text-[11.5px] leading-5 text-muted">{page.summary}</p>
           </Section>
-          <Section title="布局结构">
+          <Section title={t('drawer.secLayout')}>
             <p className="text-[11.5px] leading-5 text-muted">{page.layout}</p>
           </Section>
-          <Section title={`典型组件（${page.componentIds.length}）`}>
+          <Section title={t('drawer.secTypical', { n: page.componentIds.length })}>
             <div className="flex flex-wrap gap-1">
               {page.componentIds.map((id) => {
                 const component = componentMap[id]
@@ -304,16 +321,17 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
               })}
             </div>
           </Section>
-          <Section title="适用 / 避免">
+          <Section title={t('drawer.secBestAvoid')}>
             <Chips items={page.bestFor} />
             <p className="mt-1.5 rounded-lg border border-dashed border-line px-2 py-1.5 text-[10.5px] leading-4 text-faint">
-              避免：{page.avoid}
+              {t('drawer.avoid')}
+              {page.avoid}
             </p>
           </Section>
         </>
       ),
     }
-  }, [item, styleId, device, onOpenDetail])
+  }, [item, styleId, device, onOpenDetail, t, lang, labels])
 
   if (!item || !content) return null
   const previewHeight =
@@ -323,14 +341,14 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
     <div className="fixed inset-0 z-50 flex justify-end">
       <button
         type="button"
-        aria-label="关闭完整说明"
+        aria-label={t('drawer.closeAria')}
         onClick={onClose}
         className="absolute inset-0 cursor-default bg-black/35 backdrop-blur-[1px]"
       />
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label={`${content.title} 完整说明`}
+        aria-label={t('drawer.ariaLabel', { name: content.title })}
         className="relative flex h-full w-full max-w-[440px] flex-col border-l border-line bg-canvas shadow-2xl"
       >
         <header className="flex items-start gap-2 border-b border-line px-4 py-3">
@@ -344,7 +362,7 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
           <button
             type="button"
             onClick={onClose}
-            aria-label="关闭"
+            aria-label={t('drawer.close')}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-muted transition hover:text-ink"
           >
             <X size={14} />
@@ -363,7 +381,7 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-[11px] text-faint transition hover:text-accent"
             >
-              在新标签打开详情页（不影响当前选择） <ArrowUpRight size={10} />
+              {t('drawer.openDetail')} <ArrowUpRight size={10} />
             </Link>
           </div>
         </div>

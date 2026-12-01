@@ -5,30 +5,36 @@ import { Footer } from './Footer'
 import { RecipeBar } from '@/components/ui/RecipeBar'
 import { componentMap } from '@/data/components'
 import { getStyle } from '@/data/styles'
+import { useI18n } from '@/i18n'
+import { pickName } from '@/i18n/labels'
+import type { Lang } from '@/i18n'
 
-const pageTitles: Record<string, string> = {
-  '/': '探索',
-  '/components': '组件库',
-  '/variants': '形态变体库',
-  '/interactions': '交互模式库',
-  '/states': '组件状态矩阵',
-  '/patterns': '页面范式',
-  '/guidelines': '避坑与无障碍指南',
-  '/recipe': '我的配方',
-  '/wizard': '定调向导',
-  '/styles': '设计风格',
-  '/naming': '命名对照',
-  '/favorites': '我的收藏',
+const pageTitleKeys: Record<string, string> = {
+  '/': 'meta.explore',
+  '/components': 'meta.components',
+  '/variants': 'meta.variants',
+  '/interactions': 'meta.interactions',
+  '/states': 'meta.states',
+  '/patterns': 'meta.patterns',
+  '/guidelines': 'meta.guidelines',
+  '/recipe': 'meta.recipe',
+  '/wizard': 'meta.wizard',
+  '/styles': 'meta.styles',
+  '/naming': 'meta.naming',
+  '/favorites': 'meta.favorites',
 }
 
-const metadataFor = (pathname: string) => {
+const metadataFor = (pathname: string, lang: Lang, t: (key: string, vars?: Record<string, string | number>) => string) => {
   const componentMatch = pathname.match(/^\/component\/([^/]+)$/)
   if (componentMatch) {
     const component = componentMap[componentMatch[1]]
     if (component) {
       return {
-        title: `${component.name} ${component.nameCn} · 组件参考`,
-        description: `${component.description} 查看 ${component.name} 的命名、风格、形态变体与相关交互。`,
+        title: t('meta.componentTitle', {
+          name: component.name,
+          cn: component.nameCn,
+        }).trim(),
+        description: t('meta.componentDesc', { name: component.name, desc: component.description }),
       }
     }
   }
@@ -36,27 +42,32 @@ const metadataFor = (pathname: string) => {
   if (styleMatch) {
     const style = getStyle(styleMatch[1])
     if (style.id === styleMatch[1]) {
-      return { title: `${style.name} · 设计风格`, description: style.description }
+      return {
+        title: t('meta.styleTitle', { name: pickName(lang, style) }),
+        description: style.description,
+      }
     }
   }
-  const title = pageTitles[pathname] ?? '页面未找到'
+  const titleKey = pageTitleKeys[pathname]
+  const title = titleKey ? t(titleKey) : t('meta.notFound')
   return {
-    title: `${title} · UI Muse`,
-    description: `UI Muse ${title}：组件命名、形态变体、交互参数与设计风格参考。`,
+    title: t('meta.siteTitle', { title }),
+    description: t('meta.siteDesc', { title }),
   }
 }
 
 export function AppLayout() {
   const { pathname } = useLocation()
+  const { t, lang } = useI18n()
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
-    const metadata = metadataFor(pathname)
+    const metadata = metadataFor(pathname, lang, t)
     document.title = metadata.title
     document.querySelector('meta[name="description"]')?.setAttribute('content', metadata.description)
     document.querySelector('meta[property="og:title"]')?.setAttribute('content', metadata.title)
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', metadata.description)
-  }, [pathname])
+  }, [pathname, lang, t])
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -64,7 +75,7 @@ export function AppLayout() {
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:text-white"
       >
-        跳到主要内容
+        {t('meta.skipToMain')}
       </a>
       <Header />
       <main id="main" className="flex-1">

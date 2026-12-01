@@ -1,12 +1,14 @@
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowRight, Layers, X } from 'lucide-react'
 import { recipeCount, useAppStore } from '@/store/useAppStore'
+import { useI18n } from '@/i18n'
 
 /** 底部悬浮的配方栏：任意页面选择后出现 */
 export function RecipeBar() {
   const recipe = useAppStore((s) => s.recipe)
   const clearRecipe = useAppStore((s) => s.clearRecipe)
   const location = useLocation()
+  const { t } = useI18n()
   const count = recipeCount(recipe)
 
   if (count === 0 || location.pathname === '/recipe') return null
@@ -18,18 +20,18 @@ export function RecipeBar() {
           <Layers size={13} />
         </span>
         <span className="text-[12px] font-medium text-ink">
-          配方 <span className="font-mono text-accent">{count}</span> 项
+          {t('ui.recipe')} <span className="font-mono text-accent">{count}</span>
         </span>
-        <span className="hidden text-[11px] text-faint sm:inline">风格 · 组件 · 变体 · 交互</span>
+        <span className="hidden text-[11px] text-faint sm:inline">{t('ui.recipeKinds')}</span>
         <Link
           to="/recipe"
           className="ml-1 inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-[12px] font-semibold text-white transition hover:opacity-90"
         >
-          生成提示词 <ArrowRight size={12} />
+          {t('ui.makePrompt')} <ArrowRight size={12} />
         </Link>
         <button
           onClick={clearRecipe}
-          aria-label="清空配方"
+          aria-label={t('ui.clearRecipe')}
           className="flex h-7 w-7 items-center justify-center rounded-full text-faint transition hover:text-ink"
         >
           <X size={13} />

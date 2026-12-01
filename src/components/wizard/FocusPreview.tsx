@@ -1,12 +1,13 @@
 import { ArrowRight, MousePointerClick } from 'lucide-react'
-import { variantFamilyLabels } from '@/types'
 import { componentMap } from '@/data/components'
-import { categoryMap } from '@/data/categories'
 import { pagePatternMap } from '@/data/patterns'
 import { variantMap } from '@/data/variants'
 import { interactionMap } from '@/data/interactions'
 import { PreviewThumb } from '@/components/preview/PreviewThumb'
 import { InteractionDemo } from '@/components/preview/InteractionDemo'
+import { useI18n } from '@/i18n'
+import { labelsFor, pickName } from '@/i18n/labels'
+import type { Lang } from '@/i18n'
 import type { PreviewDevice } from '@/components/preview/device'
 import type { FocusItem } from './types'
 
@@ -26,17 +27,20 @@ interface Resolved {
   lines: string[]
 }
 
-const resolve = (focus: FocusItem): Resolved | null => {
+type TFn = ReturnType<typeof useI18n>['t']
+
+const resolve = (focus: FocusItem, lang: Lang, t: TFn): Resolved | null => {
+  const labels = labelsFor(lang)
   if (focus.kind === 'page') {
     const page = pagePatternMap[focus.id]
     if (!page) return null
     return {
-      kindLabel: '页面范式',
+      kindLabel: t('drawer.kindPattern'),
       thumbKind: 'pattern',
       id: page.id,
-      title: page.name,
-      subtitle: page.nameEn,
-      lines: [page.summary, `布局：${page.layout}`],
+      title: pickName(lang, page),
+      subtitle: lang === 'en' ? page.name : page.nameEn,
+      lines: [page.summary, `${t('focus.layout')}${page.layout}`],
     }
   }
 
@@ -44,12 +48,17 @@ const resolve = (focus: FocusItem): Resolved | null => {
     const component = componentMap[focus.id]
     if (!component) return null
     return {
-      kindLabel: '组件',
+      kindLabel: t('drawer.kindComponent'),
       thumbKind: 'component',
       id: component.id,
       title: component.name,
-      subtitle: `${component.nameCn} · ${categoryMap[component.category]?.name ?? component.category}`,
-      lines: [component.description, component.anatomy?.length ? `结构：${component.anatomy.slice(0, 4).join(' / ')}` : ''],
+      subtitle: `${lang === 'en' ? component.name : component.nameCn} · ${
+        labels.category[component.category] ?? component.category
+      }`,
+      lines: [
+        component.description,
+        component.anatomy?.length ? `${t('focus.anatomy')}${component.anatomy.slice(0, 4).join(' / ')}` : '',
+      ],
     }
   }
 
@@ -58,30 +67,35 @@ const resolve = (focus: FocusItem): Resolved | null => {
     if (!variant) return null
     const component = componentMap[variant.componentId]
     return {
-      kindLabel: `形态变体 · ${variantFamilyLabels[variant.family].name}`,
+      kindLabel: `${t('drawer.kindVariant')} · ${labels.family[variant.family]}`,
       thumbKind: 'variant',
       id: variant.id,
-      title: `${component?.name ?? variant.componentId} · ${variant.name}`,
-      subtitle: variant.nameEn,
-      lines: [variant.summary, `特征：${variant.features.slice(0, 3).join('；')}`],
+      title: `${component?.name ?? variant.componentId} · ${pickName(lang, variant)}`,
+      subtitle: lang === 'en' ? variant.name : variant.nameEn,
+      lines: [variant.summary, `${t('focus.features')}${variant.features.slice(0, 3).join(lang === 'en' ? ' / ' : '；')}`],
     }
   }
 
   const interaction = interactionMap[focus.id]
   if (!interaction) return null
   return {
-    kindLabel: '交互模式',
+    kindLabel: t('drawer.kindInteraction'),
     thumbKind: 'interaction',
     id: interaction.id,
-    title: interaction.name,
-    subtitle: interaction.nameEn,
-    lines: [`触发：${interaction.trigger}`, `反馈：${interaction.behavior}`, `参数：${interaction.params}`],
+    title: pickName(lang, interaction),
+    subtitle: lang === 'en' ? interaction.name : interaction.nameEn,
+    lines: [
+      `${t('focus.trigger')}${interaction.trigger}`,
+      `${t('focus.feedback')}${interaction.behavior}`,
+      `${t('focus.params')}${interaction.params}`,
+    ],
   }
 }
 
 /** 桌面端右侧焦点面板：把当前 hover / 聚焦项放大到接近 1:1，动效在这里播放 */
 export function FocusPreview({ focus, styleId, device = 'desktop', onOpenDetail }: FocusPreviewProps) {
-  const target = focus ? resolve(focus) : null
+  const { t, lang } = useI18n()
+  const target = focus ? resolve(focus, lang, t) : null
   const box = device === 'mobile' ? 'h-[220px]' : 'h-[172px]'
 
   return (
@@ -97,9 +111,9 @@ export function FocusPreview({ focus, styleId, device = 'desktop', onOpenDetail 
           <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center">
             <MousePointerClick size={16} className="text-faint" />
             <p className="text-[11px] leading-4 text-faint">
-              把鼠标移到左侧选项上，
+              {t('focus.emptyLine1')}
               <br />
-              这里会放大显示它的样子。
+              {t('focus.emptyLine2')}
             </p>
           </div>
         )}
@@ -122,13 +136,11 @@ export function FocusPreview({ focus, styleId, device = 'desktop', onOpenDetail 
             onClick={() => focus && onOpenDetail(focus)}
             className="mt-2 inline-flex items-center gap-1 text-[10.5px] text-accent/90 transition hover:text-accent"
           >
-            完整说明 <ArrowRight size={9} />
+            {t('focus.detail')} <ArrowRight size={9} />
           </button>
         </div>
       ) : (
-        <p className="mt-2 px-0.5 text-[10px] leading-4 text-faint">
-          预览跟随已选主风格；交错对比时不必来回跳页。
-        </p>
+        <p className="mt-2 px-0.5 text-[10px] leading-4 text-faint">{t('focus.footer')}</p>
       )}
     </div>
   )

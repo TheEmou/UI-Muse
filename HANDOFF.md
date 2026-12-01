@@ -66,13 +66,13 @@ UI Muse 是面向前端开发者与设计师的**组件可视化参考站**，�
 
 ```text
 src/
-├─ data/                组件、变体、交互、风格、状态、页面、指南
+├─ data/                组件、变体、交互、风格、配色组、状态、页面、指南
 ├─ pages/               路由页面
 ├─ components/
 │  ├─ layout/           Header、Footer、SearchBox、AppLayout
 │  ├─ preview/          分类异步预览注册表与交互动效控制器
 │  └─ ui/               卡片、筛选、配方与复制控件
-├─ i18n/                中英文案树与 I18nProvider
+├─ i18n/                中英文案树（messages / pages / labels）与 I18nProvider
 ├─ lib/                 提示词、代码导出、工具函数
 ├─ store/               主题、收藏与配方持久化
 └─ types/               内容类型与分类
@@ -106,6 +106,15 @@ scripts/
 - CSS Variables、Tailwind、JSON、Button HTML、Button React 导出。
 
 新增风格时不要单独在 CSS 中复制一套核心颜色和圆角。
+
+### 6.3.1 配色组
+
+- `StylePalette`（`src/types/index.ts`）只覆盖 `primary / primarySoft / onPrimary / buttonBg` 四个强调色，圆角、描边、投影、字阶仍由风格决定。
+- `src/data/stylePalettes.ts` 为 15 个风格各写 2–4 组配色，导出 `stylePalettes` 与 `palettesOf(styleId)`。
+- `getStyle(id, paletteId?)` 命中配色时合并令牌并重算 `colorPalette`；`getPalette(styleId, paletteId)` 取名称与说明。
+- `src/components/preview/palette.tsx` 的 `PaletteProvider` / `usePaletteId` 用 context 下发选择，`PreviewThumb`、`InteractionDemo` 自动兜底读取，新预览组件不必逐层传 `paletteId`。
+- 配方用 `RecipeState.paletteId` 持久化；`styleIds` 仍是数组仅为兼容旧 `localStorage`，实际只有一个元素。
+
 
 ### 6.4 配方
 
@@ -167,8 +176,9 @@ npm run check      # 类型检查 + 内容校验 + 构建
 ### 新增风格
 
 1. 在 `src/data/styles.ts` 追加完整风格对象和 22 个 token。
-2. 不需要逐个组件添加风格记录。
-3. 运行 `npm test` 确认派生配色、预览和代码导出一致。
+2. 在 `src/data/stylePalettes.ts` 补 2–4 组配色（可先留空，界面会显示「这个风格以单色骨架为主」）。
+3. 不需要逐个组件添加风格记录。
+4. 运行 `npm test` 确认派生配色、预览和代码导出一致。
 
 ### 新增状态、页面或指南
 
@@ -239,13 +249,16 @@ git push origin master
 
 ## 13. 最近主要变更
 
+- 定调向导第 3 步改为**单选一种风格**：旧「最多选 2 个」规则作废。选中后在该风格**卡片内部底部**展开这一风格的配色行（默认 + 2–4 组），换色只换强调色。
+- 新增配色层：`src/data/stylePalettes.ts`（15 风格 × 2–4 组）、`src/components/preview/palette.tsx`（`PaletteProvider` / `usePaletteId`）、`getStyle(id, paletteId?)` 与 `getPalette`；预览、提示词（`styleSection` 增「强调配色 + 换色范围」）、配方（`paletteId`）三处贯通。
+- 中英覆盖扩到全站：新增 `src/i18n/pages.ts`（页面与抽屉文案，13 组 + `ui` / `common` / `meta` / `focus` / `drawer` / `componentStep` / `promptStep`）与 `src/i18n/labels.ts`（数据枚举中英映射 + `pickName`）；组件详情、风格详情、完整说明抽屉、向导组件步与焦点面板、AppLayout 元信息一并改完。
 - 定调向导补齐预览：五步（选端 → 选页面 → 定风格 → 配组件 → 生成提示词），端必选 Web / 移动端；页面、组件、变体、交互四类选项都带缩略图，新增 `PreviewFrame.fit`、`PreviewThumb`、`OptionTile`，第 4 步为「选项 + 右侧焦点面板」（窄屏改为展开行内预览），第 5 步增加已选清单回看；交互支持多选叠加；「完整说明」改为右侧抽屉（`DetailDrawer`），不再离页导致已选丢失。
 - 移动端预览改为真实布局：新增 `preview/patternsMobile.tsx`（9 个页面范式的手机排布，设置页为分组折叠而非左栏）与 `preview/componentsMobile.tsx`（Select / Dropdown / Modal / Steps / DatePicker / Cascader / Tree / Menu / Collapse / UserCenter / Card / Drawer / TimePicker / List），`PreviewDevice` 由 `RegistryPreview` 按端选注册表，缺条目时回落桌面骨架；窄屏页面卡左上角另有 ⓘ 直达说明抽屉；
 - 风格预览改为整页：`preview/stylePage.tsx` 画一个迷你工作台页面（桌面带侧栏、移动端带底部标签栏），在各风格令牌下重绘，替代原来的单个 Button；
 - 页面选择可跳过：不选页面也能继续，第 4 步给空态说明，提示词退化为「端 + 风格 + 变体 + 交互」；
 - 修掉移动端 Modal / Drawer 预览被裁切的问题（无高度容器里的 `absolute inset-0` 遮罩把弹层切掉一半，现改为固定 148px 屏高 + 整屏遮罩）；同时修掉 5 个页面范式预览超出 164px 帧高被裁切的问题，以及 `/variants` 在 <1024px 时网格轨道被横向卡片行撑开导致的整页横向滚动（`grid-cols-1` + `min-w-0`）。
 - 向导底部导航改为吸底：`sticky bottom-0` + 背景模糊，长页面滚动时「上一步 / 下一步」始终可点。注意 Tailwind 的 `bg-canvas/92` 不会生成（92 不在默认透明度刻度里），这里用内联 `rgb(var(--c-canvas) / .92)`。
-- 新增中英多语言：`src/i18n/`（`I18nProvider` + `messages.ts` 双语文案树），右上角切换、存 `localStorage`、同步 `<html lang>`；当前覆盖全站界面与向导，内容库正文仍是中文，英文界面并排显示 `nameEn`。
+- 新增中英多语言：`src/i18n/`（`I18nProvider` + `messages.ts` 界面壳与向导、`pages.ts` 全站页面、`labels.ts` 枚举映射），右上角切换、存 `localStorage`、同步 `<html lang>`；覆盖全站界面，内容库正文仍是中文，英文界面并排显示 `nameEn`。
 - 新增 MIT 许可证（`LICENSE` + `package.json` 的 `license` 字段）与英文 README（`README.en.md`），两份 README 互相链接并都带许可说明。
 - `3d912de`：完成内容体系扩展，新增状态矩阵、页面范式、指南、统一风格令牌、代码导出、搜索深链、SEO、拆包和内容校验。
 - `fcd301c`：默认主题改为亮色，保留用户手动切换后的持久化选择。
