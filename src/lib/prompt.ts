@@ -87,29 +87,45 @@ const variantSection = (ids: string[]) => {
   return ['## 4. 形态变体', '', '> 变体 = 同一组件的不同做法（形态 + 交互），不是换配色。', '', ...blocks].join('\n')
 }
 
+const pickRows = (pick: PageSelection) =>
+  pick.componentIds
+    .map((id) => componentMap[id])
+    .filter(Boolean)
+    .map((component) => {
+      const category = categoryMap[component.category]?.name ?? component.category
+      const variant = variantMap[pick.variants[component.id]]
+      const actions = (pick.interactions[component.id] ?? [])
+        .map((id) => interactionMap[id]?.name)
+        .filter(Boolean)
+      return `| \`${component.name}\` | ${component.nameCn} | ${category} | ${variant?.name ?? '—'} | ${actions.length ? actions.join(' + ') : '—'} |`
+    })
+
+const PAGE_TABLE_HEAD = ['| 组件 | 中文 | 分类 | 变体 | 交互 |', '| --- | --- | --- | --- | --- |']
+
 const pageSection = (pages: PageSelection[]) => {
+  let hasPattern = false
   const blocks = pages
     .map((pick, index) => {
+      const rows = pickRows(pick)
       const pattern = pagePatternMap[pick.pageId]
-      if (!pattern) return ''
-      const rows = pick.componentIds
-        .map((id) => componentMap[id])
-        .filter(Boolean)
-        .map((component) => {
-          const category = categoryMap[component.category]?.name ?? component.category
-          const variant = variantMap[pick.variants[component.id]]
-          const actions = (pick.interactions[component.id] ?? [])
-            .map((id) => interactionMap[id]?.name)
-            .filter(Boolean)
-          return `| \`${component.name}\` | ${component.nameCn} | ${category} | ${variant?.name ?? '—'} | ${actions.length ? actions.join(' + ') : '—'} |`
-        })
+      if (!pattern) {
+        // 没选页面范式：这一页按「当前页面」写，不预设骨架
+        return [
+          `### 3.${index + 1} 当前页面（自定义配置）`,
+          '- 页面来源：本次没有指定页面范式，按自定义页面处理，不套用任何既定页面骨架。',
+          '- 布局结构：由需求决定；下面这些组件就是这个页面要用的组成部分，按你描述的层级与顺序组织即可。',
+          ...(rows.length ? ['', ...PAGE_TABLE_HEAD, ...rows] : ['- 暂未指定组件，按需求自行选用。']),
+          '',
+        ].join('\n')
+      }
+      hasPattern = true
       return [
         `### 3.${index + 1} ${pattern.name}（${pattern.nameEn}）`,
         `- 页面职责：${pattern.summary}`,
         `- 布局结构：${pattern.layout}`,
         `- 避免：${pattern.avoid}`,
         ...(rows.length
-          ? ['', '| 组件 | 中文 | 分类 | 变体 | 交互 |', '| --- | --- | --- | --- | --- |', ...rows]
+          ? ['', ...PAGE_TABLE_HEAD, ...rows]
           : ['- 该页面暂未指定组件，按页面职责自行选用。']),
         '',
       ].join('\n')
@@ -119,7 +135,14 @@ const pageSection = (pages: PageSelection[]) => {
   return [
     '## 3. 页面与组件',
     '',
-    '> 按页面组织：每个页面先给布局骨架，表格里是该页面要用的组件、所属分类，以及它在**这个页面**上采用的变体与交互（规范见第 4、5 节）。',
+    ...(hasPattern
+      ? [
+          '> 按页面组织：每个页面先给布局骨架，表格里是该页面要用的组件、所属分类，以及它在**这个页面**上采用的变体与交互（规范见第 4、5 节）。',
+        ]
+      : [
+          '> 这一节是「当前页面」的配置：没有既定页面范式，也不预设骨架，只规定这个页面要用哪些组件、各自用哪个变体和交互（规范见第 4、5 节）。',
+          '> 页面结构按你的需求描述来组织；下表中的组件是必须出现的组成部分。',
+        ]),
     '> 组件请严格使用表中的标准命名（PascalCase），不要使用「弹窗 / 对话框」这类别名。',
     '',
     ...blocks,

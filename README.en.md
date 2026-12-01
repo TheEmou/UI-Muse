@@ -114,7 +114,7 @@ Below 1024px there is no focus panel, so page cards expose an ⓘ button that op
 
 `StylePagePreview` (292×168 desktop / 200×356 mobile) is a miniature "workspace" page: top bar, side rail or bottom tab bar, stat cards, a status-tagged list and a progress bar. It is redrawn under each style's tokens so palette, radius, type scale, shadow and density can be compared — far more telling than a single Button. Deliberately one page only: switching styles shows the same picture, so differences are attributable to tokens.
 
-Page selection can be skipped entirely: with no pages, step 4 shows an empty state and step 5's prompt keeps only platform, style, variants and interactions.
+Page selection can be skipped entirely: with no pages the wizard treats the build as one "current page" (`CUSTOM_PAGE_ID = 'custom'`). Step 4 no longer shows an empty state — it lists every component for that platform by category (with a search box, pick any of the 79), and step 5 writes prompt section 3 as `### 3.1 当前页面（自定义配置）`: components, variants and interactions only, explicitly leaving the layout to your own requirements.
 
 ## Language
 

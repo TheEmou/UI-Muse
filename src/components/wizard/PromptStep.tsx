@@ -10,14 +10,15 @@ import { PreviewThumb } from '@/components/preview/PreviewThumb'
 import { CopyButton } from '@/components/ui/CopyButton'
 import { useI18n } from '@/i18n'
 import { pickName } from '@/i18n/labels'
+import { cn } from '@/lib/utils'
 import type { WizardPlatform } from './PlatformStep'
 
 interface PromptStepProps {
   platform: WizardPlatform
   styleId: string
   paletteId?: string | null
-  pageIds: string[]
-  picks: Record<string, PageSelection>
+  pages: PageSelection[]
+  customPage: boolean
   prompt: string
   variantCount: number
   interactionCount: number
@@ -27,15 +28,13 @@ interface PromptStepProps {
   onJump: (pageId: string, componentId?: string) => void
 }
 
-const emptyPick = (pageId: string): PageSelection => ({ pageId, componentIds: [], variants: {}, interactions: {} })
-
 /** 第 4 步：先让用户复核「到底选了哪些东西」，再给可复制的提示词 */
 export function PromptStep({
   platform,
   styleId,
   paletteId,
-  pageIds,
-  picks,
+  pages,
+  customPage,
   prompt,
   variantCount,
   interactionCount,
@@ -59,9 +58,13 @@ export function PromptStep({
         <span className="chip">{platform === 'app' ? t('wizard.prompt.app') : t('wizard.prompt.web')}</span>
         <span className="chip">{style ? pickName(lang, style) : styleId}</span>
         {palette && <span className="chip">{pickName(lang, palette)}</span>}
-        {pageIds.map((id) => (
-          <span key={id} className="chip">
-            {pagePatternMap[id] ? pickName(lang, pagePatternMap[id]) : id} · {(picks[id] ?? emptyPick(id)).componentIds.length}
+        {pages.map((pick) => (
+          <span key={pick.pageId} className="chip">
+            {pagePatternMap[pick.pageId]
+              ? pickName(lang, pagePatternMap[pick.pageId])
+              : t('componentStep.customTitle')}{' '}
+            · {pick.componentIds.length}
+            {lang === 'en' ? '' : ' 个'}
           </span>
         ))}
         <span className="chip">{t('wizard.prompt.variants', { n: variantCount })}</span>
@@ -74,21 +77,33 @@ export function PromptStep({
           <span className="text-[10.5px] text-faint">{t('wizard.prompt.listHint')}</span>
         </div>
         <div className="divide-y divide-line">
-          {!pageIds.length && (
-            <p className="px-4 py-5 text-center text-[11.5px] leading-5 text-muted">{t('wizard.prompt.emptyPages')}</p>
+          {customPage && (
+            <p className="bg-accent-soft/20 px-4 py-2.5 text-[11px] leading-5 text-muted">
+              {t('wizard.prompt.customPages')}
+            </p>
           )}
-          {pageIds.map((pageId) => {
+          {pages.map((pick) => {
+            const pageId = pick.pageId
             const pattern = pagePatternMap[pageId]
-            const pick = picks[pageId] ?? emptyPick(pageId)
-            if (!pattern) return null
             return (
               <div key={pageId} className="flex items-start gap-3 p-3">
-                <span className="block h-[46px] w-[72px] shrink-0 overflow-hidden rounded-md border border-line bg-canvas">
-                  <PreviewThumb kind="pattern" id={pageId} />
+                <span
+                  className={cn(
+                    'block h-[46px] w-[72px] shrink-0 overflow-hidden rounded-md border bg-canvas',
+                    pattern ? 'border-line' : 'flex items-center justify-center border-dashed border-accent/40 text-accent/70',
+                  )}
+                >
+                  {pattern ? (
+                    <PreviewThumb kind="pattern" id={pageId} />
+                  ) : (
+                    <Sparkles size={15} />
+                  )}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-[12px] font-semibold text-ink">{pickName(lang, pattern)}</span>
+                    <span className="text-[12px] font-semibold text-ink">
+                      {pattern ? pickName(lang, pattern) : t('wizard.prompt.customPage')}
+                    </span>
                     <span className="text-[10px] text-faint">
                       {lang === 'en'
                         ? `${pick.componentIds.length} component${pick.componentIds.length === 1 ? '' : 's'}`

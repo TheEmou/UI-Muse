@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react'
 import type { PageSelection, RecipeState } from '@/types'
+import { CUSTOM_PAGE_ID } from '@/types'
 import { variantMap } from '@/data/variants'
 import { buildPrompt } from '@/lib/prompt'
 import { useAppStore } from '@/store/useAppStore'
@@ -107,7 +108,9 @@ export function WizardPage() {
     setPick(pageId, { ...pick, interactions })
   }
 
-  const chosen = pageIds.map(pickOf)
+  // 没选页面时按「当前页面」处理：组件步列全部组件，提示词也按自定义页面组织
+  const customPage = pageIds.length === 0
+  const chosen: PageSelection[] = customPage ? [pickOf(CUSTOM_PAGE_ID)] : pageIds.map(pickOf)
   const recipe: RecipeState = {
     platform: platform ?? 'web',
     styleIds: styleId ? [styleId] : [],
@@ -120,7 +123,7 @@ export function WizardPage() {
   }
 
   const prompt = useMemo(
-    () => buildPrompt({ recipe, note, pages: pageIds.map(pickOf), title: '设计规格补充（定调向导）' }),
+    () => buildPrompt({ recipe, note, pages: chosen, title: '设计规格补充（定调向导）' }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [platform, styleId, paletteId, note, pageIds, picks],
   )
@@ -239,8 +242,8 @@ export function WizardPage() {
             platform={platform ?? 'web'}
             styleId={styleId ?? 'business'}
             paletteId={paletteId}
-            pageIds={pageIds}
-            picks={picks}
+            pages={chosen}
+            customPage={customPage}
             prompt={prompt}
             variantCount={recipe.variantIds.length}
             interactionCount={recipe.interactionIds.length}
@@ -275,7 +278,7 @@ export function WizardPage() {
               {step === 3 && (
                 <span className="hidden truncate text-[11px] text-faint sm:inline">
                   {t('wizard.summary', {
-                    pages: countLabel(pageIds.length, '页面', 'page'),
+                    pages: customPage ? t('wizard.component.customPageName') : countLabel(pageIds.length, '页面', 'page'),
                     components: countLabel(recipe.componentIds.length, '组件', 'component'),
                     variants: countLabel(recipe.variantIds.length, '变体', 'variant'),
                     interactions: countLabel(recipe.interactionIds.length, '交互', 'interaction'),
@@ -288,7 +291,7 @@ export function WizardPage() {
                 disabled={!canNext}
                 className={cn('btn-primary shrink-0', !canNext && 'pointer-events-none opacity-40')}
               >
-                {step === 3 ? t('wizard.generate') : step === 1 && !pageIds.length ? t('wizard.skipPages') : t('wizard.next')}{' '}
+                {step === 3 ? t('wizard.generate') : step === 1 && !pageIds.length ? t('wizard.component.customPageNext') : t('wizard.next')}{' '}
                 <ArrowRight size={14} />
               </button>
             </div>

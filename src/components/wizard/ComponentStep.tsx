@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { ChevronDown, Info, X } from 'lucide-react'
+import { ChevronDown, Info, Search, X } from 'lucide-react'
 import type { InteractionPattern, PageSelection, PlatformScope, UIComponent } from '@/types'
+import { CUSTOM_PAGE_ID } from '@/types'
 import { components, componentMap } from '@/data/components'
 import { categories } from '@/data/categories'
 import { designVariants, variantMap } from '@/data/variants'
@@ -406,6 +407,154 @@ function ComponentRow({
   )
 }
 
+/** 没选页面范式时的「当前页面」：不限组件池，按分类铺开全部组件，任选 */
+function CustomPageCard({
+  pick,
+  platform,
+  styleId,
+  device,
+  expandedKey,
+  playId,
+  onToggleComponent,
+  onToggleExpand,
+  onSelectVariant,
+  onToggleInteraction,
+  onFocusItem,
+  onOpenDetail,
+}: {
+  pick: PageSelection
+  platform: PlatformScope
+  styleId: string
+  device: PreviewDevice
+  expandedKey?: string
+  playId: string | null
+  onToggleComponent: (componentId: string) => void
+  onToggleExpand: (key: string) => void
+  onSelectVariant: (componentId: string, variantId?: string) => void
+  onToggleInteraction: (componentId: string, interactionId: string) => void
+  onFocusItem: (item: FocusItem | null) => void
+  onOpenDetail: (item: FocusItem) => void
+}) {
+  const { t, lang } = useI18n()
+  const [query, setQuery] = useState('')
+  const q = query.trim().toLowerCase()
+  const scoped = components.filter((component) => inScope(platform, component.platforms))
+  const matched = q
+    ? scoped.filter(
+        (component) =>
+          component.name.toLowerCase().includes(q) ||
+          component.nameCn.includes(q) ||
+          component.aliases.some((alias) => alias.toLowerCase().includes(q)),
+      )
+    : scoped
+  const activeCount = pick.componentIds.length
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line px-4 py-2.5">
+        <span className="text-[13px] font-semibold text-ink">{t('componentStep.customTitle')}</span>
+        <span className="rounded border border-accent/30 bg-accent-soft/40 px-1.5 py-0.5 text-[9.5px] font-medium text-accent">
+          {t('componentStep.customBadge')}
+        </span>
+        <span className="ml-auto text-[10.5px] text-muted">
+          {t(activeCount === 1 ? 'wizard.component.selectedCountOne' : 'wizard.component.selectedCount', {
+            n: activeCount,
+          })}
+        </span>
+      </div>
+
+      <div className="p-3.5">
+        <p className="text-[11.5px] leading-5 text-muted">{t('componentStep.customDesc')}</p>
+
+        {activeCount > 0 && (
+          <div className="mt-3 space-y-2">
+            <p className="text-[10.5px] text-faint">{t('componentStep.selectedHeader')}</p>
+            {pick.componentIds.map((componentId) => {
+              const key = `${CUSTOM_PAGE_ID}:${componentId}`
+              return (
+                <ComponentRow
+                  key={componentId}
+                  pageId={CUSTOM_PAGE_ID}
+                  componentId={componentId}
+                  pick={pick}
+                  open={expandedKey === key}
+                  styleId={styleId}
+                  platform={platform}
+                  device={device}
+                  playId={playId}
+                  onToggleExpand={() => onToggleExpand(key)}
+                  onRemove={() => onToggleComponent(componentId)}
+                  onSelectVariant={(variantId) => onSelectVariant(componentId, variantId)}
+                  onToggleInteraction={(interactionId) => onToggleInteraction(componentId, interactionId)}
+                  onFocusItem={onFocusItem}
+                  onOpenDetail={onOpenDetail}
+                />
+              )
+            })}
+          </div>
+        )}
+
+        <div className="mt-3.5 flex flex-wrap items-center gap-2">
+          <label className="relative min-w-0 flex-1 sm:max-w-[280px]">
+            <Search size={12} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-faint" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t('componentStep.customSearch')}
+              aria-label={t('componentStep.customSearch')}
+              className="w-full rounded-lg border border-line bg-canvas py-1.5 pl-7 pr-2.5 text-[11.5px] text-ink placeholder:text-faint focus:border-accent focus:outline-none"
+            />
+          </label>
+          <span className="text-[10.5px] text-faint">
+            {t('componentStep.customPool', { n: matched.length, total: scoped.length })}
+          </span>
+        </div>
+
+        <div className="mt-3 space-y-3.5">
+          {categories.map((category) => {
+            const list = matched.filter((component) => component.category === category.id)
+            if (!list.length) return null
+            return (
+              <div key={category.id}>
+                <p className="text-[10.5px] font-medium text-muted">
+                  {pickName(lang, category)}
+                  <span className="ml-1 text-faint">{list.length}</span>
+                </p>
+                <div
+                  className={cn(
+                    'mt-1.5 grid gap-1.5',
+                    device === 'mobile'
+                      ? 'grid-cols-3 sm:grid-cols-4 xl:grid-cols-5'
+                      : 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4',
+                  )}
+                >
+                  {list.map((component) => (
+                    <ComponentPickCard
+                      key={component.id}
+                      component={component}
+                      active={pick.componentIds.includes(component.id)}
+                      styleId={styleId}
+                      device={device}
+                      onToggle={() => onToggleComponent(component.id)}
+                      onFocusItem={() => onFocusItem({ kind: 'component', id: component.id })}
+                    />
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+          {matched.length === 0 && (
+            <p className="rounded-lg border border-dashed border-line px-2.5 py-2 text-[10.5px] text-faint">
+              {t('componentStep.customEmpty')}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function ComponentStep({
   pageIds,
   picks,
@@ -428,11 +577,14 @@ export function ComponentStep({
   const styleName = style ? pickName(lang, style) : 'Business'
   const device: PreviewDevice = platform === 'app' ? 'mobile' : 'desktop'
 
+  // 没选页面时，组件池换成「当前页面」这一虚拟页
+  const activePageIds = pageIds.length ? pageIds : [CUSTOM_PAGE_ID]
+
   // 同一时刻只播一个动效：优先跟随焦点，其次跟随已选的第一个交互
   const playId =
     focus?.kind === 'interaction'
       ? focus.id
-      : pageIds
+      : activePageIds
           .map((pageId) => picks[pageId])
           .flatMap((pick) =>
             pick ? pick.componentIds.flatMap((componentId) => pick.interactions[componentId] ?? []) : [],
@@ -441,9 +593,11 @@ export function ComponentStep({
 
   return (
     <section>
-      <h1 className="text-[24px] font-semibold tracking-tight text-ink">{t('wizard.component.title')}</h1>
+      <h1 className="text-[24px] font-semibold tracking-tight text-ink">
+        {t(pageIds.length ? 'wizard.component.title' : 'wizard.component.customPageTitle')}
+      </h1>
       <p className="mt-2 text-[13px] text-muted">
-        {t('wizard.component.descPre')}
+        {t(pageIds.length ? 'wizard.component.descPre' : 'wizard.component.customDescPre')}
         <span className="mx-1 font-medium text-ink">{styleName}</span>
         <span className="hidden lg:inline">{t('wizard.component.descTailDesktop')}</span>
         <span className="lg:hidden">{t('componentStep.period')}</span>
@@ -452,11 +606,22 @@ export function ComponentStep({
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-4">
           {!pageIds.length && (
-            <div className="rounded-2xl border border-dashed border-line bg-surface px-5 py-7 text-center">
-              <p className="text-[13px] font-medium text-ink">{t('wizard.component.emptyTitle')}</p>
-              <p className="mt-1 text-[11.5px] leading-5 text-muted">{t('wizard.component.emptyDesc')}</p>
-              <p className="mt-1 text-[11px] text-faint">{t('wizard.component.emptyHint')}</p>
-            </div>
+            <CustomPageCard
+              pick={picks[CUSTOM_PAGE_ID] ?? { pageId: CUSTOM_PAGE_ID, componentIds: [], variants: {}, interactions: {} }}
+              platform={platform}
+              styleId={styleId}
+              device={device}
+              expandedKey={expandedKey}
+              playId={playId}
+              onToggleComponent={(componentId) => onToggleComponent(CUSTOM_PAGE_ID, componentId)}
+              onToggleExpand={onToggleExpand}
+              onSelectVariant={(componentId, variantId) => onSelectVariant(CUSTOM_PAGE_ID, componentId, variantId)}
+              onToggleInteraction={(componentId, interactionId) =>
+                onToggleInteraction(CUSTOM_PAGE_ID, componentId, interactionId)
+              }
+              onFocusItem={onFocusItem}
+              onOpenDetail={onOpenDetail}
+            />
           )}
           {pageIds.map((pageId) => {
             const pattern = pagePatternMap[pageId]
@@ -477,7 +642,9 @@ export function ComponentStep({
                     {lang === 'en' ? pattern.name : pattern.nameEn}
                   </span>
                   <span className="ml-auto text-[10.5px] text-muted">
-                    {t('wizard.component.selectedCount', { n: activeCount })}
+                    {t(activeCount === 1 ? 'wizard.component.selectedCountOne' : 'wizard.component.selectedCount', {
+                      n: activeCount,
+                    })}
                   </span>
                 </div>
 

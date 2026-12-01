@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Copy, Layers, Palette, Shuffle, Sparkles } from 'lucide-react'
+import { ArrowRight, Copy, Layers, Palette, Shuffle, Sparkles, Wand2 } from 'lucide-react'
 import { SearchBox } from '@/components/layout/SearchBox'
 import { ComponentCard } from '@/components/ui/ComponentCard'
 import { ComponentPreview, VariantPreview } from '@/components/preview'
@@ -7,9 +7,10 @@ import { InteractionDemo } from '@/components/preview/InteractionDemo'
 import { components } from '@/data/components'
 import { designStyles } from '@/data/styles'
 import { designVariants } from '@/data/variants'
-import { interactions, interactionCategoryLabels } from '@/data/interactions'
+import { interactions } from '@/data/interactions'
 import { categories } from '@/data/categories'
 import { useI18n } from '@/i18n'
+import { labelsFor, pickName } from '@/i18n/labels'
 
 const featured = ['button', 'input', 'table', 'modal', 'card', 'menu', 'datepicker', 'badge']
 const hotKeywords = [
@@ -22,8 +23,19 @@ const hotKeywords = [
 ]
 
 export function HomePage() {
-  const { t, list } = useI18n()
+  const { t, list, lang } = useI18n()
+  const labels = labelsFor(lang)
   const hotLabels = list('home.hotItems')
+  const wizardSteps = list('home.wizard.steps')
+  const previewLines = [
+    '# 设计规格补充（由 UI Muse 生成）',
+    '## 1. 目标端      Web · 1280 / 768',
+    '## 2. 视觉风格    Business · Teal',
+    '## 3. 页面与组件  当前页面 · 6 个组件',
+    '## 4. 形态变体    3 个变体',
+    '## 5. 交互规范    2 个交互',
+    '## 6. 实现与验收  令牌统一 · 无障碍',
+  ]
   const featuredComponents = featured
     .map((id) => components.find((c) => c.id === id))
     .filter((c): c is NonNullable<typeof c> => Boolean(c))
@@ -65,7 +77,16 @@ export function HomePage() {
               {t('home.descPre')} {categories.length} {t('home.descMid')} {designStyles.length} {t('home.descMid2')}
             </p>
 
-            <div className="mt-7 hidden max-w-xl sm:block">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link to="/wizard" className="btn-primary !px-5 !py-3 !text-[13px]">
+                <Wand2 size={15} /> {t('home.ctaWizard')}
+              </Link>
+              <Link to="/components" className="btn-ghost">
+                {t('home.ctaBrowse')} <ArrowRight size={14} />
+              </Link>
+            </div>
+
+            <div className="mt-5 hidden max-w-xl sm:block">
               <SearchBox className="[&>div]:h-12 [&>div]:rounded-2xl [&>div]:px-4 [&_input]:text-[14px]" />
             </div>
 
@@ -83,7 +104,7 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:max-w-3xl">
+          <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:max-w-4xl lg:grid-cols-5">
             {[
               { value: `${components.length}`, label: t('home.stats.components') },
               { value: `${designStyles.length}`, label: t('home.stats.styles') },
@@ -96,6 +117,58 @@ export function HomePage() {
                 <div className="mt-0.5 text-[11px] text-faint">{stat.label}</div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- 定调向导（主入口） ---------------- */}
+      <section className="relative overflow-hidden border-b border-line bg-surface/60">
+        <div
+          className="pointer-events-none absolute -left-24 bottom-0 h-80 w-80 rounded-full opacity-30 blur-3xl"
+          style={{ background: 'radial-gradient(circle, rgb(var(--c-accent) / .55), transparent 70%)' }}
+        />
+        <div className="shell relative py-14">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)] lg:items-center">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-[11px] font-medium text-accent">
+                <Wand2 size={12} /> {t('home.wizard.label')}
+              </span>
+              <h2 className="mt-3.5 max-w-2xl text-[26px] font-semibold leading-tight tracking-tight text-ink sm:text-[34px]">
+                {t('home.wizard.title')}
+              </h2>
+              <p className="mt-3 max-w-xl text-[13.5px] leading-7 text-muted">{t('home.wizard.desc')}</p>
+
+              <ol className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-2">
+                {wizardSteps.map((step, index) => (
+                  <li key={step} className="flex items-center gap-1.5">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft font-mono text-[10px] font-semibold text-accent">
+                      {index + 1}
+                    </span>
+                    <span className="text-[12px] text-ink">{step}</span>
+                    {index < wizardSteps.length - 1 && <ArrowRight size={11} className="text-faint" />}
+                  </li>
+                ))}
+              </ol>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Link to="/wizard" className="btn-primary !px-6 !py-3 !text-[13.5px]">
+                  {t('home.wizard.cta')} <ArrowRight size={15} />
+                </Link>
+                <span className="text-[11.5px] text-faint">{t('home.wizard.note')}</span>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-line bg-canvas p-4 shadow-lift">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-faint">
+                  {t('home.wizard.previewLabel')}
+                </span>
+                <span className="text-[10px] text-faint">{t('home.wizard.previewMeta')}</span>
+              </div>
+              <pre className="mt-2.5 overflow-x-auto whitespace-pre font-mono text-[10.5px] leading-5 text-muted">
+                {previewLines.join('\n')}
+              </pre>
+            </div>
           </div>
         </div>
       </section>
@@ -174,8 +247,8 @@ export function HomePage() {
               </div>
               <div className="p-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-ink">{style.name}</span>
-                  <span className="text-[10px] text-faint">{style.nameEn}</span>
+                  <span className="text-[13px] font-semibold text-ink">{pickName(lang, style)}</span>
+                  <span className="text-[10px] text-faint">{lang === 'en' ? style.name : style.nameEn}</span>
                 </div>
                 <p className="mt-1.5 line-clamp-2 text-[11.5px] leading-5 text-muted">{style.tagline}</p>
                 <div className="mt-3 flex items-center gap-1">
@@ -232,8 +305,10 @@ export function HomePage() {
                   </div>
                   <div className="p-4">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[13.5px] font-semibold text-ink">{variant.name}</span>
-                      <span className="font-mono text-[10px] text-faint">{variant.nameEn}</span>
+                      <span className="text-[13.5px] font-semibold text-ink">{pickName(lang, variant)}</span>
+                      <span className="font-mono text-[10px] text-faint">
+                        {lang === 'en' ? variant.name : variant.nameEn}
+                      </span>
                     </div>
                     <p className="mt-1.5 line-clamp-2 text-[11.5px] leading-5 text-muted">{variant.summary}</p>
                   </div>
@@ -268,13 +343,13 @@ export function HomePage() {
                 <div className="relative h-[190px] overflow-hidden border-b border-line">
                   <InteractionDemo id={item.id} styleId="business" scale={0.9} />
                   <span className="absolute left-2 top-2 rounded bg-canvas/75 px-1.5 py-0.5 text-[9.5px] text-ink/70 backdrop-blur-sm">
-                    {interactionCategoryLabels[item.category]}
+                    {labels.interactionCategory[item.category] ?? item.category}
                   </span>
                 </div>
                 <Link to={`/interactions?interaction=${item.id}`} className="block p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[13.5px] font-semibold text-ink">{item.name}</span>
-                    <span className="font-mono text-[10px] text-faint">{item.nameEn}</span>
+                    <span className="text-[13.5px] font-semibold text-ink">{pickName(lang, item)}</span>
+                    <span className="font-mono text-[10px] text-faint">{lang === 'en' ? item.name : item.nameEn}</span>
                   </div>
                   <p className="mt-1.5 line-clamp-2 text-[11.5px] leading-5 text-muted">{item.trigger}</p>
                 </Link>
@@ -328,13 +403,13 @@ export function HomePage() {
                     <span className="font-mono text-[10px] text-faint">
                       0{index + 1} / {category.nameEn}
                     </span>
-                    <h3 className="mt-1 text-[15px] font-semibold text-ink">{category.name}</h3>
+                    <h3 className="mt-1 text-[15px] font-semibold text-ink">{pickName(lang, category)}</h3>
                   </div>
                   <span className="chip">{count}</span>
                 </div>
                 <p className="mt-2 text-[12px] leading-5 text-muted">{category.description}</p>
                 <p className="mt-3 truncate text-[11px] text-faint">
-                  {category.children.map((child) => child.name).join(' · ')}
+                  {category.children.map((child) => (lang === 'en' ? child.nameEn : child.name)).join(' · ')}
                 </p>
               </Link>
             )
@@ -363,35 +438,6 @@ export function HomePage() {
               <p className="mt-1.5 text-[12px] leading-6 text-muted">{item.desc}</p>
             </Link>
           ))}
-        </div>
-      </section>
-
-      {/* ---------------- 定调向导 ---------------- */}
-      <section className="shell py-16">
-        <div className="relative overflow-hidden rounded-3xl border border-line bg-surface p-7 sm:p-10">
-          <div
-            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-40 blur-3xl"
-            style={{ background: 'radial-gradient(circle, rgb(var(--c-accent) / .6), transparent 70%)' }}
-          />
-          <div className="relative flex flex-wrap items-center justify-between gap-6">
-            <div className="max-w-xl">
-              <p className="label-xs">{t('home.wizard.label')}</p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">
-                {t('home.wizard.title')}
-              </h2>
-              <p className="mt-2.5 text-[13px] leading-6 text-muted">{t('home.wizard.desc')}</p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {list('home.wizard.steps').map((step) => (
-                  <span key={step} className="chip">
-                    {step}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <Link to="/wizard" className="btn-primary shrink-0 !px-5 !py-2.5">
-              {t('home.wizard.cta')} <ArrowRight size={15} />
-            </Link>
-          </div>
         </div>
       </section>
 

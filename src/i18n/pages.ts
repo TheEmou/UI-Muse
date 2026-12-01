@@ -376,6 +376,13 @@ export const pagesZh = {
   },
   componentStep: {
     common: '常用组件',
+    customTitle: '当前页面',
+    customBadge: '自定义页面',
+    customDesc:
+      '没选页面范式时，这里就是一个自定义页面：下面是当前端的全部组件，按分类铺开，想加什么就加什么。提示词会按「当前页面」来描述组件、变体与交互，页面结构由你的需求决定。',
+    customSearch: '搜组件名、中文名或别名',
+    customPool: '匹配 {n} / 共 {total} 个组件',
+    customEmpty: '没有匹配的组件，换个关键词试试。',
     noCommon: '该端暂时没有推荐组件，点下面的「更多组件」按分类挑选。',
     more: '更多组件（按分类）',
     less: '收起全部组件',
@@ -411,7 +418,7 @@ export const pagesZh = {
   promptStep: {
     items: '{n} 件组件',
     defaultImpl: '默认做法',
-    noComponents: '未指定组件，按页面职责自行选用。',
+    noComponents: '未指定组件，按需求自行选用。',
     prompt: '提示词',
     chars: '{n} 字符',
     copy: '复制提示词',
@@ -866,6 +873,13 @@ export const pagesEn: typeof pagesZh = {
   },
   componentStep: {
     common: 'Common components',
+    customTitle: 'Current page',
+    customBadge: 'Custom page',
+    customDesc:
+      'Without a page pattern this is one custom page: every component for the chosen platform is listed by category — add whatever you need. The prompt describes this "current page" through its components, variants and interactions, while the layout stays yours.',
+    customSearch: 'Search name, Chinese name or alias',
+    customPool: '{n} of {total} components',
+    customEmpty: 'No component matches that keyword.',
     noCommon: 'No suggested components for this platform — open “More components” and pick by category.',
     more: 'More components (by category)',
     less: 'Collapse all components',
@@ -901,7 +915,7 @@ export const pagesEn: typeof pagesZh = {
   promptStep: {
     items: '{n} components',
     defaultImpl: 'Default treatment',
-    noComponents: 'No components picked — the AI chooses based on the page role.',
+    noComponents: 'No components picked — choose them from your requirements.',
     prompt: 'Prompt',
     chars: '{n} chars',
     copy: 'Copy prompt',

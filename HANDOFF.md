@@ -249,13 +249,15 @@ git push origin master
 
 ## 13. 最近主要变更
 
+- 未选页面 = 自定义页面：新增 `CUSTOM_PAGE_ID = 'custom'`（`src/types/index.ts`）。向导在 `pageIds` 为空时用 `pickOf('custom')` 顶上一个虚拟页，`recipe` / `buildPrompt` / `PromptStep` 全部按「一页」走；第 4 步不再给空态，`CustomPageCard` 按分类铺开该端全部组件（带搜索框，命中别名/中文名），已选行复用 `ComponentRow`（可展开换变体、叠交互）；提示词第 3 节写成 `### 3.1 当前页面（自定义配置）`，section 引语改成「不预设骨架，布局按需求自行组织」，`pageSection` 里 `pagePatternMap` 取不到就走这一支（`pickRows` 抽成公共函数）。
+- 首页把「定调向导」提到 Hero 正下方做主入口：Hero 增加「用向导配一个页面 / 先逛逛组件库」双 CTA，向导区改成整幅色带（5 步编号流程 + 输出提示词示例卡 + 约 2 分钟说明），文案改为「跟着向导下一步，配出你要的页面提示词」；同时修掉首页英文模式下风格 / 变体 / 交互 / 分类名仍是中文的问题（改用 `pickName` 与 `labels.interactionCategory`），stats 断点改为 `sm:3 / lg:5`。
 - 定调向导第 3 步改为**单选一种风格**：旧「最多选 2 个」规则作废。选中后在该风格**卡片内部底部**展开这一风格的配色行（默认 + 2–4 组），换色只换强调色。
 - 新增配色层：`src/data/stylePalettes.ts`（15 风格 × 2–4 组）、`src/components/preview/palette.tsx`（`PaletteProvider` / `usePaletteId`）、`getStyle(id, paletteId?)` 与 `getPalette`；预览、提示词（`styleSection` 增「强调配色 + 换色范围」）、配方（`paletteId`）三处贯通。
 - 中英覆盖扩到全站：新增 `src/i18n/pages.ts`（页面与抽屉文案，13 组 + `ui` / `common` / `meta` / `focus` / `drawer` / `componentStep` / `promptStep`）与 `src/i18n/labels.ts`（数据枚举中英映射 + `pickName`）；组件详情、风格详情、完整说明抽屉、向导组件步与焦点面板、AppLayout 元信息一并改完。
 - 定调向导补齐预览：五步（选端 → 选页面 → 定风格 → 配组件 → 生成提示词），端必选 Web / 移动端；页面、组件、变体、交互四类选项都带缩略图，新增 `PreviewFrame.fit`、`PreviewThumb`、`OptionTile`，第 4 步为「选项 + 右侧焦点面板」（窄屏改为展开行内预览），第 5 步增加已选清单回看；交互支持多选叠加；「完整说明」改为右侧抽屉（`DetailDrawer`），不再离页导致已选丢失。
 - 移动端预览改为真实布局：新增 `preview/patternsMobile.tsx`（9 个页面范式的手机排布，设置页为分组折叠而非左栏）与 `preview/componentsMobile.tsx`（Select / Dropdown / Modal / Steps / DatePicker / Cascader / Tree / Menu / Collapse / UserCenter / Card / Drawer / TimePicker / List），`PreviewDevice` 由 `RegistryPreview` 按端选注册表，缺条目时回落桌面骨架；窄屏页面卡左上角另有 ⓘ 直达说明抽屉；
 - 风格预览改为整页：`preview/stylePage.tsx` 画一个迷你工作台页面（桌面带侧栏、移动端带底部标签栏），在各风格令牌下重绘，替代原来的单个 Button；
-- 页面选择可跳过：不选页面也能继续，第 4 步给空态说明，提示词退化为「端 + 风格 + 变体 + 交互」；
+- 页面选择可跳过：不选页面也能继续，此时按「当前页面」（自定义页面）处理 —— 第 4 步列全部组件，提示词写成自定义页面的组件/变体/交互规格（见本节第一条，旧版空态已废弃）；
 - 修掉移动端 Modal / Drawer 预览被裁切的问题（无高度容器里的 `absolute inset-0` 遮罩把弹层切掉一半，现改为固定 148px 屏高 + 整屏遮罩）；同时修掉 5 个页面范式预览超出 164px 帧高被裁切的问题，以及 `/variants` 在 <1024px 时网格轨道被横向卡片行撑开导致的整页横向滚动（`grid-cols-1` + `min-w-0`）。
 - 向导底部导航改为吸底：`sticky bottom-0` + 背景模糊，长页面滚动时「上一步 / 下一步」始终可点。注意 Tailwind 的 `bg-canvas/92` 不会生成（92 不在默认透明度刻度里），这里用内联 `rgb(var(--c-canvas) / .92)`。
 - 新增中英多语言：`src/i18n/`（`I18nProvider` + `messages.ts` 界面壳与向导、`pages.ts` 全站页面、`labels.ts` 枚举映射），右上角切换、存 `localStorage`、同步 `<html lang>`；覆盖全站界面，内容库正文仍是中文，英文界面并排显示 `nameEn`。

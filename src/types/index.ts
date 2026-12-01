@@ -250,6 +250,9 @@ export interface InteractionPattern {
 
 export type RecipeKind = 'style' | 'component' | 'variant' | 'interaction'
 
+/** 没选页面范式时，向导把这次配置当成一个「当前页面」，组件与交互都记在这个虚拟页下 */
+export const CUSTOM_PAGE_ID = 'custom'
+
 /** 定调向导里「一个页面」的选择：组件 + 每个组件在该页面的变体与交互 */
 export interface PageSelection {
   pageId: string
