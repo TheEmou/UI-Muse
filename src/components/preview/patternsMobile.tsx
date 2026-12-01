@@ -22,17 +22,6 @@ const sectionLabel = 'px-4 pt-2.5 pb-1 text-[6.5px] font-semibold uppercase trac
 const row = 'flex items-center gap-2 px-3.5 py-2'
 const line = 'pv-skel h-1.5 rounded-full'
 
-const Status = () => (
-  <div className="flex items-center justify-between px-3 pb-0.5 pt-1.5 text-[5.5px] font-semibold" style={{ color: 'var(--pv-muted)' }}>
-    <span>9:41</span>
-    <span className="flex items-end gap-[1.5px]">
-      <span className="block h-[3px] w-[1.5px] rounded-sm" style={{ background: 'currentColor' }} />
-      <span className="block h-[4.5px] w-[1.5px] rounded-sm" style={{ background: 'currentColor' }} />
-      <span className="block h-[6px] w-[4px] rounded-sm" style={{ background: 'currentColor' }} />
-    </span>
-  </div>
-)
-
 const AppBar = ({ title, back = false, right }: { title: string; back?: boolean; right?: React.ReactNode }) => (
   <div className="flex items-center gap-1.5 px-3 py-1.5">
     {back && <ArrowLeft size={10} className="pv-muted" />}
@@ -76,7 +65,6 @@ const TabBar = () => (
 export const mobilePatternPreviews: Record<string, () => JSX.Element> = {
   login: () => (
     <div className={screen}>
-      <Status />
       <div className="px-5 pt-9">
         <div className="pv-avatar h-9 w-9 text-[11px]">M</div>
         <p className="pv-head mt-3 text-[13px] font-semibold">欢迎回来</p>
@@ -111,7 +99,6 @@ export const mobilePatternPreviews: Record<string, () => JSX.Element> = {
 
   list: () => (
     <div className={screen}>
-      <Status />
       <AppBar title="项目" right={<span className="pv-avatar h-4.5 w-4.5 text-[6px]">林</span>} />
       <div className="px-3">
         <div className="pv-field w-full" style={{ fontSize: 7, padding: '4px 7px' }}>
@@ -148,7 +135,6 @@ export const mobilePatternPreviews: Record<string, () => JSX.Element> = {
 
   detail: () => (
     <div className={screen}>
-      <Status />
       <AppBar
         title="项目详情"
         back
@@ -201,7 +187,6 @@ export const mobilePatternPreviews: Record<string, () => JSX.Element> = {
 
   settings: () => (
     <div className={screen}>
-      <Status />
       <AppBar title="设置" />
       {/* 手机是单列：分组折叠，没有左侧分栏 */}
       <div className="px-3">
@@ -262,7 +247,6 @@ export const mobilePatternPreviews: Record<string, () => JSX.Element> = {
 
   approval: () => (
     <div className={screen}>
-      <Status />
       <AppBar title="采购审批" back right={<MoreHorizontal size={11} className="pv-muted" />} />
       <div className="px-3">
         <div className="pv-surface-box p-2.5">
@@ -309,7 +293,6 @@ export const mobilePatternPreviews: Record<string, () => JSX.Element> = {
 
   'search-results': () => (
     <div className={screen}>
-      <Status />
       <div className="flex items-center gap-1.5 px-3 py-1.5">
         <ArrowLeft size={10} className="pv-muted" />
         <div className="pv-field flex-1" style={{ fontSize: 7, padding: '4px 7px' }}>
@@ -341,7 +324,6 @@ export const mobilePatternPreviews: Record<string, () => JSX.Element> = {
 
   'notification-center': () => (
     <div className={screen}>
-      <Status />
       <AppBar title="消息" right={<span className="text-[6.5px]" style={{ color: 'var(--pv-primary)' }}>全部已读</span>} />
       <div className="mx-3 flex rounded-lg p-0.5" style={{ background: 'var(--pv-surface-2)' }}>
         {['全部', '未读 3', '系统'].map((tab, index) => (
@@ -387,7 +369,6 @@ export const mobilePatternPreviews: Record<string, () => JSX.Element> = {
 
   onboarding: () => (
     <div className={screen}>
-      <Status />
       <div className="flex justify-end px-3 py-1">
         <span className="text-[6.5px] pv-muted">跳过</span>
       </div>
@@ -418,7 +399,6 @@ export const mobilePatternPreviews: Record<string, () => JSX.Element> = {
 
   'permission-error': () => (
     <div className={screen}>
-      <Status />
       <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
         <span
           className="flex h-10 w-10 items-center justify-center rounded-full"

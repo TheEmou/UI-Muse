@@ -140,7 +140,7 @@ export function WizardPage() {
   }
 
   const canNext =
-    step === 0 ? platform !== null : step === 1 ? pageIds.length > 0 : step === 2 ? styleIds.length > 0 : true
+    step === 0 ? platform !== null : step === 2 ? styleIds.length > 0 : true
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
@@ -266,7 +266,8 @@ export function WizardPage() {
               disabled={!canNext}
               className={cn('btn-primary', !canNext && 'pointer-events-none opacity-40')}
             >
-              {step === 3 ? '生成提示词' : '下一步'} <ArrowRight size={14} />
+              {step === 3 ? '生成提示词' : step === 1 && !pageIds.length ? '跳过，直接定风格' : '下一步'}{' '}
+              <ArrowRight size={14} />
             </button>
           </div>
         </div>

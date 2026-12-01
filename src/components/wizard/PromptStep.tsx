@@ -71,6 +71,11 @@ export function PromptStep({
           <span className="text-[10.5px] text-faint">点组件可回上一步改</span>
         </div>
         <div className="divide-y divide-line">
+          {!pageIds.length && (
+            <p className="px-4 py-5 text-center text-[11.5px] leading-5 text-muted">
+              这次跳过了页面选择，提示词里只有端、风格与交互约束。要补页面可以回第 2 步。
+            </p>
+          )}
           {pageIds.map((pageId) => {
             const pattern = pagePatternMap[pageId]
             const pick = picks[pageId] ?? emptyPick(pageId)

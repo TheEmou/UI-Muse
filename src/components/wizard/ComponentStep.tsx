@@ -432,6 +432,15 @@ export function ComponentStep({
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-4">
+          {!pageIds.length && (
+            <div className="rounded-2xl border border-dashed border-line bg-surface px-5 py-7 text-center">
+              <p className="text-[13px] font-medium text-ink">这次没有指定页面</p>
+              <p className="mt-1 text-[11.5px] leading-5 text-muted">
+                提示词只会约束端、风格、变体与交互，不会带页面骨架和组件清单。
+              </p>
+              <p className="mt-1 text-[11px] text-faint">可以回「选页面」补，也可以直接下一步拿提示词。</p>
+            </div>
+          )}
           {pageIds.map((pageId) => {
             const pattern = pagePatternMap[pageId]
             if (!pattern) return null

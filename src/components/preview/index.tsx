@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { getStyle } from '@/data/styles'
 import { componentMap } from '@/data/components'
 import { PreviewFrame } from './PreviewFrame'
@@ -134,6 +134,25 @@ export function PatternPreview({ id, styleId = 'business', scale = 1, fit = fals
   return (
     <PreviewFrame style={getStyle(styleId)} scale={scale} fit={fit} padding={padding} className={className}>
       <RegistryPreview id={id} loader={loadPatterns} mobileLoader={loadPatternsMobile} device={device} />
+    </PreviewFrame>
+  )
+}
+
+const LazyStylePage = lazy(() => import('./stylePage').then((m) => ({ default: m.StylePagePreview })))
+
+/** 风格整页预览：同一个工作台页面，在各风格令牌下重绘一次，用来看配色/圆角/字阶/密度 */
+export function StylePageFrame({
+  styleId = 'business',
+  fit = false,
+  padding = 'normal',
+  device = 'desktop',
+  className,
+}: Omit<PreviewProps, 'id' | 'scale'>) {
+  return (
+    <PreviewFrame style={getStyle(styleId)} fit={fit} padding={padding} className={className}>
+      <Suspense fallback={fallback()}>
+        <LazyStylePage device={device} />
+      </Suspense>
     </PreviewFrame>
   )
 }

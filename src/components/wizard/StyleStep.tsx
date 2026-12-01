@@ -13,7 +13,7 @@ interface StyleStepProps {
   onNoteChange: (note: string) => void
 }
 
-/** 第 3 步：同一个 Button 在不同风格下的渲染，最能说明「气质」差异 */
+/** 第 3 步：同一个工作台页面在不同风格下的渲染，配色、圆角、字阶、密度一次看全 */
 export function StyleStep({ platform, onEditPlatform, styleIds, onToggleStyle, note, onNoteChange }: StyleStepProps) {
   const mobile = platform === 'app'
 
@@ -21,7 +21,7 @@ export function StyleStep({ platform, onEditPlatform, styleIds, onToggleStyle, n
     <section>
       <h1 className="text-[24px] font-semibold tracking-tight text-ink">要什么气质</h1>
       <p className="mt-2 text-[13px] text-muted">
-        风格最多选 2 个，第二个只借用配色或材质。预览用同一个 Button，方便横向比气质。
+        风格最多选 2 个，第二个只借用配色或材质。每一项都是同一个工作台页面的完整渲染，横向比配色、圆角、字阶和留白。
       </p>
 
       <div className="mt-4 flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2">
@@ -39,7 +39,7 @@ export function StyleStep({ platform, onEditPlatform, styleIds, onToggleStyle, n
         </button>
       </div>
 
-      <div className={cn('mt-4 grid gap-3', mobile ? 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6' : 'grid-cols-2 lg:grid-cols-4')}>
+      <div className={cn('mt-4 grid gap-3', mobile ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3')}>
         {designStyles.map((style) => {
           const active = styleIds.includes(style.id)
           const palette = [style.colorPalette.primary, style.colorPalette.secondary, style.colorPalette.background]
@@ -57,15 +57,10 @@ export function StyleStep({ platform, onEditPlatform, styleIds, onToggleStyle, n
               <span
                 className={cn(
                   'relative block overflow-hidden border-b border-line bg-canvas',
-                  mobile ? 'aspect-[9/16]' : 'h-[92px]',
+                  mobile ? 'aspect-[9/16]' : 'aspect-[3/2]',
                 )}
               >
-                <PreviewThumb
-                  kind="component"
-                  id="button"
-                  styleId={style.id}
-                  device={mobile ? 'mobile' : 'desktop'}
-                />
+                <PreviewThumb kind="style" id={style.id} styleId={style.id} device={mobile ? 'mobile' : 'desktop'} />
                 {active && (
                   <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-white">
                     <Check size={11} />

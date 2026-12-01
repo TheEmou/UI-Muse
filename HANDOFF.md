@@ -239,6 +239,9 @@ git push origin master
 ## 13. 最近主要变更
 
 - 定调向导补齐预览：五步（选端 → 选页面 → 定风格 → 配组件 → 生成提示词），端必选 Web / 移动端；页面、组件、变体、交互四类选项都带缩略图，新增 `PreviewFrame.fit`、`PreviewThumb`、`OptionTile`，第 4 步为「选项 + 右侧焦点面板」（窄屏改为展开行内预览），第 5 步增加已选清单回看；交互支持多选叠加；「完整说明」改为右侧抽屉（`DetailDrawer`），不再离页导致已选丢失。
-- 移动端预览改为真实布局：新增 `preview/patternsMobile.tsx`（9 个页面范式的手机排布，设置页为分组折叠而非左栏）与 `preview/componentsMobile.tsx`（Select / Dropdown / Modal / Steps / DatePicker / Cascader / Tree / Menu / Collapse / UserCenter / Card / Drawer / TimePicker / List），`PreviewDevice` 由 `RegistryPreview` 按端选注册表，缺条目时回落桌面骨架；窄屏页面卡左上角另有 ⓘ 直达说明抽屉；同时修掉 5 个页面范式预览超出 164px 帧高被裁切的问题，以及 `/variants` 在 <1024px 时网格轨道被横向卡片行撑开导致的整页横向滚动（`grid-cols-1` + `min-w-0`）。
+- 移动端预览改为真实布局：新增 `preview/patternsMobile.tsx`（9 个页面范式的手机排布，设置页为分组折叠而非左栏）与 `preview/componentsMobile.tsx`（Select / Dropdown / Modal / Steps / DatePicker / Cascader / Tree / Menu / Collapse / UserCenter / Card / Drawer / TimePicker / List），`PreviewDevice` 由 `RegistryPreview` 按端选注册表，缺条目时回落桌面骨架；窄屏页面卡左上角另有 ⓘ 直达说明抽屉；
+- 风格预览改为整页：`preview/stylePage.tsx` 画一个迷你工作台页面（桌面带侧栏、移动端带底部标签栏），在各风格令牌下重绘，替代原来的单个 Button；
+- 页面选择可跳过：不选页面也能继续，第 4 步给空态说明，提示词退化为「端 + 风格 + 变体 + 交互」；
+- 修掉移动端 Modal / Drawer 预览被裁切的问题（无高度容器里的 `absolute inset-0` 遮罩把弹层切掉一半，现改为固定 148px 屏高 + 整屏遮罩）；同时修掉 5 个页面范式预览超出 164px 帧高被裁切的问题，以及 `/variants` 在 <1024px 时网格轨道被横向卡片行撑开导致的整页横向滚动（`grid-cols-1` + `min-w-0`）。
 - `3d912de`：完成内容体系扩展，新增状态矩阵、页面范式、指南、统一风格令牌、代码导出、搜索深链、SEO、拆包和内容校验。
 - `fcd301c`：默认主题改为亮色，保留用户手动切换后的持久化选择。

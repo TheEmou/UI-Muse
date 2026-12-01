@@ -1,9 +1,9 @@
-import { ComponentPreview, InteractionPreview, PatternPreview, VariantPreview } from './index'
+import { ComponentPreview, InteractionPreview, PatternPreview, StylePageFrame, VariantPreview } from './index'
 import type { PreviewDevice } from './device'
 import { useInView } from '@/lib/useInView'
 import { cn } from '@/lib/utils'
 
-export type PreviewThumbKind = 'component' | 'pattern' | 'variant' | 'interaction'
+export type PreviewThumbKind = 'component' | 'pattern' | 'variant' | 'interaction' | 'style'
 
 interface PreviewThumbProps {
   kind: PreviewThumbKind
@@ -34,7 +34,9 @@ export function PreviewThumb({
   return (
     <div ref={ref} aria-hidden="true" className={cn('relative h-full w-full overflow-hidden', className)}>
       {inView ? (
-        kind === 'pattern' ? (
+        kind === 'style' ? (
+          <StylePageFrame styleId={styleId} fit padding="tight" device={device} />
+        ) : kind === 'pattern' ? (
           <PatternPreview {...frame} />
         ) : kind === 'variant' ? (
           <VariantPreview {...frame} />

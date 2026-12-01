@@ -20,7 +20,7 @@ export function PageStep({ pageIds, platform, onToggle, onOpenDetail }: PageStep
     <section>
       <h1 className="text-[24px] font-semibold tracking-tight text-ink">先选要做的页面</h1>
       <p className="mt-2 text-[13px] text-muted">
-        可多选。每张卡是这套布局的骨架示意，选中后下一步还能继续加组件、挑变体。
+        可多选，也可以跳过：不选页面就直接进入风格与提示词，只约束视觉和组件命名。
         {mobile && '当前是移动端，骨架按手机屏幕 9:19.5 显示。'}
       </p>
 

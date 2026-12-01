@@ -173,14 +173,15 @@ export const mobileComponentPreviews: Record<string, () => JSX.Element> = {
   ),
 
   modal: () => (
-    <div className={`${frame} relative`}>
+    <div className={`${frame} relative`} style={{ height: 148 }}>
       <div className="space-y-1.5 px-3 py-2 opacity-40">
         <div className={line} style={{ width: '80%' }} />
         <div className={line} style={{ width: '62%' }} />
         <div className={line} style={{ width: '70%' }} />
       </div>
-      <div className="absolute inset-0 flex items-center justify-center px-5" style={{ background: 'rgb(0 0 0 / .32)' }}>
-        <div className="pv-surface-box w-full p-3 text-center" style={{ background: 'var(--pv-surface)' }}>
+      {/* 手机上的对话框居中、窄于屏宽，遮罩盖满整屏 */}
+      <div className="absolute inset-0 flex items-center justify-center px-6" style={{ background: 'rgb(0 0 0 / .32)' }}>
+        <div className="w-full p-3 text-center" style={{ background: 'var(--pv-surface)', borderRadius: 'var(--pv-radius-lg)' }}>
           <p className="text-[8.5px] font-semibold">删除这个项目？</p>
           <p className="mt-1 text-[6.5px] leading-3 pv-muted">删除后 30 天内可在回收站恢复。</p>
           <div className="mt-2.5 flex gap-2">
@@ -384,13 +385,15 @@ export const mobileComponentPreviews: Record<string, () => JSX.Element> = {
   ),
 
   drawer: () => (
-    <div className={`${frame} relative`}>
+    <div className={`${frame} relative`} style={{ height: 148 }}>
       <div className="space-y-1.5 px-3 py-2 opacity-40">
         <div className={line} style={{ width: '74%' }} />
         <div className={line} style={{ width: '58%' }} />
+        <div className={line} style={{ width: '66%' }} />
       </div>
       {/* 手机上的抽屉从底部升起，占屏幕下半部分 */}
-      <div className="absolute inset-x-0 bottom-0" style={{ background: 'rgb(0 0 0 / .3)' }}>
+      <div className="absolute inset-0" style={{ background: 'rgb(0 0 0 / .28)' }} />
+      <div className="absolute inset-x-0 bottom-0">
         <div className="rounded-t-xl px-3 pb-2 pt-2" style={{ background: 'var(--pv-surface)' }}>
           <span className="mx-auto mb-2 block h-1 w-8 rounded-full" style={{ background: 'var(--pv-line)' }} />
           <p className="text-[8.5px] font-semibold">筛选条件</p>
