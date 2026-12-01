@@ -9,18 +9,21 @@ import { designStyles } from '@/data/styles'
 import { designVariants } from '@/data/variants'
 import { interactions, interactionCategoryLabels } from '@/data/interactions'
 import { categories } from '@/data/categories'
+import { useI18n } from '@/i18n'
 
 const featured = ['button', 'input', 'table', 'modal', 'card', 'menu', 'datepicker', 'badge']
 const hotKeywords = [
-  { label: '日期选择器', to: '/components?q=%E6%97%A5%E6%9C%9F%E9%80%89%E6%8B%A9%E5%99%A8' },
-  { label: '玻璃拟态', to: '/styles/glass' },
-  { label: '表格', to: '/components?q=Table' },
-  { label: '状态矩阵', to: '/states' },
-  { label: 'Switch', to: '/components?q=Switch' },
-  { label: '页面范式', to: '/patterns' },
+  { key: 0, to: '/components?q=%E6%97%A5%E6%9C%9F%E9%80%89%E6%8B%A9%E5%99%A8' },
+  { key: 1, to: '/styles/glass' },
+  { key: 2, to: '/components?q=Table' },
+  { key: 3, to: '/states' },
+  { key: 4, to: '/components?q=Switch' },
+  { key: 5, to: '/patterns' },
 ]
 
 export function HomePage() {
+  const { t, list } = useI18n()
+  const hotLabels = list('home.hotItems')
   const featuredComponents = featured
     .map((id) => components.find((c) => c.id === id))
     .filter((c): c is NonNullable<typeof c> => Boolean(c))
@@ -50,16 +53,16 @@ export function HomePage() {
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 text-[11px] font-medium text-muted backdrop-blur">
               <Sparkles size={12} className="text-accent" />
-              {components.length} 个组件 · {designStyles.length} 种设计风格 · 覆盖 Web / iOS / Android
+              {components.length} {t('home.badge')} · {designStyles.length} {t('home.stylesCount')} · {t('home.coverage')}
             </span>
             <h1 className="mt-6 text-[34px] font-semibold leading-[1.15] tracking-tight text-ink sm:text-5xl lg:text-[56px]">
-              用一个统一的名字，
+              {t('home.titleTop')}
               <br />
-              说清<span className="text-accent">同一件事</span>。
+              {t('home.titleBottomPre')}
+              <span className="text-accent">{t('home.titleBottomAccent')}</span>。
             </h1>
             <p className="mt-5 max-w-xl text-[14px] leading-7 text-muted sm:text-[15px]">
-              UI Muse 是面向前端开发者与设计师的组件可视化参考站。收录 {categories.length} 大类通用组件、{designStyles.length} 种设计风格的视觉变体，
-              并整理 Ant Design、TDesign、Element Plus、Material 等体系的命名差异。
+              {t('home.descPre')} {categories.length} {t('home.descMid')} {designStyles.length} {t('home.descMid2')}
             </p>
 
             <div className="mt-7 hidden max-w-xl sm:block">
@@ -67,14 +70,14 @@ export function HomePage() {
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="text-[11px] text-faint">热门：</span>
+              <span className="text-[11px] text-faint">{t('home.hot')}</span>
               {hotKeywords.map((keyword) => (
                 <Link
-                  key={keyword.label}
+                  key={keyword.to}
                   to={keyword.to}
                   className="rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] text-muted transition hover:border-accent/40 hover:text-accent"
                 >
-                  {keyword.label}
+                  {hotLabels[keyword.key] ?? keyword.to}
                 </Link>
               ))}
             </div>
@@ -82,11 +85,11 @@ export function HomePage() {
 
           <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:max-w-3xl">
             {[
-              { value: `${components.length}`, label: '标准化组件' },
-              { value: `${designStyles.length}`, label: '设计风格' },
-              { value: `${designVariants.length}`, label: '形态变体' },
-              { value: `${interactions.length}`, label: '交互模式' },
-              { value: '6', label: '命名对照体系' },
+              { value: `${components.length}`, label: t('home.stats.components') },
+              { value: `${designStyles.length}`, label: t('home.stats.styles') },
+              { value: `${designVariants.length}`, label: t('home.stats.variants') },
+              { value: `${interactions.length}`, label: t('home.stats.interactions') },
+              { value: '6', label: t('home.stats.naming') },
             ].map((stat) => (
               <div key={stat.label} className="rounded-xl border border-line bg-surface/70 px-3.5 py-3 backdrop-blur">
                 <div className="font-mono text-xl font-semibold text-ink">{stat.value}</div>
@@ -103,16 +106,16 @@ export function HomePage() {
           {[
             {
               id: 'web',
-              title: 'Web 端',
-              desc: '桌面信息密度优先：表格、栅格、分页器与悬停态是主战场。',
+              title: t('home.platform.webTitle'),
+              desc: t('home.platform.webDesc'),
               samples: ['Table', 'Select', 'Pagination'],
               href: '/components?platform=web',
               count: components.filter((c) => c.platforms.includes('web')).length,
             },
             {
               id: 'app',
-              title: 'App 端',
-              desc: '原生手势与安全区：底部标签栏、操作面板、滑动单元格才成立。',
+              title: t('home.platform.appTitle'),
+              desc: t('home.platform.appDesc'),
               samples: ['BottomTabBar', 'ActionSheet', 'SwipeCell'],
               href: '/components?platform=ios,android',
               count: components.filter((c) => c.platforms.includes('ios') || c.platforms.includes('android')).length,
@@ -126,7 +129,9 @@ export function HomePage() {
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-faint">{item.id} platform</span>
               <div className="mt-1.5 flex items-end gap-2">
                 <h2 className="text-[20px] font-semibold tracking-tight text-ink">{item.title}</h2>
-                <span className="pb-0.5 text-[11px] text-faint">{item.count} 个组件</span>
+                <span className="pb-0.5 text-[11px] text-faint">
+                  {item.count} {t('home.platform.count')}
+                </span>
               </div>
               <p className="mt-2 max-w-sm text-[12.5px] leading-6 text-muted">{item.desc}</p>
               <div className="mt-4 flex flex-wrap gap-1.5">
@@ -148,14 +153,12 @@ export function HomePage() {
       <section className="shell py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="label-xs">Design Styles</p>
-            <h2 className="section-title mt-2">同一组件，{designStyles.length} 种气质</h2>
-            <p className="mt-1.5 max-w-xl text-[13px] text-muted">
-              以 Button 为例，看看不同设计语言如何重新定义圆角、边框、投影与字重。
-            </p>
+            <p className="label-xs">{t('home.styles.label')}</p>
+            <h2 className="section-title mt-2">{t('home.styles.title', { n: designStyles.length })}</h2>
+            <p className="mt-1.5 max-w-xl text-[13px] text-muted">{t('home.styles.desc')}</p>
           </div>
           <Link to="/styles" className="btn-ghost">
-            查看风格专题 <ArrowRight size={14} />
+            {t('home.styles.cta')} <ArrowRight size={14} />
           </Link>
         </div>
 
@@ -185,7 +188,9 @@ export function HomePage() {
                       />
                     ),
                   )}
-                  <span className="ml-auto text-[10px] text-faint transition group-hover:text-accent">进入 →</span>
+                  <span className="ml-auto text-[10px] text-faint transition group-hover:text-accent">
+                    {t('home.styles.enter')} →
+                  </span>
                 </div>
               </div>
             </Link>
@@ -198,14 +203,12 @@ export function HomePage() {
         <div className="shell">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="label-xs">Shape Variants</p>
-              <h2 className="section-title mt-2">不是换配色，是换做法</h2>
-              <p className="mt-1.5 max-w-xl text-[13px] text-muted">
-                同一个底部标签栏，可以贴边、可以悬浮成胶囊、还可以在你下滑时自动收起——这些才是产品之间的真正差异。
-              </p>
+              <p className="label-xs">{t('home.variants.label')}</p>
+              <h2 className="section-title mt-2">{t('home.variants.title')}</h2>
+              <p className="mt-1.5 max-w-xl text-[13px] text-muted">{t('home.variants.desc')}</p>
             </div>
             <Link to="/variants" className="btn-ghost">
-              进入变体库 <ArrowRight size={14} />
+              {t('home.variants.cta')} <ArrowRight size={14} />
             </Link>
           </div>
 
@@ -223,7 +226,7 @@ export function HomePage() {
                     <VariantPreview id={variant.id} styleId="business" scale={0.92} />
                     {variant.animated && (
                       <span className="absolute right-2 top-2 rounded bg-accent/90 px-1.5 py-0.5 text-[9.5px] font-semibold text-white">
-                        动效演示
+                        {t('home.variants.animated')}
                       </span>
                     )}
                   </div>
@@ -245,14 +248,12 @@ export function HomePage() {
       <section className="shell py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="label-xs">Interaction Patterns</p>
-            <h2 className="section-title mt-2">用案例代替描述</h2>
-            <p className="mt-1.5 max-w-xl text-[13px] text-muted">
-              「滑动时收起 Tabs、回翻时出现」这种事情，说一百遍不如看一遍。每种交互都有名字、触发条件与毫秒参数。
-            </p>
+            <p className="label-xs">{t('home.interactions.label')}</p>
+            <h2 className="section-title mt-2">{t('home.interactions.title')}</h2>
+            <p className="mt-1.5 max-w-xl text-[13px] text-muted">{t('home.interactions.desc')}</p>
           </div>
           <Link to="/interactions" className="btn-ghost">
-            进入交互库 <ArrowRight size={14} />
+            {t('home.interactions.cta')} <ArrowRight size={14} />
           </Link>
         </div>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -288,14 +289,12 @@ export function HomePage() {
         <div className="shell">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="label-xs">Featured</p>
-              <h2 className="section-title mt-2">常用组件速览</h2>
-              <p className="mt-1.5 max-w-xl text-[13px] text-muted">
-                每个组件都标注标准英文名（PascalCase）、中文名与常用别名，可直接复制使用。
-              </p>
+              <p className="label-xs">{t('home.featured.label')}</p>
+              <h2 className="section-title mt-2">{t('home.featured.title')}</h2>
+              <p className="mt-1.5 max-w-xl text-[13px] text-muted">{t('home.featured.desc')}</p>
             </div>
             <Link to="/components" className="btn-ghost">
-              浏览全部组件 <ArrowRight size={14} />
+              {t('home.featured.cta')} <ArrowRight size={14} />
             </Link>
           </div>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -310,11 +309,9 @@ export function HomePage() {
       <section className="shell py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="label-xs">Categories</p>
-            <h2 className="section-title mt-2">按分类体系查找</h2>
-            <p className="mt-1.5 max-w-xl text-[13px] text-muted">
-              参考 Ant Design 的分类逻辑，并补充移动端专属内容：从原子组件到完整业务页面。
-            </p>
+            <p className="label-xs">{t('home.categories.label')}</p>
+            <h2 className="section-title mt-2">{t('home.categories.title')}</h2>
+            <p className="mt-1.5 max-w-xl text-[13px] text-muted">{t('home.categories.desc')}</p>
           </div>
         </div>
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -349,18 +346,16 @@ export function HomePage() {
       <section className="shell py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="label-xs">Beyond Components</p>
-            <h2 className="section-title mt-2">从组件参考，走向实现决策</h2>
-            <p className="mt-1.5 max-w-xl text-[13px] text-muted">
-              状态、页面组合与无障碍边界，决定一套组件库能不能真正落地。
-            </p>
+            <p className="label-xs">{t('home.beyond.label')}</p>
+            <h2 className="section-title mt-2">{t('home.beyond.title')}</h2>
+            <p className="mt-1.5 max-w-xl text-[13px] text-muted">{t('home.beyond.desc')}</p>
           </div>
         </div>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {[
-            { to: '/states', title: '组件状态矩阵', desc: '默认、悬停、聚焦、加载、错误、空状态等 9 种状态与反馈要求。', icon: Layers },
-            { to: '/patterns', title: '页面范式', desc: '登录、列表、详情、设置、审批等可组合的页面骨架与组件清单。', icon: Sparkles },
-            { to: '/guidelines', title: '避坑与无障碍', desc: '命名、触摸、键盘、动效与平台边界，提前排除常见实现问题。', icon: Palette },
+            { to: '/states', title: t('home.beyond.statesTitle'), desc: t('home.beyond.statesDesc'), icon: Layers },
+            { to: '/patterns', title: t('home.beyond.patternsTitle'), desc: t('home.beyond.patternsDesc'), icon: Sparkles },
+            { to: '/guidelines', title: t('home.beyond.guidelinesTitle'), desc: t('home.beyond.guidelinesDesc'), icon: Palette },
           ].map((item) => (
             <Link key={item.to} to={item.to} className="rounded-2xl border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lift">
               <item.icon size={17} className="text-accent" />
@@ -380,15 +375,13 @@ export function HomePage() {
           />
           <div className="relative flex flex-wrap items-center justify-between gap-6">
             <div className="max-w-xl">
-              <p className="label-xs">Style Wizard</p>
+              <p className="label-xs">{t('home.wizard.label')}</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">
-                四步定调，直接拿到可粘贴的提示词
+                {t('home.wizard.title')}
               </h2>
-              <p className="mt-2.5 text-[13px] leading-6 text-muted">
-                选页面 → 定风格 → 配组件 → 拿提示词。页面可多选，每个页面挑组件，再逐个组件定变体与交互，最后生成一段可追加到任意 vibe coding 提示词的「设计规格补充」。
-              </p>
+              <p className="mt-2.5 text-[13px] leading-6 text-muted">{t('home.wizard.desc')}</p>
               <div className="mt-4 flex flex-wrap gap-1.5">
-                {['1. 选页面', '2. 定风格', '3. 配组件', '4. 拿提示词'].map((step) => (
+                {list('home.wizard.steps').map((step) => (
                   <span key={step} className="chip">
                     {step}
                   </span>
@@ -396,7 +389,7 @@ export function HomePage() {
               </div>
             </div>
             <Link to="/wizard" className="btn-primary shrink-0 !px-5 !py-2.5">
-              开始定调 <ArrowRight size={15} />
+              {t('home.wizard.cta')} <ArrowRight size={15} />
             </Link>
           </div>
         </div>
@@ -408,18 +401,18 @@ export function HomePage() {
           {[
             {
               icon: Copy,
-              title: '命名一次对齐',
-              desc: '标准 PascalCase 英文名 + 中文名 + 别名，一键复制，避免「弹窗还是对话框」的沟通成本。',
+              title: t('home.capabilities.namingTitle'),
+              desc: t('home.capabilities.namingDesc'),
             },
             {
               icon: Palette,
-              title: '多风格并排对比',
-              desc: `同一组件在 ${designStyles.length} 种设计语言下的渲染示意，快速判断哪种气质更贴合产品。`,
+              title: t('home.capabilities.stylesTitle'),
+              desc: t('home.capabilities.stylesDesc', { n: designStyles.length }),
             },
             {
               icon: Layers,
-              title: '收藏与导出',
-              desc: '把常用组件收藏到本地，一键导出 Markdown / JSON 命名清单，直接进需求文档。',
+              title: t('home.capabilities.favTitle'),
+              desc: t('home.capabilities.favDesc'),
             },
           ].map((item) => (
             <div key={item.title} className="rounded-2xl border border-line bg-surface p-5">
@@ -438,7 +431,7 @@ export function HomePage() {
           >
             <span className="flex items-center gap-2 text-[13px] text-muted">
               <Shuffle size={14} className="text-accent" />
-              不知道看什么？去收藏页试试「随机灵感」，一次翻出 6 个组件。
+              {t('home.capabilities.random')}
             </span>
             <ArrowRight size={14} className="text-faint" />
           </Link>

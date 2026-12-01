@@ -72,6 +72,7 @@ src/
 │  ├─ layout/           Header、Footer、SearchBox、AppLayout
 │  ├─ preview/          分类异步预览注册表与交互动效控制器
 │  └─ ui/               卡片、筛选、配方与复制控件
+├─ i18n/                中英文案树与 I18nProvider
 ├─ lib/                 提示词、代码导出、工具函数
 ├─ store/               主题、收藏与配方持久化
 └─ types/               内容类型与分类
@@ -243,5 +244,8 @@ git push origin master
 - 风格预览改为整页：`preview/stylePage.tsx` 画一个迷你工作台页面（桌面带侧栏、移动端带底部标签栏），在各风格令牌下重绘，替代原来的单个 Button；
 - 页面选择可跳过：不选页面也能继续，第 4 步给空态说明，提示词退化为「端 + 风格 + 变体 + 交互」；
 - 修掉移动端 Modal / Drawer 预览被裁切的问题（无高度容器里的 `absolute inset-0` 遮罩把弹层切掉一半，现改为固定 148px 屏高 + 整屏遮罩）；同时修掉 5 个页面范式预览超出 164px 帧高被裁切的问题，以及 `/variants` 在 <1024px 时网格轨道被横向卡片行撑开导致的整页横向滚动（`grid-cols-1` + `min-w-0`）。
+- 向导底部导航改为吸底：`sticky bottom-0` + 背景模糊，长页面滚动时「上一步 / 下一步」始终可点。注意 Tailwind 的 `bg-canvas/92` 不会生成（92 不在默认透明度刻度里），这里用内联 `rgb(var(--c-canvas) / .92)`。
+- 新增中英多语言：`src/i18n/`（`I18nProvider` + `messages.ts` 双语文案树），右上角切换、存 `localStorage`、同步 `<html lang>`；当前覆盖全站界面与向导，内容库正文仍是中文，英文界面并排显示 `nameEn`。
+- 新增 MIT 许可证（`LICENSE` + `package.json` 的 `license` 字段）与英文 README（`README.en.md`），两份 README 互相链接并都带许可说明。
 - `3d912de`：完成内容体系扩展，新增状态矩阵、页面范式、指南、统一风格令牌、代码导出、搜索深链、SEO、拆包和内容校验。
 - `fcd301c`：默认主题改为亮色，保留用户手动切换后的持久化选择。

@@ -1,15 +1,18 @@
 import { Moon, Sun } from 'lucide-react'
 import { useAppStore } from '@/store/useAppStore'
+import { useI18n } from '@/i18n'
 
 export function ThemeToggle() {
   const theme = useAppStore((s) => s.theme)
   const toggleTheme = useAppStore((s) => s.toggleTheme)
+  const { t } = useI18n()
+  const label = theme === 'dark' ? t('theme.toLight') : t('theme.toDark')
 
   return (
     <button
       onClick={toggleTheme}
-      aria-label={theme === 'dark' ? '切换到亮色模式' : '切换到暗色模式'}
-      title={theme === 'dark' ? '切换到亮色模式' : '切换到暗色模式'}
+      aria-label={label}
+      title={label}
       className="flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-elevated text-muted transition hover:text-ink"
     >
       {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}

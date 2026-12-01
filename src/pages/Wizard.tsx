@@ -12,9 +12,8 @@ import { ComponentStep } from '@/components/wizard/ComponentStep'
 import { PromptStep } from '@/components/wizard/PromptStep'
 import { DetailDrawer } from '@/components/wizard/DetailDrawer'
 import type { FocusItem } from '@/components/wizard/types'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
-
-const stepTitles = ['选端', '选页面', '定风格', '配组件', '拿提示词']
 
 const emptyPick = (pageId: string): PageSelection => ({ pageId, componentIds: [], variants: {}, interactions: {} })
 
@@ -23,6 +22,8 @@ const unique = (list: (string | undefined)[]) => [...new Set(list.filter((x): x 
 export function WizardPage() {
   const applyRecipe = useAppStore((s) => s.applyRecipe)
   const existing = useAppStore((s) => s.recipe)
+  const { t, list } = useI18n()
+  const stepTitles = list('wizard.steps')
   const [step, setStep] = useState(0)
   const [platform, setPlatform] = useState<WizardPlatform | null>(
     existing.platform === 'web' || existing.platform === 'app' ? existing.platform : null,
@@ -147,10 +148,10 @@ export function WizardPage() {
       {/* 头部 */}
       <div className="flex items-center justify-between">
         <Link to="/" className="inline-flex items-center gap-1.5 text-[12px] text-faint transition hover:text-accent">
-          <ArrowLeft size={12} /> 返回探索
+          <ArrowLeft size={12} /> {t('wizard.back')}
         </Link>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] text-muted">
-          <Sparkles size={11} className="text-accent" /> 定调向导 · 约 2 分钟
+          <Sparkles size={11} className="text-accent" /> {t('wizard.badge')}
         </span>
       </div>
 
@@ -242,33 +243,42 @@ export function WizardPage() {
         )}
       </div>
 
-      {/* 底部导航 */}
+      {/* 底部导航：吸附视口底部，长内容滚动时按钮始终可点 */}
       {step < 4 && (
-        <div className="mt-10 flex items-center justify-between border-t border-line pt-5">
-          <button
-            type="button"
-            onClick={() => goStep(Math.max(0, step - 1))}
-            disabled={step === 0}
-            className={cn('btn-ghost', step === 0 && 'pointer-events-none opacity-40')}
-          >
-            <ArrowLeft size={14} /> 上一步
-          </button>
-          <div className="flex items-center gap-3">
-            {step === 3 && (
-              <span className="hidden text-[11px] text-faint sm:inline">
-                {pageIds.length} 个页面 · {recipe.componentIds.length} 个组件 · {recipe.variantIds.length} 个变体 ·{' '}
-                {recipe.interactionIds.length} 个交互
-              </span>
-            )}
+        <div
+          className="sticky bottom-0 z-30 -mx-4 mt-10 border-t border-line px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6"
+          style={{ background: 'rgb(var(--c-canvas) / 0.92)' }}
+        >
+          <div className="flex items-center justify-between gap-3">
             <button
               type="button"
-              onClick={() => goStep(Math.min(4, step + 1))}
-              disabled={!canNext}
-              className={cn('btn-primary', !canNext && 'pointer-events-none opacity-40')}
+              onClick={() => goStep(Math.max(0, step - 1))}
+              disabled={step === 0}
+              className={cn('btn-ghost shrink-0', step === 0 && 'pointer-events-none opacity-40')}
             >
-              {step === 3 ? '生成提示词' : step === 1 && !pageIds.length ? '跳过，直接定风格' : '下一步'}{' '}
-              <ArrowRight size={14} />
+              <ArrowLeft size={14} /> {t('wizard.prev')}
             </button>
+            <div className="flex min-w-0 items-center gap-3">
+              {step === 3 && (
+                <span className="hidden truncate text-[11px] text-faint sm:inline">
+                  {t('wizard.summary', {
+                    pages: pageIds.length,
+                    components: recipe.componentIds.length,
+                    variants: recipe.variantIds.length,
+                    interactions: recipe.interactionIds.length,
+                  })}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => goStep(Math.min(4, step + 1))}
+                disabled={!canNext}
+                className={cn('btn-primary shrink-0', !canNext && 'pointer-events-none opacity-40')}
+              >
+                {step === 3 ? t('wizard.generate') : step === 1 && !pageIds.length ? t('wizard.skipPages') : t('wizard.next')}{' '}
+                <ArrowRight size={14} />
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -11,6 +11,7 @@ import { designStyles } from '@/data/styles'
 import { PreviewThumb } from '@/components/preview/PreviewThumb'
 import type { PreviewDevice } from '@/components/preview/device'
 import { OptionTile } from '@/components/ui/OptionTile'
+import { useI18n } from '@/i18n'
 import { FocusPreview } from './FocusPreview'
 import type { WizardPlatform } from './PlatformStep'
 import { cn } from '@/lib/utils'
@@ -408,6 +409,7 @@ export function ComponentStep({
   const styleId = styleIds[0] ?? 'business'
   const styleName = designStyles.find((style) => style.id === styleId)?.name ?? 'Business'
   const device: PreviewDevice = platform === 'app' ? 'mobile' : 'desktop'
+  const { t } = useI18n()
 
   // 同一时刻只播一个动效：优先跟随焦点，其次跟随已选的第一个交互
   const playId =
@@ -422,11 +424,11 @@ export function ComponentStep({
 
   return (
     <section>
-      <h1 className="text-[24px] font-semibold tracking-tight text-ink">每个页面用哪些组件</h1>
+      <h1 className="text-[24px] font-semibold tracking-tight text-ink">{t('wizard.component.title')}</h1>
       <p className="mt-2 text-[13px] text-muted">
-        先看常用组件，不够就点「更多组件」按分类展开；选中的组件可以单独指定变体与交互（交互可多选）。预览用的是已选主风格
+        {t('wizard.component.descPre')}
         <span className="mx-1 font-medium text-ink">{styleName}</span>
-        <span className="hidden lg:inline">，鼠标移到选项上会在右侧放大，点「完整说明」看细节。</span>
+        <span className="hidden lg:inline">{t('wizard.component.descTailDesktop')}</span>
         <span className="lg:hidden">。</span>
       </p>
 
@@ -434,11 +436,9 @@ export function ComponentStep({
         <div className="min-w-0 space-y-4">
           {!pageIds.length && (
             <div className="rounded-2xl border border-dashed border-line bg-surface px-5 py-7 text-center">
-              <p className="text-[13px] font-medium text-ink">这次没有指定页面</p>
-              <p className="mt-1 text-[11.5px] leading-5 text-muted">
-                提示词只会约束端、风格、变体与交互，不会带页面骨架和组件清单。
-              </p>
-              <p className="mt-1 text-[11px] text-faint">可以回「选页面」补，也可以直接下一步拿提示词。</p>
+              <p className="text-[13px] font-medium text-ink">{t('wizard.component.emptyTitle')}</p>
+              <p className="mt-1 text-[11.5px] leading-5 text-muted">{t('wizard.component.emptyDesc')}</p>
+              <p className="mt-1 text-[11px] text-faint">{t('wizard.component.emptyHint')}</p>
             </div>
           )}
           {pageIds.map((pageId) => {
@@ -457,7 +457,9 @@ export function ComponentStep({
                 <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
                   <span className="text-[13px] font-semibold text-ink">{pattern.name}</span>
                   <span className="font-mono text-[9.5px] text-faint">{pattern.nameEn}</span>
-                  <span className="ml-auto text-[10.5px] text-muted">已选 {activeCount}</span>
+                  <span className="ml-auto text-[10.5px] text-muted">
+                    {t('wizard.page.selected', { n: activeCount })}
+                  </span>
                 </div>
 
                 <div className="p-3.5">

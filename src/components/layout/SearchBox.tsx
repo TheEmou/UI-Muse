@@ -19,6 +19,7 @@ import { componentStates } from '@/data/states'
 import { pagePatterns } from '@/data/patterns'
 import { guidelines } from '@/data/guidelines'
 import { matchesQuery } from '@/lib/utils'
+import { useI18n } from '@/i18n'
 
 interface SearchResult {
   key: string
@@ -36,6 +37,7 @@ export function SearchBox({ className = '', autoFocus = false }: { className?: s
   const boxRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const listId = useId()
+  const { t } = useI18n()
 
   const results = useMemo(() => {
     const term = query.trim().toLowerCase()
@@ -44,28 +46,28 @@ export function SearchBox({ className = '', autoFocus = false }: { className?: s
     const items: SearchResult[] = []
 
     components.filter((item) => matchesQuery(item, query)).slice(0, 5).forEach((item) => {
-      items.push({ key: `component-${item.id}`, label: `${item.name} ${item.nameCn}`, sub: `组件 · ${item.aliases.slice(0, 2).join(' / ')}`, path: `/component/${item.id}`, icon: Search })
+      items.push({ key: `component-${item.id}`, label: `${item.name} ${item.nameCn}`, sub: `${t('search.kindComponent')} · ${item.aliases.slice(0, 2).join(' / ')}`, path: `/component/${item.id}`, icon: Search })
     })
     designVariants.filter((item) => hit(item.name) || hit(item.nameEn) || hit(item.summary) || item.tags.some((tag) => hit(tag)) || hit(componentMap[item.componentId]?.name ?? '')).slice(0, 3).forEach((item) => {
-      items.push({ key: `variant-${item.id}`, label: `${item.name} ${item.nameEn}`, sub: `变体 · ${componentMap[item.componentId]?.name ?? ''}`, path: `/variants?variant=${encodeURIComponent(item.id)}`, icon: Layers })
+      items.push({ key: `variant-${item.id}`, label: `${item.name} ${item.nameEn}`, sub: `${t('search.kindVariant')} · ${componentMap[item.componentId]?.name ?? ''}`, path: `/variants?variant=${encodeURIComponent(item.id)}`, icon: Layers })
     })
     interactions.filter((item) => hit(item.name) || hit(item.nameEn) || hit(item.trigger) || hit(item.behavior)).slice(0, 3).forEach((item) => {
-      items.push({ key: `interaction-${item.id}`, label: `${item.name} ${item.nameEn}`, sub: `交互 · ${item.trigger}`, path: `/interactions?interaction=${encodeURIComponent(item.id)}`, icon: MousePointerClick })
+      items.push({ key: `interaction-${item.id}`, label: `${item.name} ${item.nameEn}`, sub: `${t('search.kindInteraction')} · ${item.trigger}`, path: `/interactions?interaction=${encodeURIComponent(item.id)}`, icon: MousePointerClick })
     })
     designStyles.filter((item) => hit(item.name) || hit(item.nameEn) || hit(item.tagline) || item.keywords.some((keyword) => hit(keyword))).slice(0, 3).forEach((item) => {
-      items.push({ key: `style-${item.id}`, label: `${item.name} ${item.nameEn}`, sub: '风格 · 配色、形态令牌与适用场景', path: `/styles/${item.id}`, icon: Palette })
+      items.push({ key: `style-${item.id}`, label: `${item.name} ${item.nameEn}`, sub: t('search.kindStyle'), path: `/styles/${item.id}`, icon: Palette })
     })
     componentStates.filter((item) => hit(item.name) || hit(item.nameEn) || hit(item.description)).slice(0, 2).forEach((item) => {
-      items.push({ key: `state-${item.id}`, label: `${item.name}状态 ${item.nameEn}`, sub: '状态 · 反馈与无障碍要求', path: `/states?state=${item.id}`, icon: ShieldCheck })
+      items.push({ key: `state-${item.id}`, label: `${item.name} ${item.nameEn}`, sub: t('search.kindState'), path: `/states?state=${item.id}`, icon: ShieldCheck })
     })
     pagePatterns.filter((item) => hit(item.name) || hit(item.nameEn) || hit(item.summary) || item.componentIds.some((id) => hit(componentMap[id]?.name ?? ''))).slice(0, 2).forEach((item) => {
-      items.push({ key: `pattern-${item.id}`, label: `${item.name} ${item.nameEn}`, sub: '页面范式 · 组件组合与布局', path: `/patterns?pattern=${item.id}`, icon: PanelsTopLeft })
+      items.push({ key: `pattern-${item.id}`, label: `${item.name} ${item.nameEn}`, sub: t('search.kindPattern'), path: `/patterns?pattern=${item.id}`, icon: PanelsTopLeft })
     })
     guidelines.filter((item) => hit(item.title) || hit(item.summary) || hit(item.recommendation)).slice(0, 2).forEach((item) => {
-      items.push({ key: `guideline-${item.id}`, label: item.title, sub: '指南 · 边界与实现建议', path: `/guidelines?guide=${item.id}`, icon: BookOpenCheck })
+      items.push({ key: `guideline-${item.id}`, label: item.title, sub: t('search.kindGuideline'), path: `/guidelines?guide=${item.id}`, icon: BookOpenCheck })
     })
     return items
-  }, [query])
+  }, [query, t])
 
   useEffect(() => setActive(0), [query])
 
@@ -125,17 +127,17 @@ export function SearchBox({ className = '', autoFocus = false }: { className?: s
               else if (query.trim()) go(`/components?q=${encodeURIComponent(query.trim())}`)
             }
           }}
-          placeholder="搜索组件、变体、交互、风格…"
+          placeholder={t('search.placeholder')}
           className="w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-faint"
           role="combobox"
-          aria-label="全局搜索"
+          aria-label={t('search.label')}
           aria-expanded={open && query.trim() !== ''}
           aria-controls={open && query.trim() !== '' ? listId : undefined}
           aria-autocomplete="list"
           aria-activedescendant={open && results[active] ? `${listId}-${results[active].key}` : undefined}
         />
         {query ? (
-          <button onClick={() => { setQuery(''); setActive(0) }} aria-label="清空搜索" className="text-faint hover:text-ink">
+          <button onClick={() => { setQuery(''); setActive(0) }} aria-label={t('search.clear')} className="text-faint hover:text-ink">
             <X size={13} />
           </button>
         ) : (
@@ -146,9 +148,11 @@ export function SearchBox({ className = '', autoFocus = false }: { className?: s
       {open && query.trim() !== '' && (
         <div className="absolute left-0 right-0 top-11 z-50 max-h-[70vh] overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-lift">
           {results.length === 0 ? (
-            <div className="px-3 py-4 text-center text-xs text-muted">没有找到「{query}」相关内容</div>
+            <div className="px-3 py-4 text-center text-xs text-muted">
+              {t('search.empty')}「{query}」
+            </div>
           ) : (
-            <div id={listId} role="listbox" aria-label="全局搜索结果">
+            <div id={listId} role="listbox" aria-label={t('search.results')}>
               {results.map((item, index) => (
                 <button
                   key={item.key}
@@ -172,9 +176,8 @@ export function SearchBox({ className = '', autoFocus = false }: { className?: s
             onClick={() => go(`/components?q=${encodeURIComponent(query.trim())}`)}
             className="mt-1 w-full rounded-lg border-t border-line px-2.5 py-2 text-left text-[11px] text-muted transition hover:text-accent"
           >
-            在组件库中查看「{query}」的搜索结果 →
-          </button>
-        </div>
+            {t('search.viewAll')}「{query}」
+          </button>        </div>
       )}
     </div>
   )

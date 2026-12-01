@@ -2,6 +2,7 @@ import { Check, Info, Layers, X } from 'lucide-react'
 import { pagePatterns, pagePatternMap } from '@/data/patterns'
 import { platformLabels } from '@/data/categories'
 import { PreviewThumb } from '@/components/preview/PreviewThumb'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import type { WizardPlatform } from './PlatformStep'
 
@@ -15,13 +16,14 @@ interface PageStepProps {
 /** 第 2 步：页面范式本身是布局骨架，缩略图基本 1:1，直接看结构拍板 */
 export function PageStep({ pageIds, platform, onToggle, onOpenDetail }: PageStepProps) {
   const mobile = platform === 'app'
+  const { t } = useI18n()
 
   return (
     <section>
-      <h1 className="text-[24px] font-semibold tracking-tight text-ink">先选要做的页面</h1>
+      <h1 className="text-[24px] font-semibold tracking-tight text-ink">{t('wizard.page.title')}</h1>
       <p className="mt-2 text-[13px] text-muted">
-        可多选，也可以跳过：不选页面就直接进入风格与提示词，只约束视觉和组件命名。
-        {mobile && '当前是移动端，骨架按手机屏幕 9:19.5 显示。'}
+        {t('wizard.page.desc')}
+        {mobile && ` ${t('wizard.page.descMobile')}`}
       </p>
 
       <div
@@ -73,14 +75,16 @@ export function PageStep({ pageIds, platform, onToggle, onOpenDetail }: PageStep
                         {platformLabels[item]}
                       </span>
                     ))}
-                    <span className="ml-auto text-[9px] text-faint">{pattern.componentIds.length} 件</span>
+                    <span className="ml-auto text-[9px] text-faint">
+                      {t('wizard.page.parts', { n: pattern.componentIds.length })}
+                    </span>
                   </span>
                 </span>
               </button>
               <button
                 type="button"
                 onClick={() => onOpenDetail(pattern.id)}
-                aria-label={`${pattern.name} 完整说明`}
+                aria-label={t('wizard.page.detail', { name: pattern.name })}
                 className="absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-line/60 bg-surface/85 text-faint opacity-0 backdrop-blur transition hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 lg:hidden"
               >
                 <Info size={11} />
@@ -93,7 +97,7 @@ export function PageStep({ pageIds, platform, onToggle, onOpenDetail }: PageStep
       {pageIds.length > 0 && (
         <div className="mt-6 rounded-2xl border border-line bg-surface p-3">
           <p className="flex items-center gap-1.5 text-[11px] text-faint">
-            <Layers size={12} className="text-accent" /> 已选 {pageIds.length} 个页面
+            <Layers size={12} className="text-accent" /> {t('wizard.page.selected', { n: pageIds.length })}
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {pageIds.map((id) => {
@@ -111,7 +115,7 @@ export function PageStep({ pageIds, platform, onToggle, onOpenDetail }: PageStep
                   <button
                     type="button"
                     onClick={() => onToggle(id)}
-                    aria-label={`移除 ${pattern.name}`}
+                    aria-label={t('wizard.page.remove', { name: pattern.name })}
                     className="flex h-6 w-6 items-center justify-center rounded text-faint transition hover:text-ink"
                   >
                     <X size={11} />

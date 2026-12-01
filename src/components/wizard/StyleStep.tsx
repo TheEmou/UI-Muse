@@ -1,6 +1,7 @@
 import { Check, Monitor, Smartphone } from 'lucide-react'
 import { designStyles } from '@/data/styles'
 import { PreviewThumb } from '@/components/preview/PreviewThumb'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import type { WizardPlatform } from './PlatformStep'
 
@@ -16,26 +17,26 @@ interface StyleStepProps {
 /** 第 3 步：同一个工作台页面在不同风格下的渲染，配色、圆角、字阶、密度一次看全 */
 export function StyleStep({ platform, onEditPlatform, styleIds, onToggleStyle, note, onNoteChange }: StyleStepProps) {
   const mobile = platform === 'app'
+  const { t } = useI18n()
 
   return (
     <section>
-      <h1 className="text-[24px] font-semibold tracking-tight text-ink">要什么气质</h1>
-      <p className="mt-2 text-[13px] text-muted">
-        风格最多选 2 个，第二个只借用配色或材质。每一项都是同一个工作台页面的完整渲染，横向比配色、圆角、字阶和留白。
-      </p>
+      <h1 className="text-[24px] font-semibold tracking-tight text-ink">{t('wizard.style.title')}</h1>
+      <p className="mt-2 text-[13px] text-muted">{t('wizard.style.desc')}</p>
 
       <div className="mt-4 flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2">
         {mobile ? <Smartphone size={13} className="text-accent" /> : <Monitor size={13} className="text-accent" />}
         <span className="text-[11.5px] text-muted">
-          当前端：<span className="font-medium text-ink">{mobile ? '移动端' : 'Web 端'}</span>
-          {mobile ? '（示例按手机屏幕比例显示）' : '（示例按桌面画布显示）'}
+          {t('wizard.style.current')}
+          <span className="font-medium text-ink">{mobile ? t('wizard.style.app') : t('wizard.style.web')}</span>
+          {mobile ? t('wizard.style.appNote') : t('wizard.style.webNote')}
         </span>
         <button
           type="button"
           onClick={onEditPlatform}
           className="ml-auto shrink-0 text-[11px] text-accent transition hover:underline"
         >
-          换端
+          {t('wizard.style.change')}
         </button>
       </div>
 
@@ -87,12 +88,12 @@ export function StyleStep({ platform, onEditPlatform, styleIds, onToggleStyle, n
       </div>
 
       <div className="mt-6">
-        <p className="text-[12px] font-semibold text-ink">其他设计要求（可选）</p>
+        <p className="text-[12px] font-semibold text-ink">{t('wizard.style.note')}</p>
         <textarea
           value={note}
           onChange={(e) => onNoteChange(e.target.value)}
           rows={3}
-          placeholder="例如：暗色模式必须支持，字体用思源黑体…"
+          placeholder={t('wizard.style.notePlaceholder')}
           className="mt-2 w-full resize-none rounded-lg border border-line bg-surface px-3 py-2 text-[11.5px] leading-5 text-ink outline-none placeholder:text-faint focus:border-accent/50"
         />
       </div>

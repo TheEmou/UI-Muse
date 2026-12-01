@@ -3,6 +3,7 @@ import { ArrowUpRight, Github } from 'lucide-react'
 import { components } from '@/data/components'
 import { designStyles } from '@/data/styles'
 import { categories } from '@/data/categories'
+import { useI18n } from '@/i18n'
 
 const referenceSystems = [
   { name: 'Ant Design', href: 'https://ant.design' },
@@ -13,7 +14,23 @@ const referenceSystems = [
   { name: 'Apple HIG', href: 'https://developer.apple.com/design' },
 ]
 
+const browseLinks = [
+  { to: '/components', key: 'nav.components' },
+  { to: '/variants', key: 'nav.variants' },
+  { to: '/interactions', key: 'nav.interactions' },
+  { to: '/styles', key: 'nav.styles' },
+  { to: '/states', key: 'nav.states' },
+  { to: '/patterns', key: 'nav.patterns' },
+  { to: '/guidelines', key: 'nav.guidelines' },
+  { to: '/naming', key: 'nav.naming' },
+  { to: '/wizard', key: 'action.wizard' },
+  { to: '/recipe', key: 'action.recipeTitle' },
+  { to: '/favorites', key: 'action.favorites' },
+]
+
 export function Footer() {
+  const { t } = useI18n()
+
   return (
     <footer className="mt-20 border-t border-line bg-surface/60">
       <div className="shell grid gap-10 py-12 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
@@ -24,78 +41,28 @@ export function Footer() {
             </span>
             <span className="text-sm font-semibold text-ink">UI Muse</span>
           </div>
-          <p className="mt-3 max-w-xs text-[13px] leading-6 text-muted">
-            为前端开发者与设计师准备的组件可视化参考站：用一个统一的名字，说清同一件事。
-          </p>
+          <p className="mt-3 max-w-xs text-[13px] leading-6 text-muted">{t('footer.desc')}</p>
           <div className="mt-4 flex flex-wrap gap-2 text-[11px] text-faint">
-            <span className="chip">{components.length} 个组件</span>
-            <span className="chip">{designStyles.length} 种风格</span>
-            <span className="chip">{categories.length} 大分类</span>
+            <span className="chip">{t('footer.chipComponents', { n: components.length })}</span>
+            <span className="chip">{t('footer.chipStyles', { n: designStyles.length })}</span>
+            <span className="chip">{t('footer.chipCategories', { n: categories.length })}</span>
           </div>
         </div>
 
         <div>
-          <p className="label-xs">浏览</p>
+          <p className="label-xs">{t('footer.browse')}</p>
           <ul className="mt-3 space-y-2 text-[13px] text-muted">
-            <li>
-              <Link to="/components" className="transition hover:text-accent">
-                全部组件
-              </Link>
-            </li>
-            <li>
-              <Link to="/variants" className="transition hover:text-accent">
-                形态变体库
-              </Link>
-            </li>
-            <li>
-              <Link to="/interactions" className="transition hover:text-accent">
-                交互模式库
-              </Link>
-            </li>
-            <li>
-              <Link to="/styles" className="transition hover:text-accent">
-                风格专题
-              </Link>
-            </li>
-            <li>
-              <Link to="/states" className="transition hover:text-accent">
-                组件状态矩阵
-              </Link>
-            </li>
-            <li>
-              <Link to="/patterns" className="transition hover:text-accent">
-                页面范式
-              </Link>
-            </li>
-            <li>
-              <Link to="/guidelines" className="transition hover:text-accent">
-                避坑与无障碍
-              </Link>
-            </li>
-            <li>
-              <Link to="/naming" className="transition hover:text-accent">
-                命名对照表
-              </Link>
-            </li>
-            <li>
-              <Link to="/wizard" className="transition hover:text-accent">
-                定调向导
-              </Link>
-            </li>
-            <li>
-              <Link to="/recipe" className="transition hover:text-accent">
-                我的配方
-              </Link>
-            </li>
-            <li>
-              <Link to="/favorites" className="transition hover:text-accent">
-                我的收藏
-              </Link>
-            </li>
+            {browseLinks.map((link) => (
+              <li key={link.to}>
+                <Link to={link.to} className="transition hover:text-accent">
+                  {t(link.key)}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
         <div>
-          <p className="label-xs">参考资料</p>
+          <p className="label-xs">{t('footer.reference')}</p>
           <ul className="mt-3 space-y-2 text-[13px] text-muted">
             {referenceSystems.slice(0, 4).map((item) => (
               <li key={item.name}>
@@ -114,7 +81,7 @@ export function Footer() {
         </div>
 
         <div>
-          <p className="label-xs">设计体系</p>
+          <p className="label-xs">{t('footer.systems')}</p>
           <ul className="mt-3 space-y-2 text-[13px] text-muted">
             {referenceSystems.slice(4).map((item) => (
               <li key={item.name}>
@@ -135,7 +102,9 @@ export function Footer() {
 
       <div className="border-t border-line">
         <div className="shell flex flex-col items-start justify-between gap-3 py-5 text-[11px] text-faint sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} UI Muse · 组件命名可视化工具书 · 数据为演示用 Mock</p>
+          <p>
+            © {new Date().getFullYear()} UI Muse · {t('footer.note')} · {t('footer.license')}
+          </p>
           <div className="flex items-center gap-4">
             <span>React 18 · Vite · Tailwind CSS</span>
             <a

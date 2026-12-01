@@ -8,6 +8,7 @@ import { variantMap } from '@/data/variants'
 import { interactionMap } from '@/data/interactions'
 import { PreviewThumb } from '@/components/preview/PreviewThumb'
 import { CopyButton } from '@/components/ui/CopyButton'
+import { useI18n } from '@/i18n'
 import type { WizardPlatform } from './PlatformStep'
 
 interface PromptStepProps {
@@ -40,17 +41,17 @@ export function PromptStep({
   onReset,
   onJump,
 }: PromptStepProps) {
+  const { t } = useI18n()
+
   return (
     <section>
       <h1 className="flex items-center gap-2 text-[24px] font-semibold tracking-tight text-ink">
-        <Wand2 size={20} className="text-accent" /> 提示词好了
+        <Wand2 size={20} className="text-accent" /> {t('wizard.prompt.title')}
       </h1>
-      <p className="mt-2 text-[13px] text-muted">
-        按「页面 → 组件 → 变体 / 交互」组织，整段追加到你的 vibe coding 提示词末尾即可。
-      </p>
+      <p className="mt-2 text-[13px] text-muted">{t('wizard.prompt.desc')}</p>
 
       <div className="mt-5 flex flex-wrap gap-1.5">
-        <span className="chip">{platform === 'app' ? '移动端 App' : 'Web 端'}</span>
+        <span className="chip">{platform === 'app' ? t('wizard.prompt.app') : t('wizard.prompt.web')}</span>
         {styleIds.map((id) => (
           <span key={id} className="chip">
             {designStyles.find((style) => style.id === id)?.name}
@@ -61,20 +62,18 @@ export function PromptStep({
             {pagePatternMap[id]?.name} · {(picks[id] ?? emptyPick(id)).componentIds.length}
           </span>
         ))}
-        <span className="chip">{variantCount} 个变体</span>
-        <span className="chip">{interactionCount} 个交互</span>
+        <span className="chip">{t('wizard.prompt.variants', { n: variantCount })}</span>
+        <span className="chip">{t('wizard.prompt.interactions', { n: interactionCount })}</span>
       </div>
 
       <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-          <span className="text-[12px] font-semibold text-ink">已选清单</span>
-          <span className="text-[10.5px] text-faint">点组件可回上一步改</span>
+          <span className="text-[12px] font-semibold text-ink">{t('wizard.prompt.list')}</span>
+          <span className="text-[10.5px] text-faint">{t('wizard.prompt.listHint')}</span>
         </div>
         <div className="divide-y divide-line">
           {!pageIds.length && (
-            <p className="px-4 py-5 text-center text-[11.5px] leading-5 text-muted">
-              这次跳过了页面选择，提示词里只有端、风格与交互约束。要补页面可以回第 2 步。
-            </p>
+            <p className="px-4 py-5 text-center text-[11.5px] leading-5 text-muted">{t('wizard.prompt.emptyPages')}</p>
           )}
           {pageIds.map((pageId) => {
             const pattern = pagePatternMap[pageId]

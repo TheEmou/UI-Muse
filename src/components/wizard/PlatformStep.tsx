@@ -1,5 +1,6 @@
 import { Check, Monitor, Smartphone } from 'lucide-react'
 import { PreviewThumb } from '@/components/preview/PreviewThumb'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 export type WizardPlatform = 'web' | 'app'
@@ -9,37 +10,37 @@ interface PlatformStepProps {
   onChange: (platform: WizardPlatform) => void
 }
 
-const options: {
-  id: WizardPlatform
-  title: string
-  desc: string
-  points: string[]
-  icon: typeof Monitor
-}[] = [
-  {
-    id: 'web',
-    title: 'Web 端',
-    desc: '桌面优先，一屏能放更多信息；向下兼容平板与手机断点。',
-    points: ['1280 / 768 断点', 'hover 与右键菜单', '表格、侧边导航'],
-    icon: Monitor,
-  },
-  {
-    id: 'app',
-    title: '移动端',
-    desc: '手机优先，单手可达；所有示例按手机比例（9:19.5）展示。',
-    points: ['44px 以上触摸区', '底部安全区、手势返回', '全宽表单、底部操作栏'],
-    icon: Smartphone,
-  },
-]
-
 /** 第 1 步：端是后面所有判断的前提，必须显式选一个，不给「两端都要」这种模糊选项 */
 export function PlatformStep({ platform, onChange }: PlatformStepProps) {
+  const { t, list } = useI18n()
+
+  const options: {
+    id: WizardPlatform
+    title: string
+    desc: string
+    points: string[]
+    icon: typeof Monitor
+  }[] = [
+    {
+      id: 'web',
+      title: t('wizard.platform.web'),
+      desc: t('wizard.platform.webDesc'),
+      points: list('wizard.platform.webPoints'),
+      icon: Monitor,
+    },
+    {
+      id: 'app',
+      title: t('wizard.platform.app'),
+      desc: t('wizard.platform.appDesc'),
+      points: list('wizard.platform.appPoints'),
+      icon: Smartphone,
+    },
+  ]
+
   return (
     <section>
-      <h1 className="text-[24px] font-semibold tracking-tight text-ink">先定做在哪一端</h1>
-      <p className="mt-2 text-[13px] text-muted">
-        端决定组件范围、断点和示例的展示比例，必须先选一个。选移动端后，后面每一步的预览都会装进手机屏幕里看。
-      </p>
+      <h1 className="text-[24px] font-semibold tracking-tight text-ink">{t('wizard.platform.title')}</h1>
+      <p className="mt-2 text-[13px] text-muted">{t('wizard.platform.desc')}</p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {options.map((option) => {
@@ -101,9 +102,7 @@ export function PlatformStep({ platform, onChange }: PlatformStepProps) {
         })}
       </div>
 
-      {!platform && (
-        <p className="mt-3 text-[11px] text-faint">选一个才能继续，后面所有组件范围和预览比例都跟着它走。</p>
-      )}
+      {!platform && <p className="mt-3 text-[11px] text-faint">{t('wizard.platform.hint')}</p>}
     </section>
   )
 }
