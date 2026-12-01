@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, X } from 'lucide-react'
 import { componentMap, namingOf } from '@/data/components'
@@ -336,7 +337,7 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
     }
   }, [item, styleId, device, onOpenDetail, t, lang, labels])
 
-  const { mounted, visible } = usePresence(Boolean(item), 220)
+  const { mounted } = usePresence(Boolean(item), 260)
   // 关闭时 item 已变 null，留住上一次的内容把滑出动画播完
   const [lastItem, setLastItem] = useState(item)
   const [lastContent, setLastContent] = useState(content)
@@ -345,6 +346,72 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
     if (content) setLastContent(content)
   }, [item, content])
 
+  // 抽屉挂到 body 上：向导步骤容器带 transform（步骤转场），
+  // 会把 position:fixed 变成相对它定位，导致遮罩遮不到 footer、层级被底部栏压住。
+  // 锁滚动只依赖 mounted：onClose 是内联函数，放进依赖会让副作用反复清理/重跑，
+  // 清理时把已经写进去的 hidden 当成旧值存下来，就会出现「关掉抽屉后页面滚不动」。
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  useEffect(() => {
+    if (!mounted) return
+    const body = document.body
+    const prev = body.style.overflow
+    body.style.overflow = 'hidden'
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeRef.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      // 兜底：旧值若已经是 hidden，说明上次清理漏了，直接松开，别把锁带出抽屉之外
+      body.style.overflow = prev === 'hidden' ? '' : prev
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [mounted])
+
+  // 进出场用 WAAPI 播：挂载即播，不依赖 CSS transition / @starting-style 的时序
+  const panelRef = useRef<HTMLElement>(null)
+  const scrimRef = useRef<HTMLButtonElement>(null)
+  const wasOpen = useRef(false)
+  useEffect(() => {
+    const panel = panelRef.current
+    const scrim = scrimRef.current
+    if (!panel || !scrim) return
+    const isOpen = Boolean(item)
+    if (isOpen === wasOpen.current) return
+    wasOpen.current = isOpen
+
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduced || typeof panel.animate !== 'function') {
+      panel.style.transform = isOpen ? 'none' : 'translateX(100%)'
+      panel.style.opacity = isOpen ? '1' : '0'
+      scrim.style.opacity = isOpen ? '1' : '0'
+      return
+    }
+
+    const duration = 240
+    const easing = 'cubic-bezier(.22,1,.36,1)'
+    // 先清掉上一段动画，否则它带着 fill:both 会一直压住新动画的位移
+    panel.getAnimations().forEach((item) => item.cancel())
+    scrim.getAnimations().forEach((item) => item.cancel())
+    panel.animate(
+      isOpen
+        ? [
+            { transform: 'translateX(100%)', opacity: 0 },
+            { transform: 'translateX(0)', opacity: 1 },
+          ]
+        : [
+            { transform: 'translateX(0)', opacity: 1 },
+            { transform: 'translateX(100%)', opacity: 0 },
+          ],
+      { duration, easing, fill: 'both' },
+    )
+    scrim.animate([{ opacity: isOpen ? 0 : 1 }, { opacity: isOpen ? 1 : 0 }], {
+      duration: isOpen ? 200 : 160,
+      easing: 'ease',
+      fill: 'both',
+    })
+  }, [item, mounted])
+
   if (!mounted) return null
   const shownItem = item ?? lastItem
   const shownContent = content ?? lastContent
@@ -352,23 +419,21 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
   const previewHeight =
     device === 'mobile' ? (shownItem.kind === 'page' ? 'h-[400px]' : 'h-[230px]') : 'h-[210px]'
 
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+  return createPortal(
+    <div className="fixed inset-0 z-[80] flex justify-end">
       <button
+        ref={scrimRef}
         type="button"
         aria-label={t('drawer.closeAria')}
         onClick={onClose}
-        className={`absolute inset-0 cursor-default bg-black/35 backdrop-blur-[1px] transition-opacity duration-200 ${
-          visible ? 'opacity-100' : 'opacity-0'
-        }`}
+        className="absolute inset-0 cursor-default bg-black/35 backdrop-blur-[1px]"
       />
       <aside
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={t('drawer.ariaLabel', { name: shownContent.title })}
-        className={`relative flex h-full w-full max-w-[440px] flex-col border-l border-line bg-canvas shadow-2xl transition-[transform,opacity] duration-[240ms] ease-[cubic-bezier(.22,1,.36,1)] ${
-          visible ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'
-        }`}
+        className="relative flex h-full w-full max-w-[440px] flex-col border-l border-line bg-canvas shadow-2xl"
       >
         <header className="flex items-start gap-2 border-b border-line px-4 py-3">
           <div className="min-w-0 flex-1">
@@ -405,6 +470,7 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
           </div>
         </div>
       </aside>
-    </div>
+    </div>,
+    document.body,
   )
 }

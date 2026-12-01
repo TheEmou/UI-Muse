@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Layers, X } from 'lucide-react'
 import { recipeCount, useAppStore } from '@/store/useAppStore'
 import { usePresence } from '@/lib/usePresence'
@@ -13,7 +13,34 @@ export function RecipeBar() {
   const { t } = useI18n()
   const count = recipeCount(recipe)
   const show = count > 0 && location.pathname !== '/recipe'
-  const { mounted, visible } = usePresence(show, 220)
+  const { mounted } = usePresence(show, 220)
+  const barRef = useRef<HTMLDivElement>(null)
+  const wasShown = useRef(false)
+  // 出场用 WAAPI，挂载即播，不依赖 CSS 过渡的时序
+  useEffect(() => {
+    const el = barRef.current
+    if (!el || show === wasShown.current) return
+    wasShown.current = show
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduced || typeof el.animate !== 'function') {
+      el.style.transform = show ? 'none' : 'translateY(12px)'
+      el.style.opacity = show ? '1' : '0'
+      return
+    }
+    el.getAnimations().forEach((item) => item.cancel())
+    el.animate(
+      show
+        ? [
+            { transform: 'translateY(12px)', opacity: 0 },
+            { transform: 'translateY(0)', opacity: 1 },
+          ]
+        : [
+            { transform: 'translateY(0)', opacity: 1 },
+            { transform: 'translateY(12px)', opacity: 0 },
+          ],
+      { duration: 200, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' },
+    )
+  }, [show, mounted])
   // 清空时数字先留住一帧，滑出动画里不会闪成 0
   const [lastCount, setLastCount] = useState(count)
   useEffect(() => {
@@ -25,9 +52,8 @@ export function RecipeBar() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
       <div
-        className={`pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-line bg-surface/95 py-2 pl-3 pr-2 shadow-lift backdrop-blur-xl transition-[transform,opacity] duration-200 ease-[cubic-bezier(.22,1,.36,1)] ${
-          visible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
-        }`}
+        ref={barRef}
+        className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-line bg-surface/95 py-2 pl-3 pr-2 shadow-lift backdrop-blur-xl"
       >
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-white">
           <Layers size={13} />

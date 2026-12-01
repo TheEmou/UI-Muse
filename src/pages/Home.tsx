@@ -286,7 +286,7 @@ export function HomePage() {
 
       {/* ---------------- 形态变体 ---------------- */}
       <section className="border-y border-line bg-surface/40 py-16">
-        <div className="shell">
+        <Reveal className="shell">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="label-xs">{t('home.variants.label')}</p>
@@ -329,11 +329,12 @@ export function HomePage() {
               )
             })}
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* ---------------- 交互模式 ---------------- */}
-      <section className="shell py-16">
+      <section className="py-16">
+        <Reveal className="shell">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="label-xs">{t('home.interactions.label')}</p>
@@ -370,6 +371,7 @@ export function HomePage() {
             )
           })}
         </div>
+        </Reveal>
       </section>
 
       {/* ---------------- 精选组件 ---------------- */}
@@ -433,7 +435,8 @@ export function HomePage() {
       </section>
 
       {/* ---------------- 新增内容维度 ---------------- */}
-      <section className="shell py-16">
+      <section className="py-16">
+        <Reveal className="shell">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="label-xs">{t('home.beyond.label')}</p>
@@ -454,11 +457,12 @@ export function HomePage() {
             </Link>
           ))}
         </div>
+        </Reveal>
       </section>
 
       {/* ---------------- 能力说明 ---------------- */}
       <section className="border-t border-line bg-surface/40 py-16">
-        <div className="shell grid gap-4 md:grid-cols-3">
+        <Reveal className="shell grid gap-4 md:grid-cols-3">
           {[
             {
               icon: Copy,
@@ -484,7 +488,7 @@ export function HomePage() {
               <p className="mt-1.5 text-[12.5px] leading-6 text-muted">{item.desc}</p>
             </div>
           ))}
-        </div>
+        </Reveal>
         <div className="shell mt-4">
           <Link
             to="/favorites"

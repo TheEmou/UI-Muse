@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   Heart,
@@ -57,6 +57,23 @@ export function Header() {
   const recipe = useAppStore((s) => s.recipe)
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
+  const navRef = useRef<HTMLElement>(null)
+  const [pill, setPill] = useState({ left: 0, width: 0, ready: false })
+
+  // 顶部导航的选中块跟着当前路由滑动过去
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = navRef.current?.querySelector<HTMLElement>('a[aria-current="page"]')
+      if (!el) {
+        setPill((prev) => ({ ...prev, ready: false }))
+        return
+      }
+      setPill({ left: el.offsetLeft, width: el.offsetWidth, ready: true })
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [location.pathname])
   const count = recipeCount(recipe)
   const { t } = useI18n()
 
@@ -73,7 +90,16 @@ export function Header() {
           </span>
         </Link>
 
-        <nav className="ml-2 hidden items-center gap-0.5 xl:flex">
+        <nav ref={navRef} className="relative ml-2 hidden items-center gap-0.5 xl:flex">
+          <span
+            aria-hidden
+            className={cn(
+              'pointer-events-none absolute bottom-0 top-0 rounded-lg bg-accent-soft',
+              'transition-[left,width,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)]',
+              pill.ready ? 'opacity-100' : 'opacity-0',
+            )}
+            style={{ left: pill.left, width: pill.width }}
+          />
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -81,8 +107,8 @@ export function Header() {
               end={item.to === '/'}
               className={({ isActive }) =>
                 cn(
-                  'rounded-lg px-2 py-1.5 text-[12.5px] font-medium transition',
-                  isActive ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-elevated hover:text-ink',
+                  'relative z-10 rounded-lg px-2 py-1.5 text-[12.5px] font-medium transition-colors',
+                  isActive ? 'text-accent' : 'text-muted hover:text-ink',
                 )
               }
             >

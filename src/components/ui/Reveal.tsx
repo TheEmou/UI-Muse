@@ -42,7 +42,7 @@ export function Reveal({ children, delay = 0, className, as = 'div' }: RevealPro
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) reveal()
       },
-      { threshold: 0.1, rootMargin: '0px 0px -8% 0px' },
+      { threshold: 0.08, rootMargin: '0px 0px -15% 0px' },
     )
     observer.observe(node)
 
@@ -54,7 +54,7 @@ export function Reveal({ children, delay = 0, className, as = 'div' }: RevealPro
         ticking = false
         if (stopped) return
         const rect = node.getBoundingClientRect()
-        if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) reveal()
+        if (rect.top < window.innerHeight * 0.85 && rect.bottom > 0) reveal()
       })
     }
     window.addEventListener('scroll', onScroll, { passive: true })

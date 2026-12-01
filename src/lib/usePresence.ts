@@ -11,9 +11,16 @@ export function usePresence(open: boolean, duration = 260) {
   useEffect(() => {
     if (open) {
       setMounted(true)
-      // 先以初始态挂载一帧，再切到显示态，过渡才会生效
-      const frame = requestAnimationFrame(() => setVisible(true))
-      return () => cancelAnimationFrame(frame)
+      // 双 rAF：确保「初始态」这一帧真的画出去，下一帧再切显示态，过渡才会生效
+      // （单 rAF 时 React 的调度可能和它同批提交，元素一挂载就是终态，动画直接丢失）
+      let inner = 0
+      const frame = requestAnimationFrame(() => {
+        inner = requestAnimationFrame(() => setVisible(true))
+      })
+      return () => {
+        cancelAnimationFrame(frame)
+        cancelAnimationFrame(inner)
+      }
     }
     setVisible(false)
     const timer = window.setTimeout(() => setMounted(false), duration)
