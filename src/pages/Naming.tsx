@@ -5,7 +5,7 @@ import { components, namingOf, systemMeta } from '@/data/components'
 import { categories, categoryMap } from '@/data/categories'
 import { useI18n } from '@/i18n'
 import { labelsFor } from '@/i18n/labels'
-import { cn, matchesQuery } from '@/lib/utils'
+import { cn, matchesQuery, namingValue } from '@/lib/utils'
 import type { CategoryId } from '@/types'
 
 export function NamingPage() {
@@ -152,7 +152,9 @@ export function NamingPage() {
                         </button>
                       </div>
                       <div className="mt-0.5 text-[11px] font-normal text-faint">
-                        {component.nameCn} · {labels.category[component.category] ?? categoryMap[component.category]?.name}
+                        {lang === 'en'
+                          ? labels.category[component.category] ?? component.category
+                          : `${component.nameCn} · ${labels.category[component.category] ?? categoryMap[component.category]?.name}`}
                       </div>
                     </th>
                     {naming.map((cell) => (
@@ -170,7 +172,7 @@ export function NamingPage() {
                           )}
                           title={cell.status === 'unknown' ? t('naming.unknownTitle') : undefined}
                         >
-                          {cell.value}
+                          {cell.status === 'unknown' ? t('detail.pending') : namingValue(cell.value, lang)}
                         </span>
                       </td>
                     ))}

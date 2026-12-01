@@ -29,15 +29,7 @@ export function HomePage() {
   const labels = labelsFor(lang)
   const hotLabels = list('home.hotItems')
   const wizardSteps = list('home.wizard.steps')
-  const previewLines = [
-    '# 设计规格补充（由 UI Muse 生成）',
-    '## 1. 目标端      Web · 1280 / 768',
-    '## 2. 视觉风格    Business · Teal',
-    '## 3. 页面与组件  当前页面 · 6 个组件',
-    '## 4. 形态变体    3 个变体',
-    '## 5. 交互规范    2 个交互',
-    '## 6. 实现与验收  令牌统一 · 无障碍',
-  ]
+  const previewLines = list('home.wizard.previewLines')
   const featuredComponents = featured
     .map((id) => components.find((c) => c.id === id))
     .filter((c): c is NonNullable<typeof c> => Boolean(c))

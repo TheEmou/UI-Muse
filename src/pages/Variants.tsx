@@ -4,6 +4,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Layers } from 'lucide-react'
 import type { PlatformScope, VariantFamily } from '@/types'
 import { variantFamilyLabels } from '@/types'
 import { designVariants } from '@/data/variants'
+import { tagLabel } from '@/data/en/tags'
 import { componentMap } from '@/data/components'
 import { interactionMap } from '@/data/interactions'
 import { VariantPreview } from '@/components/preview'
@@ -99,7 +100,7 @@ function VariantRow({
                   <div className="flex min-w-0 gap-1 overflow-hidden">
                     {variant.tags.slice(0, 2).map((tag) => (
                       <span key={tag} className="chip !px-1.5 !py-0.5 !text-[9.5px]">
-                        #{tag}
+                        #{tagLabel(tag, lang)}
                       </span>
                     ))}
                   </div>

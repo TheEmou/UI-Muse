@@ -73,7 +73,8 @@ try {
     assert.equal(naming.length, 6, `${component.id} 命名对照不足 6 个体系`)
     for (const row of naming) {
       assert.ok(['verified', 'absent', 'unknown'].includes(row.status), `${component.id} 命名状态无效`)
-      if (row.status === 'unknown') assert.equal(row.value, '待核验', `${component.id} 未知命名被伪装成已知名称`)
+      // unknown 用占位符，「待核验」由界面按语言渲染，数据层不再写死中文
+      if (row.status === 'unknown') assert.equal(row.value, '—', `${component.id} 未知命名被伪装成已知名称`)
       if (row.status === 'absent') assert.equal(row.value, '—', `${component.id} 缺失命名标记不正确`)
     }
   }

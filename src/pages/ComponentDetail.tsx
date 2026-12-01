@@ -16,7 +16,7 @@ import { designStyles, getStyle } from '@/data/styles'
 import { useAppStore } from '@/store/useAppStore'
 import { useI18n } from '@/i18n'
 import { labelsFor, pickName } from '@/i18n/labels'
-import { cn } from '@/lib/utils'
+import { cn, namingValue } from '@/lib/utils'
 
 export function ComponentDetailPage() {
   const { id = '' } = useParams()
@@ -296,7 +296,7 @@ export function ComponentDetailPage() {
                   {namingRows.map((row) => (
                     <tr key={row.id} className="border-b border-line/70 last:border-0">
                       <td className="px-4 py-2.5 text-muted">{row.label}</td>
-                      <td className="px-4 py-2.5 font-mono text-[12.5px] text-ink">{row.value}</td>
+                      <td className="px-4 py-2.5 font-mono text-[12.5px] text-ink">{namingValue(row.value, lang)}</td>
                       <td className="px-4 py-2.5">
                         {row.status === 'unknown' ? (
                           <span className="italic text-faint">{t('detail.pending')}</span>

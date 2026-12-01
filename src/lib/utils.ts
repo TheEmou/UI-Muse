@@ -20,8 +20,20 @@ export const matchesQuery = (component: UIComponent, query: string) => {
   return term.split(/\s+/).every((part) => haystack.includes(part))
 }
 
-export const downloadFile = (filename: string, content: string, mime: string) => {
-  const blob = new Blob([content], { type: mime })
+/**
+ * 设计体系里的命名值常是「Button 按钮」这种中英混排。
+ * 英文界面下只保留拉丁部分，避免看起来像没翻译；纯中文值原样保留。
+ */
+export const namingValue = (value: string, lang: 'zh' | 'en') => {
+  if (lang !== 'en') return value
+  const latin = value
+    .replace(/[\u3000-\u303f\u4e00-\u9fa5\uff00-\uffef]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return latin || value
+}
+
+export const downloadFile = (filename: string, content: string, mime: string) => {  const blob = new Blob([content], { type: mime })
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url

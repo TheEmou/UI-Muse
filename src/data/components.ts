@@ -1386,7 +1386,7 @@ export const namingOf = (component: UIComponent) =>
   systemMeta.map((system) => {
     const explicit = component.naming?.[system.id]
     const status: 'verified' | 'absent' | 'unknown' = explicit === undefined ? 'unknown' : explicit === '—' ? 'absent' : 'verified'
-    const value = status === 'unknown' ? '待核验' : explicit ?? '—'
+    const value = status === 'unknown' ? '—' : explicit ?? '—'
     return {
       ...system,
       value,
