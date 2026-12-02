@@ -19,19 +19,10 @@ export const variantsEn: Record<string, VariantTextEn> = {
     features: ['16px side margins', '999px radius', 'Floating shadow', 'Translucent material'],
     behaviors: ['Content scrolls beneath it', 'Tap to switch pages', '44px touch targets'],
   },
-  'tabbar-auto-hide': {
-    summary: 'The capsule tucks away as you scroll down and returns when you scroll back up — the smallest footprint.',
-    features: ['Floating capsule', 'Hides on scroll down', 'Returns on scroll up', '220ms transition'],
-  },
   'tabbar-center-fab': {
     summary: 'A gap in the middle of the bar holds a raised circular action, keeping "create" always reachable.',
     features: ['56px raised centre button', 'Notched bar', 'Saturated accent'],
     behaviors: ['Opens the create flow', 'Other tabs switch as usual', 'Sits 12px above the bar'],
-  },
-  'tabbar-icon-only': {
-    summary: 'Icons only, with a dot or fill for the selected item — for 4–5 entries whose icons are unambiguous.',
-    features: ['Icons only', 'Dot or fill for selection', '48px height'],
-    behaviors: ['Tap to switch', 'Selected icon fills and gains a dot', 'Needs aria-label without text'],
   },
   'navbar-standard': {
     summary: 'Fixed 44pt height: back on the left, centred title, actions on the right — the safest option.',
@@ -42,11 +33,6 @@ export const variantsEn: Record<string, VariantTextEn> = {
     summary: 'A large title on the home screen that shrinks into a small sticky title as you scroll.',
     features: ['34pt large title', 'Collapses on scroll', 'Background becomes solid'],
     behaviors: ['Collapses to 17pt after 52px', 'Expands when pulled back to top'],
-  },
-  'navbar-immersive': {
-    summary: 'A transparent bar over the hero image that only gains background and blur over content.',
-    features: ['Transparent at first', 'White text with gradient scrim', 'Blur after scrolling'],
-    behaviors: ['Turns solid after 120px', 'Status bar icons invert with the background'],
   },
   'navbar-search': {
     summary: 'The search field takes the title slot, making "find something" the only first-screen action.',
@@ -68,11 +54,6 @@ export const variantsEn: Record<string, VariantTextEn> = {
     features: ['Icon + label', 'Four per row', 'No dividers'],
     behaviors: ['Runs and closes on tap', 'Can page sideways for more actions'],
   },
-  'actionsheet-single': {
-    summary: 'Uses the sheet for a single choice: tapping selects and closes — friendlier than a dropdown.',
-    features: ['Check on the right', 'Six options or fewer', 'Cancel at the bottom'],
-    behaviors: ['Selects and collapses on tap', 'Current value is pre-checked'],
-  },
   'sheet-half': {
     summary: 'A bottom sheet parked at half height for options, filters and other secondary content.',
     features: ['50% height', '20px radius', 'Drag handle'],
@@ -93,11 +74,6 @@ export const variantsEn: Record<string, VariantTextEn> = {
     features: ['Elevation 2 shadow', '12px radius', 'No border'],
     behaviors: ['Shadow drops 2px on press', 'The whole card is clickable'],
   },
-  'card-expandable': {
-    summary: 'The card shows a summary and expands in place — no navigation, no overlay.',
-    features: ['Two-line summary', 'Rotating chevron', '240ms height transition'],
-    behaviors: ['Tap to expand or collapse', 'Scrolls the card into view after expanding'],
-  },
   'card-media-overlay': {
     summary: 'Text sits on the image over a bottom gradient, fitting more content per screen.',
     features: ['Full-bleed image', '60% bottom gradient', 'White text, single-line title'],
@@ -108,21 +84,6 @@ export const variantsEn: Record<string, VariantTextEn> = {
     features: ['Snap scrolling', 'Next card shows 1/4', '68vw card width'],
     behaviors: ['Swipe with snapping', 'Tap to open', '"View all" appears at the end'],
   },
-  'list-grouped': {
-    summary: 'Groups by initial or type, with sticky group headers so long lists keep their bearings.',
-    features: ['32px group headers', 'Sticky on scroll', 'Alphabet index on the right'],
-    behaviors: ['Headers stick as you pass', 'Tap the index to jump'],
-  },
-  'tabs-scrollable': {
-    summary: 'Tabs scroll horizontally when they exceed the screen, and the selected one scrolls into the middle.',
-    features: ['Fluid tab widths', 'Fading edges', 'Selected tab centres'],
-    behaviors: ['Swipe to browse', 'scrollIntoView on tap', 'Scrollbar hidden'],
-  },
-  'table-expandable': {
-    summary: 'Rows expand in place to show details, so users do not leave the list for a few fields.',
-    features: ['Leading chevron', 'Expanded area spans the row', 'Keeps paging and filters'],
-    behaviors: ['Tap the chevron to toggle', 'Only one row expands at a time', 'Scrolls the row into view'],
-  },
   'table-cardlist': {
     summary: 'On mobile each table row becomes a card, columns turn into key–value pairs, no horizontal scroll.',
     features: ['3–4 per screen', 'Key–value layout', 'Primary field in bold'],
@@ -132,11 +93,6 @@ export const variantsEn: Record<string, VariantTextEn> = {
     summary: 'A wheel rises from the bottom to pick one value — the standard mobile answer.',
     features: ['Wheel with highlight band', 'Confirm / cancel', 'Multi-column linkage'],
     behaviors: ['Highlights the middle value when it settles', 'Writes back to the trigger on confirm'],
-  },
-  'select-multi-tags': {
-    summary: 'Selected values stack as tags inside the field and can be removed — for 3–8 finite choices.',
-    features: ['Tags plus input row', 'Wraps when full', 'Clear all'],
-    behaviors: ['Enter to add', 'Tap x to remove', 'Options show a check'],
   },
   'datepicker-range': {
     summary: 'Picks a start and end date and shades the range, usually with "last 7 days" presets.',
@@ -152,11 +108,6 @@ export const variantsEn: Record<string, VariantTextEn> = {
     summary: 'The label shrinks above the field on focus, saving space without losing the field name.',
     features: ['Label floats on focus', 'Accent border', 'Error turns the field red'],
     behaviors: ['Label stays up when focused or filled', 'Falls back when empty on blur'],
-  },
-  'switch-labeled': {
-    summary: 'Writes on/off inside the track, lowering the learning cost of first use.',
-    features: ['Text inside the track', 'Icon on the thumb', 'Grey track when off'],
-    behaviors: ['Applies instantly on tap', '120ms easing on toggle'],
   },
   'modal-sheet': {
     summary: 'Turns the confirm dialog into a bottom sheet so the thumb can reach the actions.',
@@ -203,11 +154,6 @@ export const variantsEn: Record<string, VariantTextEn> = {
     features: ['Full-width panel', '2–4 column groups', 'Icons and descriptions'],
     behaviors: ['Opens after 120ms hover', 'Stays open inside the panel', 'Falls back to an accordion on mobile'],
   },
-  'button-loading': {
-    summary: 'Keeps the button width and swaps content for a spinner, so the layout does not jump.',
-    features: ['Width locked', 'Blocks double submit', 'Spinner replaces the label'],
-    behaviors: ['Enters loading on tap', 'Restores the label when done', 'Restores and allows retry on failure'],
-  },
   'button-split': {
     summary: 'Primary action beside "more ways", separated by a rule — efficiency plus options.',
     features: ['Primary button + arrow zone', 'Shared outline', 'Dropdown for other actions'],
@@ -237,11 +183,6 @@ export const variantsEn: Record<string, VariantTextEn> = {
     summary: 'Steps run vertically so each can hold a description and time — good for approvals and logistics.',
     features: ['Vertical connector', 'Description per step', 'Current step highlighted'],
     behaviors: ['Current step stays visible while scrolling', 'Completed steps can be reviewed', 'Future steps are not clickable'],
-  },
-  'breadcrumb-collapsed': {
-    summary: 'Deep hierarchies collapse the middle into an ellipsis, keeping the ends and one line.',
-    features: ['First + ellipsis + last', 'Ellipsis expands', 'Current page highlighted'],
-    behaviors: ['Tap the ellipsis to reveal all', 'Stays expanded afterwards', 'Long text truncates'],
   },
   'dropdown-context': {
     summary: 'A menu at the pointer puts "what can I do with this" next to the cursor.',
@@ -278,16 +219,6 @@ export const variantsEn: Record<string, VariantTextEn> = {
     features: ['Sliding plate', 'Equal widths', 'Selected label bold'],
     behaviors: ['Plate slides to the target', 'Swipe horizontally to switch'],
   },
-  'table-sticky-column': {
-    summary: 'The first column stays put while the rest scrolls, so you always know which row you are on.',
-    features: ['Sticky first column', 'Shadow on the scroll edge', 'Header sticks too'],
-    behaviors: ['First column does not move', 'Shadow appears at the edge', 'Column widths are draggable'],
-  },
-  'table-compact': {
-    summary: 'Rows compress to 36px with zebra striping, fitting 40% more per screen for ops monitoring.',
-    features: ['36px rows', 'Zebra stripes', '12px type'],
-    behaviors: ['Hover highlights the row', 'Sorting and filters stay compact', 'Can switch back to standard density'],
-  },
   'tabs-icon': {
     summary: 'Icon above label speeds recognition — for 3–5 parallel views.',
     features: ['Icon + label', 'Filled when selected', 'Equal widths'],
@@ -298,50 +229,15 @@ export const variantsEn: Record<string, VariantTextEn> = {
     features: ['360px wide', 'Destructive action in red', 'Focus defaults to cancel'],
     behaviors: ['Esc acts as cancel', 'Shows a result after confirming', 'Backdrop does not close it'],
   },
-  'message-stack': {
-    summary: 'Messages stack vertically with the newest at the bottom; a fourth pushes out the oldest.',
-    features: ['Up to three', '8px gaps', 'All dismiss after 3s'],
-    behaviors: ['New messages enter from the bottom', 'Hover pauses the timer', 'Overflow fades out at the top'],
-  },
   'pagination-load-more': {
     summary: 'An explicit button at the end of the list leaves "keep going?" to the user.',
     features: ['Centred button', 'Shows how many remain', 'Disabled while loading'],
     behaviors: ['Appends the next page', 'Ends with "no more"', 'Retries on failure'],
   },
-  'select-async-search': {
-    summary: 'Type a keyword and fetch candidates asynchronously instead of expanding every option.',
-    features: ['Type to search', 'Async results', 'Selected values echoed separately'],
-    behaviors: ['Requests after 250ms idle', 'Shows loading and does not refire', 'Offers clearing when empty'],
-  },
-  'datepicker-presets': {
-    summary: 'Common ranges sit before the calendar: choose fast, then fine-tune the exact dates.',
-    features: ['Presets on top', 'Syncs the calendar range', 'Custom entry kept'],
-    behaviors: ['Preset fills and closes', 'Custom expands two months', 'Presets keep a clear selected state'],
-  },
-  'form-inline-validation': {
-    summary: 'Validation sits next to the field and reacts on blur or fix, not only on submit.',
-    features: ['Inline hint under the field', 'Validates on blur', 'Keeps what was typed on error'],
-    behaviors: ['Shows the error on first blur', 'Clears as soon as it is fixed', 'Focuses the first invalid field on submit'],
-  },
-  'form-autosave': {
-    summary: 'Saves a draft once typing stops, replacing the submit button with light status feedback.',
-    features: ['Debounced autosave', 'Saved-at timestamp', 'Keeps local edits offline'],
-    behaviors: ['Saves 800ms after typing stops', 'Shows light progress while saving', 'Keeps content on failure with retry'],
-  },
   'drawer-push': {
     summary: 'The drawer pushes the main content aside instead of covering it, preserving hierarchy and continuity.',
     features: ['Main page shifts sideways', '72% drawer width', 'Scrim closes on tap'],
     behaviors: ['Main page moves right when open', 'Returns to place when closed', 'Back gesture closes the drawer first'],
-  },
-  'modal-stacked': {
-    summary: 'A new dialog stacks on the previous one and narrows at each level, returning to the original context on close.',
-    features: ['Each level scales back', 'Closes only the current layer', 'Fixed footer actions'],
-    behaviors: ['Keeps the parent while opening a child', 'Backdrop closes only the top layer', 'Restores parent focus on close'],
-  },
-  'notification-grouped': {
-    summary: 'Consecutive notifications from the same source merge into one summary until expanded, cutting noise.',
-    features: ['Source avatar and count', 'Collapsed summary by default', 'Per-item read state'],
-    behaviors: ['New items join the group', 'Tap the header to expand', 'Group fades once all are read'],
   },
   'skeleton-content-match': {
     summary: 'Placeholders mirror the real avatar, text ratios and button positions, so nothing jumps when data lands.',

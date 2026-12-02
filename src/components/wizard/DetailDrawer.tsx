@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight, X } from 'lucide-react'
 import { componentMap, namingOf } from '@/data/components'
 import { variantMap, variantsOf } from '@/data/variants'
+import { optionsOf } from '@/data/options'
 import { interactionMap, interactionsForComponent } from '@/data/interactions'
 import { pagePatternMap } from '@/data/patterns'
 import { categoryMap } from '@/data/categories'
@@ -93,6 +94,7 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
       const component = componentMap[item.id]
       if (!component) return null
       const variants = variantsOf(component.id)
+      const options = optionsOf(component.id)
       const related = interactionsForComponent(component.id)
       const naming = namingOf(component).filter((row) => row.status !== 'unknown').slice(0, 6)
       const subCategory = categoryMap[component.category]?.children.find((c) => c.id === component.subCategory)
@@ -150,6 +152,27 @@ export function DetailDrawer({ item, styleId, device, onClose, onOpenDetail }: D
                 </div>
               ) : (
                 <p className="text-[10.5px] text-faint">{t('drawer.noVariants')}</p>
+              )}
+            </Section>
+            <Section title={t('drawer.secOptions', { n: options.length })}>
+              {options.length ? (
+                <div className="grid grid-cols-2 gap-1.5">
+                  {options.map((option) => (
+                    <div key={option.id} className="overflow-hidden rounded-lg border border-line">
+                      <div className="h-[58px] border-b border-line bg-canvas">
+                        <PreviewThumb kind="option" id={option.id} styleId={styleId} device={device} />
+                      </div>
+                      <div className="p-1.5">
+                        <p className="text-[10.5px] font-medium text-ink">{pickName(lang, option)}</p>
+                        <p className="mt-0.5 truncate text-[9.5px] text-faint" title={option.summary}>
+                          {option.summary}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[10.5px] text-faint">{t('drawer.noOptions')}</p>
               )}
             </Section>
             <Section title={t('drawer.secInteractions', { n: related.length })}>

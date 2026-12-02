@@ -33,7 +33,8 @@ UI Muse 是面向前端开发者与设计师的**组件可视化参考站**，�
 | 维度 | 数量 | 说明 |
 | --- | ---: | --- |
 | 组件 | 79 | 覆盖 8 大分类与 Web / iOS / Android |
-| 形态变体 | 69 | 覆盖形态、承载、密度、动态、状态、语境 6 个家族 |
+| 形态变体 | 48 | 互斥整体形态，覆盖形态、承载、密度、动态、语境 5 个家族 |
+| 可选项 | 33 | 可与兼容变体叠加的能力开关，按输入、密度、数据、动效、内容组织分类 |
 | 交互模式 | 21 | 包含触发、反馈、参数、取消、键盘替代与减弱动效 |
 | 设计风格 | 15 | 区分设计体系、视觉美学与产品调性 |
 | 组件状态 | 9 | 默认、悬停、聚焦、按下、禁用、加载、错误、空、选中 |
@@ -60,7 +61,7 @@ UI Muse 是面向前端开发者与设计师的**组件可视化参考站**，�
 - 预览缩略统一走 `PreviewThumb`：视口懒挂载 + `PreviewFrame` 的 `fit` 自动缩放，交互缩略默认冻结首帧。
 - 风格核心 token 以 `src/data/styles.ts` 为唯一来源，由 `PreviewFrame` 注入 `.pv` CSS 变量。
 - 特殊材质和纹理选择器仍保留在 `src/index.css`。
-- 主题、收藏和配方保存在 `localStorage` 的 `ui-muse-store`，当前持久化版本为 2。
+- 主题、收藏和配方保存在 `localStorage` 的 `ui-muse-store`，当前持久化版本为 3。
 
 ## 5. 关键目录
 
@@ -89,9 +90,12 @@ scripts/
 - `unknown` 显示为“待核验”，不能回退成标准名后显示“一致”。
 - `absent` 使用 `—` 表示该体系无对应组件。
 
-### 6.2 变体与交互边界
+### 6.2 变体、可选项与交互边界
 
-- 变体是同一组件的不同做法。
+- 变体是同一组件的互斥整体形态，同一时刻只能选一种。
+- 可选项是叠加在变体之上的能力开关，只改「有没有这个能力」，可与兼容变体共存；数据在 `src/data/options.ts`。
+- 33 个可选项各有独立示意，注册在 `src/components/preview/options.tsx`；向导第 4 步与组件详情用 `PreviewThumb kind="option"` 渲染，新增可选项必须同时补一张预览。
+- 状态是某一时刻的表现（如 loading、error），动效触发方式归交互，都不进变体库。
 - 交互是可跨组件复用的行为。
 - 变体可通过 `interactionId` 关联交互，避免两份内容参数矛盾。
 - 配色、圆角、阴影属于风格，不算形态变体。
@@ -111,6 +115,7 @@ scripts/
 
 - `StylePalette`（`src/types/index.ts`）只覆盖 `primary / primarySoft / onPrimary / buttonBg` 四个强调色，圆角、描边、投影、字阶仍由风格决定。
 - `src/data/stylePalettes.ts` 为 15 个风格各写 2–4 组配色，导出 `stylePalettes` 与 `palettesOf(styleId)`。
+- 定风格可以跳过：不选风格也能继续，组件预览按 `business` 兜底，提示词省略风格节并把后续小节连续前移（`src/lib/prompt.ts` 按存在的块动态编号）。
 - `getStyle(id, paletteId?)` 命中配色时合并令牌并重算 `colorPalette`；`getPalette(styleId, paletteId)` 取名称与说明。
 - `src/components/preview/palette.tsx` 的 `PaletteProvider` / `usePaletteId` 用 context 下发选择，`PreviewThumb`、`InteractionDemo` 自动兜底读取，新预览组件不必逐层传 `paletteId`。
 - 配方用 `RecipeState.paletteId` 持久化；`styleIds` 仍是数组仅为兼容旧 `localStorage`，实际只有一个元素。
@@ -118,10 +123,14 @@ scripts/
 
 ### 6.4 配方
 
-- 配方支持风格、组件、变体、交互四类内容。
-- 定调向导保存配方时会保留已有变体。
+- 配方支持风格、组件、变体、可选项、交互五类内容；风格是单选，替换时 `toggleRecipeItem` 直接覆盖旧风格并清空配色，风格页在对应卡片的添加按钮上方给一次气泡提示。
+- 右下角 `RecipeBar` 是配方购物车：圆形按钮 + 数量角标，展开后按五类分组列出缩略图，列表限高可滚动；`/recipe` 仍是完整编辑页。
+- 配方卡片分组逻辑在 `src/lib/recipeGroups.ts`，配方页与购物车共用，避免两处名称映射漂移。
+- 定调向导保存配方时会保留已有变体与可选项；`RecipeState.optionIds` 是全局叠加层，不挂在单页下。
 - 配方目前只有一份，支持 Markdown / JSON 导出，不支持云端同步或多配方管理。
 - 页面选择（`PageSelection`）只参与提示词生成，不写入配方；第 4 步的「已选清单」是唯一回看入口。
+- 卡片操作统一用 `src/components/ui/CardActions.tsx`：复制提示词（纯图标）+ 加入配方，固定右下角；不要再在单个页面里手写这一对按钮。
+- 收藏入口由 `src/lib/uiFlags.ts` 的 `SHOW_FAVORITES` 控制，当前为 `false`；`Favorites` 页面、store 与导出逻辑保留，恢复时改回 `true` 即可。
 
 ## 7. 本地运行与验收
 
@@ -138,13 +147,14 @@ npm run check      # 类型检查 + 内容校验 + 构建
 最近一次 `npm run check` 已通过，输出：
 
 ```text
-内容校验通过：79 组件 / 69 变体 / 21 交互 / 15 风格 / 9 状态 / 9 页面范式 / 15 指南
+内容校验通过：79 组件 / 48 变体 / 33 可选项 / 21 交互 / 15 风格 / 9 状态 / 9 页面范式 / 15 指南
 ```
 
 `scripts/validate-content.mjs` 会检查：
 
 - 各内容维度 ID 唯一；
-- 组件、变体、交互、页面、指南之间的引用有效；
+- 组件、变体、可选项、交互、页面、指南之间的引用有效；
+- 变体与可选项 ID 不重叠，可选项的 `excludesVariantIds` / `conflictsWith` 指向同组件的合法条目；
 - 组件标准名为 PascalCase；
 - 命名状态合法，未知项不会被伪装成已知名称；
 - 组件覆盖全部风格；
@@ -163,9 +173,16 @@ npm run check      # 类型检查 + 内容校验 + 构建
 
 ### 新增变体
 
-1. 在 `src/data/variants.ts` 追加数据。
+1. 在 `src/data/variants.ts` 追加数据，先确认它确实是互斥形态；能叠加的能力开关应写进 `src/data/options.ts`。
 2. 在 `src/components/preview/variants.tsx` 添加同名预览。
 3. 选择正确家族；涉及跨组件行为时填写 `interactionId`。
+
+### 新增可选项
+
+1. 在 `src/data/options.ts` 追加数据，`category` 选 `input / density / data / motion / content`。
+2. 补英文覆盖到 `src/data/en/options.ts`。
+3. 需要排除某些变体时填 `excludesVariantIds`，与同组件其它可选项互斥时填 `conflictsWith`（双向都可声明）。
+4. 可选项没有独立预览，组件详情页会按所属组件自动列出；运行 `npm run check` 校验引用。
 
 ### 新增交互
 
@@ -207,7 +224,7 @@ npm run check      # 类型检查 + 内容校验 + 构建
 搜索和筛选状态尽量写入 URL，例如：
 
 ```text
-/variants?variant=form-inline-validation
+/variants?variant=card-floating
 /interactions?interaction=undo-snackbar
 /states?state=error&category=form
 /patterns?pattern=approval
@@ -234,7 +251,7 @@ git push origin master
 - 尚未建立真实读屏软件和多浏览器自动化测试。
 - SEO 目前依赖运行时页面元信息，没有 SSR / SSG / 预渲染。
 - 配方只保存在当前浏览器，没有云同步、分享链接或多配方管理。
-- 变体预览块目前约 65.75 kB，gzip 约 11.83 kB，是较大的异步块；继续扩变体时建议按家族拆分。
+- 变体预览块目前约 44.02 kB，gzip 约 8.43 kB；可选项没有独立预览，继续扩变体时仍建议按家族拆分。
 - 定调向导第 3 步会同时用到组件、变体、交互三类预览块，首屏按需加载 2–4 个 registry；新增预览卡片时不要再额外引入同步 import。
 - 交互动效尊重 `prefers-reduced-motion`，但复杂交互仍应在真实设备上验证。
 

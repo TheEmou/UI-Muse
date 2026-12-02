@@ -3,6 +3,7 @@ import type {
   Complexity,
   GuidelineCategory,
   InteractionCategory,
+  OptionCategory,
   Platform,
   PlatformScope,
   VariantFamily,
@@ -39,7 +40,6 @@ const zh = {
     container: '承载方式',
     density: '信息密度',
     motion: '动态行为',
-    state: '组件状态',
     context: '使用语境',
   } as Record<VariantFamily, string>,
   familyDesc: {
@@ -47,9 +47,15 @@ const zh = {
     container: '列表、宫格、半屏、全屏 —— 改变内容被装在什么样的容器里。',
     density: '卡片化、双行、分组、展开 —— 改变一屏能看到多少信息。',
     motion: '滚动隐藏、折叠、吸附、循环 —— 改变组件随操作如何响应。',
-    state: '加载、错误、禁用、选中 —— 改变组件在当前时刻的表达。',
     context: '确认、右键、验证码 —— 改变组件为特定任务服务的语义。',
   } as Record<VariantFamily, string>,
+  optionCategory: {
+    input: '输入与选择',
+    density: '密度与布局',
+    data: '数据能力',
+    motion: '动效与行为',
+    content: '内容组织',
+  } as Record<OptionCategory, string>,
   guidelineCategory: { accessibility: '无障碍', mistake: '避坑', platform: '平台差异' } as Record<
     GuidelineCategory,
     string
@@ -80,7 +86,6 @@ const en: typeof zh = {
     container: 'Container',
     density: 'Density',
     motion: 'Motion',
-    state: 'State',
     context: 'Context',
   },
   familyDesc: {
@@ -88,9 +93,15 @@ const en: typeof zh = {
     container: 'List, grid, half sheet, full screen — changes what the content is packed into.',
     density: 'Carded, two-line, grouped, expanded — changes how much fits on one screen.',
     motion: 'Hide on scroll, collapse, snap, loop — changes how a component answers interaction.',
-    state: 'Loading, error, disabled, selected — changes how a component reads at this moment.',
     context: 'Confirm, right-click, verification code — changes the task a component serves.',
   },
+  optionCategory: {
+    input: 'Input & selection',
+    density: 'Density & layout',
+    data: 'Data',
+    motion: 'Motion & behavior',
+    content: 'Content',
+  } as Record<OptionCategory, string>,
   guidelineCategory: { accessibility: 'Accessibility', mistake: 'Pitfalls', platform: 'Platform' },
   severity: { high: 'High', medium: 'Medium', low: 'Low' },
 }

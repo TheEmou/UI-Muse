@@ -4,6 +4,7 @@ import { components } from '@/data/components'
 import { designStyles } from '@/data/styles'
 import { categories } from '@/data/categories'
 import { useI18n } from '@/i18n'
+import { SHOW_FAVORITES } from '@/lib/uiFlags'
 
 const referenceSystems = [
   { name: 'Ant Design', href: 'https://ant.design' },
@@ -25,7 +26,7 @@ const browseLinks = [
   { to: '/naming', key: 'nav.naming' },
   { to: '/wizard', key: 'action.wizard' },
   { to: '/recipe', key: 'action.recipeTitle' },
-  { to: '/favorites', key: 'action.favorites' },
+  ...(SHOW_FAVORITES ? [{ to: '/favorites', key: 'action.favorites' }] : []),
 ]
 
 export function Footer() {

@@ -1,8 +1,9 @@
 import type { InteractionPattern, PageSelection, PlatformScope, RecipeState } from '@/types'
 import { variantFamilyLabels } from '@/types'
 import { componentMap } from '@/data/components'
-import { getPalette, getStyle } from '@/data/styles'
+import { getPalette, getStyle, styleMap } from '@/data/styles'
 import { variantMap } from '@/data/variants'
+import { optionMap, optionsOf } from '@/data/options'
 import { interactionMap } from '@/data/interactions'
 import { categoryMap, platformLabels } from '@/data/categories'
 import { pagePatternMap } from '@/data/patterns'
@@ -45,7 +46,7 @@ const styleSection = (styleId?: string | null, paletteId?: string | null) => {
   return ['## 2. 视觉风格', '', '> 只使用一种风格。换配色时不得混入其他风格的圆角、描边或投影。', '', block].join('\n')
 }
 
-const componentSection = (ids: string[]) => {
+const componentSection = (ids: string[], sectionNo: number) => {
   if (!ids.length) return ''
   const rows = ids
     .map((id) => componentMap[id])
@@ -56,7 +57,7 @@ const componentSection = (ids: string[]) => {
       return `| \`${component.name}\` | ${component.nameCn} | ${platformList(component.platforms)} | ${category} | ${anatomy} |`
     })
   return [
-    '## 3. 组件清单',
+    `## ${sectionNo}. 组件清单`,
     '',
     '> 请严格使用下表中的标准命名（PascalCase），不要使用「弹窗 / 对话框」这类别名。',
     '',
@@ -67,7 +68,7 @@ const componentSection = (ids: string[]) => {
   ].join('\n')
 }
 
-const variantSection = (ids: string[]) => {
+const variantSection = (ids: string[], sectionNo: number) => {
   if (!ids.length) return ''
   const blocks = ids
     .map((id) => variantMap[id])
@@ -84,10 +85,10 @@ const variantSection = (ids: string[]) => {
         '',
       ].join('\n')
     })
-  return ['## 4. 形态变体', '', '> 变体 = 同一组件的不同做法（形态 + 交互），不是换配色。', '', ...blocks].join('\n')
+  return [`## ${sectionNo}. 形态变体`, '', '> 变体 = 同一组件的不同做法（形态 + 交互），不是换配色。', '', ...blocks].join('\n')
 }
 
-const pickRows = (pick: PageSelection) =>
+const pickRows = (pick: PageSelection, optionIds: string[] = []) =>
   pick.componentIds
     .map((id) => componentMap[id])
     .filter(Boolean)
@@ -97,21 +98,26 @@ const pickRows = (pick: PageSelection) =>
       const actions = (pick.interactions[component.id] ?? [])
         .map((id) => interactionMap[id]?.name)
         .filter(Boolean)
-      return `| \`${component.name}\` | ${component.nameCn} | ${category} | ${variant?.name ?? '—'} | ${actions.length ? actions.join(' + ') : '—'} |`
+      const options = optionsOf(component.id)
+        .filter((option) => optionIds.includes(option.id))
+        .map((option) => option.name)
+      return `| \`${component.name}\` | ${component.nameCn} | ${category} | ${variant?.name ?? '—'} | ${options.length ? options.join(' + ') : '—'} | ${actions.length ? actions.join(' + ') : '—'} |`
     })
 
-const PAGE_TABLE_HEAD = ['| 组件 | 中文 | 分类 | 变体 | 交互 |', '| --- | --- | --- | --- | --- |']
+const PAGE_TABLE_HEAD = ['| 组件 | 中文 | 分类 | 变体 | 可选项 | 交互 |', '| --- | --- | --- | --- | --- | --- |']
 
-const pageSection = (pages: PageSelection[]) => {
+const pageSection = (pages: PageSelection[], optionIds: string[] = [], sectionNo = 3, refs = { variant: 4, option: 5, interaction: 6 }) => {
   let hasPattern = false
+  const refNos = [refs.variant, refs.option, refs.interaction].filter(Boolean)
+  const refText = refNos.length ? `（规范见第 ${refNos.join('、')} 节）` : ''
   const blocks = pages
     .map((pick, index) => {
-      const rows = pickRows(pick)
+      const rows = pickRows(pick, optionIds)
       const pattern = pagePatternMap[pick.pageId]
       if (!pattern) {
         // 没选页面范式：这一页按「当前页面」写，不预设骨架
         return [
-          `### 3.${index + 1} 当前页面（自定义配置）`,
+          `### ${sectionNo}.${index + 1} 当前页面（自定义配置）`,
           '- 页面来源：本次没有指定页面范式，按自定义页面处理，不套用任何既定页面骨架。',
           '- 布局结构：由需求决定；下面这些组件就是这个页面要用的组成部分，按你描述的层级与顺序组织即可。',
           ...(rows.length ? ['', ...PAGE_TABLE_HEAD, ...rows] : ['- 暂未指定组件，按需求自行选用。']),
@@ -120,7 +126,7 @@ const pageSection = (pages: PageSelection[]) => {
       }
       hasPattern = true
       return [
-        `### 3.${index + 1} ${pattern.name}（${pattern.nameEn}）`,
+        `### ${sectionNo}.${index + 1} ${pattern.name}（${pattern.nameEn}）`,
         `- 页面职责：${pattern.summary}`,
         `- 布局结构：${pattern.layout}`,
         `- 避免：${pattern.avoid}`,
@@ -133,14 +139,14 @@ const pageSection = (pages: PageSelection[]) => {
     .filter(Boolean)
   if (!blocks.length) return ''
   return [
-    '## 3. 页面与组件',
+    `## ${sectionNo}. 页面与组件`,
     '',
     ...(hasPattern
       ? [
-          '> 按页面组织：每个页面先给布局骨架，表格里是该页面要用的组件、所属分类，以及它在**这个页面**上采用的变体与交互（规范见第 4、5 节）。',
+          `> 按页面组织：每个页面先给布局骨架，表格里是该页面要用的组件、所属分类，以及它在**这个页面**上采用的变体、可选项与交互${refText}。`,
         ]
       : [
-          '> 这一节是「当前页面」的配置：没有既定页面范式，也不预设骨架，只规定这个页面要用哪些组件、各自用哪个变体和交互（规范见第 4、5 节）。',
+          `> 这一节是「当前页面」的配置：没有既定页面范式，也不预设骨架，只规定这个页面要用哪些组件、各自用哪个变体、可选项和交互${refText}。`,
           '> 页面结构按你的需求描述来组织；下表中的组件是必须出现的组成部分。',
         ]),
     '> 组件请严格使用表中的标准命名（PascalCase），不要使用「弹窗 / 对话框」这类别名。',
@@ -149,7 +155,30 @@ const pageSection = (pages: PageSelection[]) => {
   ].join('\n')
 }
 
-const interactionSection = (ids: string[]) => {
+const optionSection = (ids: string[], sectionNo: number) => {
+  if (!ids.length) return ''
+  const blocks = ids
+    .map((id) => optionMap[id])
+    .filter(Boolean)
+    .map((option, index) => {
+      const component = componentMap[option.componentId]
+      return [
+        `### ${index + 1}. ${component?.name ?? option.componentId} · ${option.name}（${option.nameEn}）`,
+        `- 要求：${option.promptLine}`,
+        `- 特征：${option.features.join('；')}`,
+        '',
+      ].join('\n')
+    })
+  return [
+    `## ${sectionNo}. 可选项`,
+    '',
+    '> 可选项 = 叠加在变体之上的能力开关，不改变组件骨架与位置；可以与任意兼容变体并存。',
+    '',
+    ...blocks,
+  ].join('\n')
+}
+
+const interactionSection = (ids: string[], sectionNo: number) => {
   if (!ids.length) return ''
   const blocks = ids
     .map((id) => interactionMap[id])
@@ -168,18 +197,19 @@ const interactionSection = (ids: string[]) => {
         '',
       ].join('\n'),
     )
-  return ['## 5. 交互规范', '', ...blocks].join('\n')
+  return [`## ${sectionNo}. 交互规范`, '', ...blocks].join('\n')
 }
 
-const footer = [
-  '## 6. 实现与验收',
-  '',
-  '- 颜色、圆角、阴影、间距统一用 CSS 变量 / Tailwind theme 管理，禁止散落硬编码。',
-  '- 动效在 `prefers-reduced-motion: reduce` 下降级为无动画。',
-  '- 所有交互元素触摸目标 ≥ 44×44，提供 `aria-label` 与焦点态。',
-  '- 组件命名与上文清单完全一致，不要自行造词或使用别名。',
-  '- 完成后自查：风格令牌是否统一、变体交互是否可逆、移动端是否避开安全区。',
-].join('\n')
+const footer = (sectionNo: number, hasStyle: boolean) =>
+  [
+    `## ${sectionNo}. 实现与验收`,
+    '',
+    '- 颜色、圆角、阴影、间距统一用 CSS 变量 / Tailwind theme 管理，禁止散落硬编码。',
+    '- 动效在 `prefers-reduced-motion: reduce` 下降级为无动画。',
+    '- 所有交互元素触摸目标 ≥ 44×44，提供 `aria-label` 与焦点态。',
+    '- 组件命名与上文清单完全一致，不要自行造词或使用别名。',
+    `- 完成后自查：${hasStyle ? '风格令牌是否统一、' : ''}变体交互是否可逆、移动端是否避开安全区。`,
+  ].join('\n')
 
 export interface PromptInput {
   recipe: RecipeState
@@ -206,18 +236,47 @@ export const buildPrompt = ({ recipe, note, title = '设计规格补充', pages 
     '',
   ].join('\n')
 
+  const styleBlock = styleSection(recipe.styleIds[0], recipe.paletteId)
+  const hasStyle = Boolean(styleBlock)
+  const hasPage = Boolean(pages?.length || recipe.componentIds.length)
+  const hasVariants = Boolean(recipe.variantIds.length)
+  const hasOptions = Boolean(recipe.optionIds.length)
+  const hasInteractions = Boolean(recipe.interactionIds.length)
+
+  // 小节按实际存在的块连续编号；跳过风格时不留空号
+  let cursor = 1
+  const pageNo = hasPage ? ++cursor : 0
+  const variantNo = hasVariants ? ++cursor : 0
+  const optionNo = hasOptions ? ++cursor : 0
+  const interactionNo = hasInteractions ? ++cursor : 0
+  const footerNo = ++cursor
+
   const sections = [
-    styleSection(recipe.styleIds[0], recipe.paletteId),
-    pages?.length ? pageSection(pages) : componentSection(recipe.componentIds),
-    variantSection(recipe.variantIds),
-    interactionSection(recipe.interactionIds),
+    hasStyle ? styleBlock : '',
+    hasPage
+      ? pages?.length
+        ? pageSection(pages, recipe.optionIds, pageNo, {
+            variant: variantNo,
+            option: optionNo,
+            interaction: interactionNo,
+          })
+        : componentSection(recipe.componentIds, pageNo)
+      : '',
+    hasVariants ? variantSection(recipe.variantIds, variantNo) : '',
+    hasOptions ? optionSection(recipe.optionIds, optionNo) : '',
+    hasInteractions ? interactionSection(recipe.interactionIds, interactionNo) : '',
   ].filter(Boolean)
 
   const extra = note?.trim() ? ['## 备注', '', note.trim(), ''].join('\n') : ''
 
-  return [head, ...sections, extra, footer, '', `<!-- 由 UI Muse 生成 · ${new Date().toLocaleString('zh-CN')} -->`].join(
-    '\n',
-  )
+  return [
+    head,
+    ...sections,
+    extra,
+    footer(footerNo, hasStyle),
+    '',
+    `<!-- 由 UI Muse 生成 · ${new Date().toLocaleString('zh-CN')} -->`,
+  ].join('\n')
 }
 
 /** 单个组件的可复制说明 */
@@ -225,6 +284,7 @@ export const buildComponentPrompt = (componentId: string): string => {
   const component = componentMap[componentId]
   if (!component) return ''
   const category = categoryMap[component.category]?.name ?? component.category
+  const options = optionsOf(componentId)
   return [
     `## 组件：${component.name}（${component.nameCn}）`,
     '',
@@ -235,6 +295,45 @@ export const buildComponentPrompt = (componentId: string): string => {
     `- 场景：${component.useCases.join('；')}`,
     `- 结构：${component.anatomy?.join(' / ') ?? '—'}`,
     `- 实现要求：组件命名使用 \`${component.name}\`，结构与用途与上文一致。`,
+    ...(options.length
+      ? ['', '### 可选能力（按需叠加，不改变骨架）', '', ...options.map((option) => `- **${option.name}**：${option.promptLine}`)]
+      : []),
+  ].join('\n')
+}
+
+/** 单个可选项的可复制说明 */
+export const buildOptionPrompt = (optionId: string): string => {
+  const option = optionMap[optionId]
+  if (!option) return ''
+  const component = componentMap[option.componentId]
+  return [
+    `## 可选项：${component?.name ?? option.componentId} · ${option.name}（${option.nameEn}）`,
+    '',
+    `- 能力：${option.summary}`,
+    `- 要求：${option.promptLine}`,
+    `- 特征：${option.features.join('；')}`,
+    `- 实现要求：这是叠加在变体之上的能力开关，不改变组件骨架、位置与所属变体的形态。`,
+  ].join('\n')
+}
+
+/** 单个风格的可复制说明 */
+export const buildStylePrompt = (styleId: string): string => {
+  const style = styleMap[styleId]
+  if (!style) return ''
+  const palette = style.colorPalette
+  return [
+    `## 风格：${style.name}（${style.nameEn}）`,
+    '',
+    `- 气质：${style.tagline}`,
+    `- 关键特征：${style.features.join('、')}`,
+    `- 设计令牌：主色 \`${palette.primary}\` / 辅助 \`${palette.secondary}\` / 背景 \`${palette.background}\` / 表面 \`${palette.surface}\` / 文字 \`${palette.text}\``,
+    `- 形态令牌：圆角 \`${style.tokens.radius}\` / 小圆角 \`${style.tokens.radiusSm}\` / 大圆角 \`${style.tokens.radiusLg}\` / 描边 \`${style.tokens.borderWidth}\``,
+    `- 层级与材质：阴影 \`${style.tokens.shadow}\` / 浮层阴影 \`${style.tokens.shadowLg}\` / 模糊 \`${style.tokens.blur}\``,
+    `- 字体建议：${style.fontHint}`,
+    `- 动效与无障碍：${style.motion} / ${style.accessibility}`,
+    `- 适合：${style.bestFor.join('、')}；避免：${style.avoid}`,
+    `- 参考产品：${style.representatives.join('、')}`,
+    '- 实现要求：全站统一使用这套风格令牌，不要混入其他风格的圆角、描边或投影；换配色时只替换强调色，不改骨架。',
   ].join('\n')
 }
 

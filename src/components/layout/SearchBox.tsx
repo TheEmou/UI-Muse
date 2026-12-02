@@ -8,11 +8,13 @@ import {
   PanelsTopLeft,
   Search,
   ShieldCheck,
+  ToggleRight,
   X,
   type LucideIcon,
 } from 'lucide-react'
 import { components, componentMap } from '@/data/components'
 import { designVariants } from '@/data/variants'
+import { componentOptions } from '@/data/options'
 import { interactions } from '@/data/interactions'
 import { designStyles } from '@/data/styles'
 import { componentStates } from '@/data/states'
@@ -50,6 +52,9 @@ export function SearchBox({ className = '', autoFocus = false }: { className?: s
     })
     designVariants.filter((item) => hit(item.name) || hit(item.nameEn) || hit(item.summary) || item.tags.some((tag) => hit(tag)) || hit(componentMap[item.componentId]?.name ?? '')).slice(0, 3).forEach((item) => {
       items.push({ key: `variant-${item.id}`, label: `${item.name} ${item.nameEn}`, sub: `${t('search.kindVariant')} · ${componentMap[item.componentId]?.name ?? ''}`, path: `/variants?variant=${encodeURIComponent(item.id)}`, icon: Layers })
+    })
+    componentOptions.filter((item) => hit(item.name) || hit(item.nameEn) || hit(item.summary) || item.tags.some((tag) => hit(tag)) || hit(componentMap[item.componentId]?.name ?? '')).slice(0, 3).forEach((item) => {
+      items.push({ key: `option-${item.id}`, label: `${item.name} ${item.nameEn}`, sub: `${t('search.kindOption')} · ${componentMap[item.componentId]?.name ?? ''}`, path: `/component/${item.componentId}`, icon: ToggleRight })
     })
     interactions.filter((item) => hit(item.name) || hit(item.nameEn) || hit(item.trigger) || hit(item.behavior)).slice(0, 3).forEach((item) => {
       items.push({ key: `interaction-${item.id}`, label: `${item.name} ${item.nameEn}`, sub: `${t('search.kindInteraction')} · ${item.trigger}`, path: `/interactions?interaction=${encodeURIComponent(item.id)}`, icon: MousePointerClick })

@@ -14,6 +14,8 @@ import type { FocusItem } from './types'
 interface FocusPreviewProps {
   focus: FocusItem | null
   styleId: string
+  /** 定风格被跳过后，底部提示改说默认骨架 */
+  styleChosen?: boolean
   device?: PreviewDevice
   onOpenDetail: (item: FocusItem) => void
 }
@@ -93,7 +95,7 @@ const resolve = (focus: FocusItem, lang: Lang, t: TFn): Resolved | null => {
 }
 
 /** 桌面端右侧焦点面板：把当前 hover / 聚焦项放大到接近 1:1，动效在这里播放 */
-export function FocusPreview({ focus, styleId, device = 'desktop', onOpenDetail }: FocusPreviewProps) {
+export function FocusPreview({ focus, styleId, styleChosen = true, device = 'desktop', onOpenDetail }: FocusPreviewProps) {
   const { t, lang } = useI18n()
   const target = focus ? resolve(focus, lang, t) : null
   const box = device === 'mobile' ? 'h-[220px]' : 'h-[172px]'
@@ -144,7 +146,9 @@ export function FocusPreview({ focus, styleId, device = 'desktop', onOpenDetail 
           </button>
         </div>
       ) : (
-        <p className="mt-2 px-0.5 text-[10px] leading-4 text-faint">{t('focus.footer')}</p>
+        <p className="mt-2 px-0.5 text-[10px] leading-4 text-faint">
+          {t(styleChosen ? 'focus.footer' : 'focus.footerSkipped')}
+        </p>
       )}
     </div>
   )

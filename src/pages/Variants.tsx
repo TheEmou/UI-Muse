@@ -8,8 +8,7 @@ import { tagLabel } from '@/data/en/tags'
 import { componentMap } from '@/data/components'
 import { interactionMap } from '@/data/interactions'
 import { VariantPreview } from '@/components/preview'
-import { RecipeToggle } from '@/components/ui/RecipeToggle'
-import { CopyButton } from '@/components/ui/CopyButton'
+import { CardActions } from '@/components/ui/CardActions'
 import { ScopeSwitch } from '@/components/ui/ScopeSwitch'
 import { buildVariantPrompt } from '@/lib/prompt'
 import { useI18n } from '@/i18n'
@@ -24,13 +23,7 @@ const inScope = (platforms: string[], scope: PlatformScope) => {
 
 const families = Object.keys(variantFamilyLabels) as VariantFamily[]
 
-function VariantRow({
-  componentId,
-  variants,
-}: {
-  componentId: string
-  variants: typeof designVariants
-}) {
+function VariantRow({ variants }: { variants: typeof designVariants }) {
   const scroller = useRef<HTMLDivElement>(null)
   const { t, lang } = useI18n()
   const labels = labelsFor(lang)
@@ -60,12 +53,11 @@ function VariantRow({
         className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {variants.map((variant) => {
-          const component = componentMap[componentId]
           return (
             <article
               key={variant.id}
               id={`variant-${variant.id}`}
-              className="w-[286px] scroll-mt-28 shrink-0 snap-start overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift sm:w-[300px]"
+              className="flex w-[286px] scroll-mt-28 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift sm:w-[300px]"
             >
               <div className="relative flex h-[192px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-3">
                 <div className="h-full w-[260px] overflow-hidden rounded-lg border border-line bg-surface">
@@ -81,7 +73,7 @@ function VariantRow({
                 </span>
               </div>
 
-              <div className="p-3.5">
+              <div className="flex flex-1 flex-col p-3.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <h3 className="truncate text-[13px] font-semibold text-ink">
@@ -91,31 +83,14 @@ function VariantRow({
                       <p className="truncate font-mono text-[9.5px] text-faint">{variant.nameEn}</p>
                     )}
                   </div>
-                  <RecipeToggle kind="variant" id={variant.id} compact />
                 </div>
                 <p className="mt-1.5 line-clamp-2 min-h-[36px] text-[11px] leading-[18px] text-muted">
                   {variant.summary}
                 </p>
-                <div className="mt-2 flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 gap-1 overflow-hidden">
-                    {variant.tags.slice(0, 2).map((tag) => (
-                      <span key={tag} className="chip !px-1.5 !py-0.5 !text-[9.5px]">
-                        #{tagLabel(tag, lang)}
-                      </span>
-                    ))}
-                  </div>
-                  <CopyButton text={buildVariantPrompt(variant.id)} label={t('variants.copy')} className="!shrink-0" />
-                </div>
-                <Link
-                  to={`/component/${componentId}`}
-                  className="mt-2 flex items-center gap-1 text-[10px] text-faint transition hover:text-accent"
-                >
-                  {t('variants.detail')} · {component?.name} <ArrowRight size={9} />
-                </Link>
                 {variant.interactionId && (
                   <Link
                     to={`/interactions?interaction=${variant.interactionId}`}
-                    className="mt-1 flex items-center gap-1 text-[10px] text-accent hover:underline"
+                    className="mt-2 block truncate text-[10px] leading-4 text-accent hover:underline"
                   >
                     {t('variants.relatedInteraction', {
                       name:
@@ -125,6 +100,22 @@ function VariantRow({
                     })}
                   </Link>
                 )}
+                <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
+                  <div className="flex min-w-0 gap-1 overflow-hidden">
+                    {variant.tags.slice(0, 2).map((tag) => (
+                      <span key={tag} className="chip !px-1.5 !py-0.5 !text-[9.5px]">
+                        #{tagLabel(tag, lang)}
+                      </span>
+                    ))}
+                  </div>
+                  <CardActions
+                    className="shrink-0"
+                    text={buildVariantPrompt(variant.id)}
+                    label={t('variants.copy')}
+                    kind="variant"
+                    id={variant.id}
+                  />
+                </div>
               </div>
             </article>
           )
@@ -362,7 +353,7 @@ export function VariantsPage() {
                       {t('variants.detail')} <ArrowRight size={10} />
                     </Link>
                   </div>
-                  <VariantRow componentId={componentId} variants={list} />
+                  <VariantRow variants={list} />
                 </section>
               )
             })}

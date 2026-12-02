@@ -49,6 +49,7 @@ const componentLoaders: Record<string, RegistryLoader> = {
 
 const loadVariants: RegistryLoader = () => import('./variants').then((m) => m.variantPreviews)
 const loadInteractions: RegistryLoader = () => import('./interactions').then((m) => m.interactionPreviews)
+const loadOptions: RegistryLoader = () => import('./options').then((m) => m.optionPreviews)
 const loadStates: RegistryLoader = () => import('./state').then((m) => m.statePreviews)
 const loadPatterns: RegistryLoader = () => import('./patterns').then((m) => m.patternPreviews)
 const loadComponentsMobile: RegistryLoader = () => import('./componentsMobile').then((m) => m.mobileComponentPreviews)
@@ -120,6 +121,15 @@ export function InteractionPreview({ id, styleId = 'business', paletteId = null,
   return (
     <PreviewFrame style={getStyle(styleId, paletteId)} scale={scale} fit={fit} padding={padding} className={className}>
       <RegistryPreview id={id} loader={loadInteractions} device={device} />
+    </PreviewFrame>
+  )
+}
+
+/** 可选项示意：在变体骨架上叠加一项能力，用来看「多了什么」 */
+export function OptionPreview({ id, styleId = 'business', paletteId = null, scale = 1, fit = false, padding = 'normal', device = 'desktop', className }: PreviewProps) {
+  return (
+    <PreviewFrame style={getStyle(styleId, paletteId)} scale={scale} fit={fit} padding={padding} className={className}>
+      <RegistryPreview id={id} loader={loadOptions} device={device} />
     </PreviewFrame>
   )
 }

@@ -1,10 +1,10 @@
-import { ComponentPreview, InteractionPreview, PatternPreview, StylePageFrame, VariantPreview } from './index'
+import { ComponentPreview, InteractionPreview, OptionPreview, PatternPreview, StylePageFrame, VariantPreview } from './index'
 import type { PreviewDevice } from './device'
 import { usePaletteId } from './palette'
 import { useInView } from '@/lib/useInView'
 import { cn } from '@/lib/utils'
 
-export type PreviewThumbKind = 'component' | 'pattern' | 'variant' | 'interaction' | 'style'
+export type PreviewThumbKind = 'component' | 'pattern' | 'variant' | 'option' | 'interaction' | 'style'
 
 interface PreviewThumbProps {
   kind: PreviewThumbKind
@@ -46,6 +46,8 @@ export function PreviewThumb({
           <PatternPreview {...frame} />
         ) : kind === 'variant' ? (
           <VariantPreview {...frame} />
+        ) : kind === 'option' ? (
+          <OptionPreview {...frame} />
         ) : kind === 'interaction' ? (
           <div data-paused={playing ? 'false' : 'true'} className="h-full w-full">
             <InteractionPreview {...frame} />

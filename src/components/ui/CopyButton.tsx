@@ -9,9 +9,11 @@ interface CopyButtonProps {
   copiedLabel?: string
   className?: string
   variant?: 'solid' | 'ghost'
+  /** 卡片操作区用纯图标，文案退到 title / aria-label */
+  iconOnly?: boolean
 }
 
-export function CopyButton({ text, label, copiedLabel, className, variant = 'ghost' }: CopyButtonProps) {
+export function CopyButton({ text, label, copiedLabel, className, variant = 'ghost', iconOnly = false }: CopyButtonProps) {
   const { t } = useI18n()
   const [copied, setCopied] = useState(false)
 
@@ -37,8 +39,13 @@ export function CopyButton({ text, label, copiedLabel, className, variant = 'gho
       type="button"
       onClick={copy}
       aria-live="polite"
+      aria-label={label ?? t('ui.copy')}
+      title={copied ? copiedLabel ?? t('ui.copied') : label ?? t('ui.copy')}
       className={cn(
-        'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11.5px] font-medium transition sm:min-h-0',
+        'inline-flex items-center justify-center rounded-lg text-[11.5px] font-medium transition',
+        iconOnly
+          ? 'h-8 w-8 shrink-0'
+          : 'min-h-11 gap-1.5 px-2.5 py-1.5 sm:min-h-0',
         variant === 'solid'
           ? 'bg-accent text-white hover:opacity-90'
           : 'border border-line bg-surface text-muted hover:text-accent',
@@ -46,9 +53,13 @@ export function CopyButton({ text, label, copiedLabel, className, variant = 'gho
       )}
     >
       <span key={String(copied)} className="flex animate-icon-in items-center justify-center">
-        {copied ? <Check size={12} /> : <Copy size={12} />}
+        {copied ? <Check size={iconOnly ? 13 : 12} /> : <Copy size={iconOnly ? 13 : 12} />}
       </span>
-      {copied ? copiedLabel ?? t('ui.copied') : label ?? t('ui.copy')}
+      {iconOnly ? (
+        <span className="sr-only">{copied ? copiedLabel ?? t('ui.copied') : label ?? t('ui.copy')}</span>
+      ) : (
+        copied ? copiedLabel ?? t('ui.copied') : label ?? t('ui.copy')
+      )}
     </button>
   )
 }

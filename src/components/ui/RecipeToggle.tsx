@@ -30,7 +30,8 @@ export function RecipeToggle({ kind, id, className, compact = false }: RecipeTog
       aria-label={active ? t('ui.removeRecipe') : t('ui.addRecipe')}
       title={active ? t('ui.addedRecipeTitle') : t('ui.addRecipeTitle')}
       className={cn(
-        'inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition',
+        'inline-flex items-center justify-center gap-1 rounded-lg border text-[11px] font-medium transition',
+        compact ? 'h-8 w-8 p-0' : 'px-2 py-1',
         active
           ? 'border-accent/50 bg-accent-soft text-accent'
           : 'border-line bg-surface text-muted hover:border-accent/40 hover:text-accent',

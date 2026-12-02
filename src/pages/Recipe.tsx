@@ -2,11 +2,8 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Download, Layers, Sparkles, Trash2 } from 'lucide-react'
 import { useAppStore, recipeCount } from '@/store/useAppStore'
-import { getStyle } from '@/data/styles'
-import { componentMap } from '@/data/components'
-import { variantMap } from '@/data/variants'
-import { interactionMap } from '@/data/interactions'
 import { buildPrompt } from '@/lib/prompt'
+import { buildRecipeGroups } from '@/lib/recipeGroups'
 import { ScopeSwitch } from '@/components/ui/ScopeSwitch'
 import { CopyButton } from '@/components/ui/CopyButton'
 import { useI18n } from '@/i18n'
@@ -17,57 +14,14 @@ export function RecipePage() {
   const toggleRecipeItem = useAppStore((s) => s.toggleRecipeItem)
   const setRecipePlatform = useAppStore((s) => s.setRecipePlatform)
   const clearRecipe = useAppStore((s) => s.clearRecipe)
+  const droppedRecipeItems = useAppStore((s) => s.droppedRecipeItems)
+  const dismissDroppedRecipeItems = useAppStore((s) => s.dismissDroppedRecipeItems)
   const [note, setNote] = useState('')
   const { t, lang } = useI18n()
 
   const count = recipeCount(recipe)
   const prompt = useMemo(() => buildPrompt({ recipe, note }), [recipe, note])
-
-  const groups = [
-    {
-      kind: 'style' as const,
-      label: t('recipe.kindStyle'),
-      ids: recipe.styleIds,
-      name: (id: string) => {
-        const style = getStyle(id)
-        return lang === 'en' ? style.nameEn : style.name
-      },
-      sub: (id: string) => {
-        const style = getStyle(id)
-        return lang === 'en' ? style.name : style.nameEn
-      },
-    },
-    {
-      kind: 'component' as const,
-      label: t('recipe.kindComponent'),
-      ids: recipe.componentIds,
-      name: (id: string) => componentMap[id]?.name ?? id,
-      sub: (id: string) => componentMap[id]?.nameCn ?? '',
-    },
-    {
-      kind: 'variant' as const,
-      label: t('recipe.kindVariant'),
-      ids: recipe.variantIds,
-      name: (id: string) => {
-        const variant = variantMap[id]
-        return variant ? (lang === 'en' ? variant.nameEn : variant.name) : id
-      },
-      sub: (id: string) => componentMap[variantMap[id]?.componentId ?? '']?.name ?? '',
-    },
-    {
-      kind: 'interaction' as const,
-      label: t('recipe.kindInteraction'),
-      ids: recipe.interactionIds,
-      name: (id: string) => {
-        const item = interactionMap[id]
-        return item ? (lang === 'en' ? item.nameEn : item.name) : id
-      },
-      sub: (id: string) => {
-        const item = interactionMap[id]
-        return item ? (lang === 'en' ? item.name : item.nameEn) : ''
-      },
-    },
-  ]
+  const groups = buildRecipeGroups(recipe, lang, t)
 
   return (
     <div className="shell py-10">
@@ -89,6 +43,15 @@ export function RecipePage() {
           )}
         </div>
       </div>
+
+      {droppedRecipeItems > 0 && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-[12px] text-amber-700 dark:text-amber-300">
+          <span>{t('recipe.droppedNotice', { n: droppedRecipeItems })}</span>
+          <button onClick={dismissDroppedRecipeItems} className="font-medium underline-offset-2 hover:underline">
+            {t('recipe.dismissNotice')}
+          </button>
+        </div>
+      )}
 
       {count === 0 ? (
         <div className="mt-10 rounded-2xl border border-dashed border-line px-6 py-14 text-center">

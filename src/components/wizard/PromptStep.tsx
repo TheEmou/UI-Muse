@@ -5,6 +5,7 @@ import { pagePatternMap } from '@/data/patterns'
 import { designStyles, getPalette } from '@/data/styles'
 import { componentMap } from '@/data/components'
 import { variantMap } from '@/data/variants'
+import { optionsOf } from '@/data/options'
 import { interactionMap } from '@/data/interactions'
 import { PreviewThumb } from '@/components/preview/PreviewThumb'
 import { CopyButton } from '@/components/ui/CopyButton'
@@ -16,11 +17,14 @@ import type { WizardPlatform } from './PlatformStep'
 interface PromptStepProps {
   platform: WizardPlatform
   styleId: string
+  styleChosen: boolean
   paletteId?: string | null
   pages: PageSelection[]
   customPage: boolean
   prompt: string
   variantCount: number
+  optionCount: number
+  optionIds: string[]
   interactionCount: number
   saved: boolean
   onSave: () => void
@@ -32,11 +36,14 @@ interface PromptStepProps {
 export function PromptStep({
   platform,
   styleId,
+  styleChosen,
   paletteId,
   pages,
   customPage,
   prompt,
   variantCount,
+  optionCount,
+  optionIds,
   interactionCount,
   saved,
   onSave,
@@ -45,7 +52,7 @@ export function PromptStep({
 }: PromptStepProps) {
   const { t, lang } = useI18n()
   const style = designStyles.find((item) => item.id === styleId)
-  const palette = paletteId ? getPalette(styleId, paletteId) : undefined
+  const palette = styleChosen && paletteId ? getPalette(styleId, paletteId) : undefined
 
   return (
     <section>
@@ -56,7 +63,9 @@ export function PromptStep({
 
       <div className="mt-5 flex flex-wrap gap-1.5">
         <span className="chip">{platform === 'app' ? t('wizard.prompt.app') : t('wizard.prompt.web')}</span>
-        <span className="chip">{style ? pickName(lang, style) : styleId}</span>
+        <span className="chip">
+          {styleChosen ? (style ? pickName(lang, style) : styleId) : t('wizard.prompt.styleSkipped')}
+        </span>
         {palette && <span className="chip">{pickName(lang, palette)}</span>}
         {pages.map((pick) => (
           <span key={pick.pageId} className="chip">
@@ -68,6 +77,7 @@ export function PromptStep({
           </span>
         ))}
         <span className="chip">{t('wizard.prompt.variants', { n: variantCount })}</span>
+        {optionCount > 0 && <span className="chip">{t('wizard.prompt.options', { n: optionCount })}</span>}
         <span className="chip">{t('wizard.prompt.interactions', { n: interactionCount })}</span>
       </div>
 
@@ -115,6 +125,7 @@ export function PromptStep({
                       {pick.componentIds.map((componentId) => {
                         const component = componentMap[componentId]
                         const variant = variantMap[pick.variants[componentId]]
+                        const options = optionsOf(componentId).filter((option) => optionIds.includes(option.id))
                         const actions = (pick.interactions[componentId] ?? [])
                           .map((id) => (interactionMap[id] ? pickName(lang, interactionMap[id]) : undefined))
                           .filter(Boolean)
@@ -137,6 +148,7 @@ export function PromptStep({
                                 </span>
                                 <span className="block truncate text-[9.5px] text-faint">
                                   {variant ? pickName(lang, variant) : t('promptStep.defaultImpl')}
+                                  {options.length ? ` · ${t('promptStep.options')} ${options.map((option) => pickName(lang, option)).join(' + ')}` : ''}
                                   {actions.length ? ` · ${actions.join(' + ')}` : ''}
                                 </span>
                               </span>

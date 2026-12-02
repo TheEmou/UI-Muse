@@ -1,6 +1,7 @@
 import type { Lang } from './index'
 import { components } from '@/data/components'
 import { designVariants } from '@/data/variants'
+import { componentOptions } from '@/data/options'
 import { designStyles } from '@/data/styles'
 import { categories } from '@/data/categories'
 import { interactions } from '@/data/interactions'
@@ -9,6 +10,7 @@ import { componentStates } from '@/data/states'
 import { guidelines } from '@/data/guidelines'
 import { componentsEn } from '@/data/en/components'
 import { variantsEn } from '@/data/en/variants'
+import { optionsEn } from '@/data/en/options'
 import { categoriesEn, stylesEn } from '@/data/en/styles'
 import { guidelinesEn, interactionsEn, patternsEn, statesEn } from '@/data/en/reference'
 
@@ -27,6 +29,7 @@ type Item = { id: string }
 const registry: { items: Item[]; overlay: Record<string, AnyRecord> }[] = [
   { items: components, overlay: componentsEn as Record<string, AnyRecord> },
   { items: designVariants, overlay: variantsEn as Record<string, AnyRecord> },
+  { items: componentOptions, overlay: optionsEn as Record<string, AnyRecord> },
   { items: designStyles, overlay: stylesEn as Record<string, AnyRecord> },
   { items: categories, overlay: categoriesEn as Record<string, AnyRecord> },
   { items: interactions, overlay: interactionsEn as Record<string, AnyRecord> },

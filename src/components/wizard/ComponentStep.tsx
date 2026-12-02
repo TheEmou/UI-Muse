@@ -5,6 +5,7 @@ import { CUSTOM_PAGE_ID } from '@/types'
 import { components, componentMap } from '@/data/components'
 import { categories } from '@/data/categories'
 import { designVariants, variantMap } from '@/data/variants'
+import { optionMap, optionsOf } from '@/data/options'
 import { interactions, interactionMap } from '@/data/interactions'
 import { pagePatternMap } from '@/data/patterns'
 import { designStyles } from '@/data/styles'
@@ -24,13 +25,16 @@ interface ComponentStepProps {
   picks: Record<string, PageSelection>
   platform: WizardPlatform
   styleId: string
+  styleChosen: boolean
   moreOpen: string[]
   expandedKey?: string
   focus: FocusItem | null
+  optionIds: string[]
   onToggleComponent: (pageId: string, componentId: string) => void
   onToggleMore: (pageId: string) => void
   onToggleExpand: (key: string) => void
   onSelectVariant: (pageId: string, componentId: string, variantId?: string) => void
+  onToggleOption: (componentId: string, optionId: string) => void
   onToggleInteraction: (pageId: string, componentId: string, interactionId: string) => void
   onFocusItem: (item: FocusItem | null) => void
   /** 指针离开组件列表时取消还在等待的 hover 预览，避免滑走之后仍然切换 */
@@ -115,9 +119,9 @@ function InteractionPicker({
   return (
     <div className="mt-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10.5px] font-medium text-faint">
+        <span className="text-[10.5px] font-medium text-ink/75">
           {t('componentStep.interactions')}
-          <span className="ml-1 font-normal">{t('componentStep.interactionsHint')}</span>
+          <span className="ml-1 font-normal text-muted">{t('componentStep.interactionsHint')}</span>
         </span>
         <span className="truncate text-[10px] text-faint">
           {selectedIds.length
@@ -211,6 +215,70 @@ function InteractionPicker({
   )
 }
 
+function OptionPicker({
+  options,
+  selectedIds,
+  variantId,
+  styleId,
+  device,
+  onToggle,
+}: {
+  options: ReturnType<typeof optionsOf>
+  selectedIds: string[]
+  variantId?: string
+  styleId: string
+  device: PreviewDevice
+  onToggle: (optionId: string) => void
+}) {
+  const { t, lang } = useI18n()
+  const labels = labelsFor(lang)
+  if (!options.length) return null
+
+  return (
+    <div className="mt-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[10.5px] font-medium text-ink/75">
+          {t('componentStep.options')}
+          <span className="ml-1 font-normal text-muted">{t('componentStep.optionsHint')}</span>
+        </span>
+        <span className="text-[10px] text-faint">
+          {selectedIds.length ? t('componentStep.optionCount', { n: selectedIds.length }) : t('componentStep.optionNone')}
+        </span>
+      </div>
+      <div className="mt-1.5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]">
+        {options.map((option) => {
+          const active = selectedIds.includes(option.id)
+          const blockedByVariant = Boolean(variantId && option.excludesVariantIds?.includes(variantId))
+          const blockedByOption = !active && (option.conflictsWith ?? []).some((id) => selectedIds.includes(id))
+          const disabled = blockedByVariant || blockedByOption
+          const reason = blockedByVariant
+            ? t('componentStep.optionBlockedVariant')
+            : blockedByOption
+              ? t('componentStep.optionBlockedConflict')
+              : undefined
+          return (
+            <div key={option.id} className="shrink-0" title={reason ?? option.summary}>
+              <OptionTile
+                size="m"
+                device={device}
+                className={device === 'mobile' ? 'w-[104px]' : 'w-[152px]'}
+                selected={active}
+                disabled={disabled}
+                onSelect={() => onToggle(option.id)}
+                preview={<PreviewThumb kind="option" id={option.id} styleId={styleId} device={device} />}
+                title={lang === 'en' ? option.nameEn : option.name}
+                subtitle={reason ?? option.summary}
+                badge={labels.optionCategory[option.category]}
+                ariaLabel={`${lang === 'en' ? option.nameEn : option.name}${reason ? ` · ${reason}` : ''}`}
+              />
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 function ComponentRow({
   pageId,
   componentId,
@@ -220,9 +288,11 @@ function ComponentRow({
   platform,
   device,
   playId,
+  optionIds,
   onToggleExpand,
   onRemove,
   onSelectVariant,
+  onToggleOption,
   onToggleInteraction,
   onFocusItem,
   onOpenDetail,
@@ -235,9 +305,11 @@ function ComponentRow({
   platform: PlatformScope
   device: PreviewDevice
   playId: string | null
+  optionIds: string[]
   onToggleExpand: () => void
   onRemove: () => void
   onSelectVariant: (variantId?: string) => void
+  onToggleOption: (optionId: string) => void
   onToggleInteraction: (interactionId: string) => void
   onFocusItem: (item: FocusItem | null) => void
   onOpenDetail: (item: FocusItem) => void
@@ -248,6 +320,8 @@ function ComponentRow({
   if (!component) return null
 
   const variants = variantsOf(componentId)
+  const options = optionsOf(componentId)
+  const selectedOptions = optionIds.filter((id) => optionMap[id]?.componentId === componentId)
   const { related, others } = interactionsOf(componentId, platform)
   const variantId = pick.variants[componentId]
   const interactionIds = pick.interactions[componentId] ?? []
@@ -291,6 +365,11 @@ function ComponentRow({
                 </span>
               ))}
               {!variants.length && <span className="text-[9.5px] text-faint">{t('componentStep.noVariants')}</span>}
+              {selectedOptions.length > 0 && (
+                <span className="text-[9.5px] text-accent">
+                  {t('componentStep.optionSummary', { n: selectedOptions.length })}
+                </span>
+              )}
             </span>
           </span>
           <ChevronDown
@@ -331,7 +410,7 @@ function ComponentRow({
           {variants.length > 0 ? (
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10.5px] font-medium text-faint">{t('componentStep.variants')}</span>
+                <span className="text-[10.5px] font-medium text-ink/75">{t('componentStep.variants')}</span>
                 <span className="flex items-center gap-1 truncate text-[10px] text-faint">
                   {variant ? pickName(lang, variant) : t('componentStep.defaultImpl')}
                   {variant && (
@@ -392,6 +471,15 @@ function ComponentRow({
             </p>
           )}
 
+          <OptionPicker
+            options={options}
+            selectedIds={selectedOptions}
+            variantId={variantId}
+            styleId={styleId}
+            device={device}
+            onToggle={onToggleOption}
+          />
+
           <InteractionPicker
             componentName={component.name}
             related={related}
@@ -418,9 +506,11 @@ function CustomPageCard({
   device,
   expandedKey,
   playId,
+  optionIds,
   onToggleComponent,
   onToggleExpand,
   onSelectVariant,
+  onToggleOption,
   onToggleInteraction,
   onFocusItem,
   onOpenDetail,
@@ -431,9 +521,11 @@ function CustomPageCard({
   device: PreviewDevice
   expandedKey?: string
   playId: string | null
+  optionIds: string[]
   onToggleComponent: (componentId: string) => void
   onToggleExpand: (key: string) => void
   onSelectVariant: (componentId: string, variantId?: string) => void
+  onToggleOption: (componentId: string, optionId: string) => void
   onToggleInteraction: (componentId: string, interactionId: string) => void
   onFocusItem: (item: FocusItem | null) => void
   onOpenDetail: (item: FocusItem) => void
@@ -485,9 +577,11 @@ function CustomPageCard({
                   platform={platform}
                   device={device}
                   playId={playId}
+                  optionIds={optionIds}
                   onToggleExpand={() => onToggleExpand(key)}
                   onRemove={() => onToggleComponent(componentId)}
                   onSelectVariant={(variantId) => onSelectVariant(componentId, variantId)}
+                  onToggleOption={(optionId) => onToggleOption(componentId, optionId)}
                   onToggleInteraction={(interactionId) => onToggleInteraction(componentId, interactionId)}
                   onFocusItem={onFocusItem}
                   onOpenDetail={onOpenDetail}
@@ -563,13 +657,16 @@ export function ComponentStep({
   picks,
   platform,
   styleId: styleIdProp,
+  styleChosen,
   moreOpen,
   expandedKey,
   focus,
+  optionIds,
   onToggleComponent,
   onToggleMore,
   onToggleExpand,
   onSelectVariant,
+  onToggleOption,
   onToggleInteraction,
   onFocusItem,
   onFocusCancel,
@@ -601,8 +698,14 @@ export function ComponentStep({
         {t(pageIds.length ? 'wizard.component.title' : 'wizard.component.customPageTitle')}
       </h1>
       <p className="mt-2 text-[13px] text-muted">
-        {t(pageIds.length ? 'wizard.component.descPre' : 'wizard.component.customDescPre')}
-        <span className="mx-1 font-medium text-ink">{styleName}</span>
+        {styleChosen ? (
+          <>
+            {t(pageIds.length ? 'wizard.component.descPre' : 'wizard.component.customDescPre')}
+            <span className="mx-1 font-medium text-ink">{styleName}</span>
+          </>
+        ) : (
+          t('wizard.component.descSkipped')
+        )}
         <span className="hidden lg:inline">{t('wizard.component.descTailDesktop')}</span>
         <span className="lg:hidden">{t('componentStep.period')}</span>
       </p>
@@ -617,9 +720,11 @@ export function ComponentStep({
               device={device}
               expandedKey={expandedKey}
               playId={playId}
+              optionIds={optionIds}
               onToggleComponent={(componentId) => onToggleComponent(CUSTOM_PAGE_ID, componentId)}
               onToggleExpand={onToggleExpand}
               onSelectVariant={(componentId, variantId) => onSelectVariant(CUSTOM_PAGE_ID, componentId, variantId)}
+              onToggleOption={onToggleOption}
               onToggleInteraction={(componentId, interactionId) =>
                 onToggleInteraction(CUSTOM_PAGE_ID, componentId, interactionId)
               }
@@ -746,9 +851,11 @@ export function ComponentStep({
                             platform={platform}
                             device={device}
                             playId={playId}
+                            optionIds={optionIds}
                             onToggleExpand={() => onToggleExpand(key)}
                             onRemove={() => onToggleComponent(pageId, componentId)}
                             onSelectVariant={(variantId) => onSelectVariant(pageId, componentId, variantId)}
+                            onToggleOption={(optionId) => onToggleOption(componentId, optionId)}
                             onToggleInteraction={(interactionId) =>
                               onToggleInteraction(pageId, componentId, interactionId)
                             }
@@ -770,6 +877,7 @@ export function ComponentStep({
             <FocusPreview
               focus={focus}
               styleId={styleId}
+              styleChosen={styleChosen}
               device={device}
               onOpenDetail={onOpenDetail}
             />

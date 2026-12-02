@@ -15,9 +15,10 @@ const unique = (items, label) => {
 }
 
 try {
-  const [{ components, namingOf }, { designVariants }, { interactions }, { designStyles }, { categories }, { componentStates }, { pagePatterns }, { guidelines }, { styleCodeFormats, buildStyleCode }] = await Promise.all([
+  const [{ components, namingOf }, { designVariants }, { componentOptions }, { interactions }, { designStyles }, { categories }, { componentStates }, { pagePatterns }, { guidelines }, { styleCodeFormats, buildStyleCode }] = await Promise.all([
     load('data/components.ts'),
     load('data/variants.ts'),
+    load('data/options.ts'),
     load('data/interactions.ts'),
     load('data/styles.ts'),
     load('data/categories.ts'),
@@ -27,12 +28,13 @@ try {
     load('lib/styleCode.ts'),
   ])
 
-  const [{ generalPreviews }, { dataPreviews }, { feedbackPreviews }, { mobilePreviews }, { variantPreviews }, { interactionPreviews }, { statePreviews }, { patternPreviews }] = await Promise.all([
+  const [{ generalPreviews }, { dataPreviews }, { feedbackPreviews }, { mobilePreviews }, { variantPreviews }, { optionPreviews }, { interactionPreviews }, { statePreviews }, { patternPreviews }] = await Promise.all([
     load('components/preview/general.tsx'),
     load('components/preview/data.tsx'),
     load('components/preview/feedback.tsx'),
     load('components/preview/mobile.tsx'),
     load('components/preview/variants.tsx'),
+    load('components/preview/options.tsx'),
     load('components/preview/interactions.tsx'),
     load('components/preview/state.tsx'),
     load('components/preview/patterns.tsx'),
@@ -40,6 +42,7 @@ try {
 
   unique(components, '组件')
   unique(designVariants, '变体')
+  unique(componentOptions, '可选项')
   unique(interactions, '交互')
   unique(designStyles, '风格')
   unique(componentStates, '状态')
@@ -47,7 +50,8 @@ try {
   unique(guidelines, '指南')
 
   assert.ok(components.length >= 79, '组件内容不足 79 条')
-  assert.ok(designVariants.length >= 69, '变体内容不足 69 条')
+  assert.ok(designVariants.length >= 48, '变体内容不足 48 条')
+  assert.ok(componentOptions.length >= 33, '可选项不足 33 条')
   assert.ok(interactions.length >= 21, '交互内容不足 21 条')
   assert.ok(designStyles.length >= 15, '风格内容不足 15 条')
   assert.equal(componentStates.length, 9, '状态矩阵应覆盖 9 种状态')
@@ -85,6 +89,33 @@ try {
     if (variant.interactionId) assert.ok(interactionIds.has(variant.interactionId), `${variant.id} 关联交互不存在`)
   }
 
+  const optionIds = new Set(componentOptions.map((option) => option.id))
+  for (const variantId of variantIds) {
+    assert.ok(!optionIds.has(variantId), `${variantId} 同时出现在变体与可选项中，维度不清`)
+  }
+  for (const option of componentOptions) {
+    assert.ok(componentIds.has(option.componentId), `${option.id} 所属组件不存在`)
+    assert.ok(option.platforms.every((platform) => platforms.has(platform)), `${option.id} 平台无效`)
+    assert.ok(option.promptLine?.trim(), `${option.id} 缺少 promptLine`)
+    assert.ok(option.summary?.trim(), `${option.id} 缺少 summary`)
+    for (const excluded of option.excludesVariantIds ?? []) {
+      assert.ok(variantIds.has(excluded), `${option.id} 排除了不存在的变体 ${excluded}`)
+      assert.equal(
+        designVariants.find((variant) => variant.id === excluded)?.componentId,
+        option.componentId,
+        `${option.id} 排除了其它组件的变体 ${excluded}`,
+      )
+    }
+    for (const conflict of option.conflictsWith ?? []) {
+      assert.ok(optionIds.has(conflict), `${option.id} 冲突项 ${conflict} 不存在`)
+      assert.equal(
+        componentOptions.find((item) => item.id === conflict)?.componentId,
+        option.componentId,
+        `${option.id} 与其它组件的可选项 ${conflict} 声明冲突`,
+      )
+    }
+  }
+
   for (const interaction of interactions) {
     assert.ok(interaction.platforms.every((platform) => platforms.has(platform)), `${interaction.id} 平台无效`)
     for (const field of ['trigger', 'behavior', 'params', 'avoid', 'cancellation', 'keyboardAlternative', 'reducedMotion']) {
@@ -117,6 +148,7 @@ try {
   for (const [label, items, registry] of [
     ['组件', components, componentRegistry],
     ['变体', designVariants, variantPreviews],
+    ['可选项', componentOptions, optionPreviews],
     ['交互', interactions, interactionPreviews],
     ['状态', componentStates, statePreviews],
     ['页面范式', pagePatterns, patternPreviews],
@@ -125,7 +157,7 @@ try {
     for (const key of Object.keys(registry)) assert.ok(items.some((item) => item.id === key), `${label} 预览 ${key} 没有对应数据`)
   }
 
-  console.log(`内容校验通过：${components.length} 组件 / ${designVariants.length} 变体 / ${interactions.length} 交互 / ${designStyles.length} 风格 / ${componentStates.length} 状态 / ${pagePatterns.length} 页面范式 / ${guidelines.length} 指南`)
+  console.log(`内容校验通过：${components.length} 组件 / ${designVariants.length} 变体 / ${componentOptions.length} 可选项 / ${interactions.length} 交互 / ${designStyles.length} 风格 / ${componentStates.length} 状态 / ${pagePatterns.length} 页面范式 / ${guidelines.length} 指南`)
 } finally {
   await server.close()
 }

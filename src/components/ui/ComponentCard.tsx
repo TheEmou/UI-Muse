@@ -8,6 +8,7 @@ import { useAppStore } from '@/store/useAppStore'
 import { useI18n } from '@/i18n'
 import { labelsFor, pickName } from '@/i18n/labels'
 import { cn } from '@/lib/utils'
+import { SHOW_FAVORITES } from '@/lib/uiFlags'
 
 interface ComponentCardProps {
   component: UIComponent
@@ -75,24 +76,26 @@ export function ComponentCard({
           </div>
         </div>
       </Link>
-      <button
-        type="button"
-        aria-label={
-          isFavorite ? t('ui.favoriteOff', { name: component.name }) : t('ui.favoriteOn', { name: component.name })
-        }
-        onClick={() => toggleFavorite(component.id)}
-        className={cn(
-          'absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-line/80 bg-canvas/80 backdrop-blur-sm transition sm:h-8 sm:w-8',
-          isFavorite ? 'text-accent' : 'text-muted hover:text-ink',
-        )}
-      >
-        <Heart
-          key={String(isFavorite)}
-          size={12}
-          fill={isFavorite ? 'currentColor' : 'none'}
-          className={isFavorite ? 'animate-pop-in' : undefined}
-        />
-      </button>
+      {SHOW_FAVORITES && (
+        <button
+          type="button"
+          aria-label={
+            isFavorite ? t('ui.favoriteOff', { name: component.name }) : t('ui.favoriteOn', { name: component.name })
+          }
+          onClick={() => toggleFavorite(component.id)}
+          className={cn(
+            'absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-line/80 bg-canvas/80 backdrop-blur-sm transition sm:h-8 sm:w-8',
+            isFavorite ? 'text-accent' : 'text-muted hover:text-ink',
+          )}
+        >
+          <Heart
+            key={String(isFavorite)}
+            size={12}
+            fill={isFavorite ? 'currentColor' : 'none'}
+            className={isFavorite ? 'animate-pop-in' : undefined}
+          />
+        </button>
+      )}
       <div className="absolute bottom-2 right-2 z-10">
         <RecipeToggleDot kind="component" id={component.id} />
       </div>

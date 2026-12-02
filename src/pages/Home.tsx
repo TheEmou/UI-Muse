@@ -13,6 +13,7 @@ import { interactions } from '@/data/interactions'
 import { categories } from '@/data/categories'
 import { useI18n } from '@/i18n'
 import { labelsFor, pickName } from '@/i18n/labels'
+import { SHOW_FAVORITES } from '@/lib/uiFlags'
 
 const featured = ['button', 'input', 'table', 'modal', 'card', 'menu', 'datepicker', 'badge']
 const hotKeywords = [
@@ -291,7 +292,7 @@ export function HomePage() {
           </div>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {['tabbar-auto-hide', 'sheet-detents', 'card-expandable'].map((variantId) => {
+            {['tabbar-capsule', 'sheet-detents', 'card-media-overlay'].map((variantId) => {
               const variant = designVariants.find((v) => v.id === variantId)
               if (!variant) return null
               return (
@@ -454,7 +455,7 @@ export function HomePage() {
 
       {/* ---------------- 能力说明 ---------------- */}
       <section className="border-t border-line bg-surface/40 py-16">
-        <Reveal className="shell grid gap-4 md:grid-cols-3">
+        <Reveal className={`shell grid gap-4 ${SHOW_FAVORITES ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
           {[
             {
               icon: Copy,
@@ -466,11 +467,15 @@ export function HomePage() {
               title: t('home.capabilities.stylesTitle'),
               desc: t('home.capabilities.stylesDesc', { n: designStyles.length }),
             },
-            {
-              icon: Layers,
-              title: t('home.capabilities.favTitle'),
-              desc: t('home.capabilities.favDesc'),
-            },
+            ...(SHOW_FAVORITES
+              ? [
+                  {
+                    icon: Layers,
+                    title: t('home.capabilities.favTitle'),
+                    desc: t('home.capabilities.favDesc'),
+                  },
+                ]
+              : []),
           ].map((item) => (
             <div key={item.title} className="rounded-2xl border border-line bg-surface p-5">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent">
@@ -481,18 +486,20 @@ export function HomePage() {
             </div>
           ))}
         </Reveal>
-        <div className="shell mt-4">
-          <Link
-            to="/favorites"
-            className="flex items-center justify-between rounded-2xl border border-line bg-surface px-5 py-4 transition hover:border-accent/40"
-          >
-            <span className="flex items-center gap-2 text-[13px] text-muted">
-              <Shuffle size={14} className="text-accent" />
-              {t('home.capabilities.random')}
-            </span>
-            <ArrowRight size={14} className="text-faint" />
-          </Link>
-        </div>
+        {SHOW_FAVORITES && (
+          <div className="shell mt-4">
+            <Link
+              to="/favorites"
+              className="flex items-center justify-between rounded-2xl border border-line bg-surface px-5 py-4 transition hover:border-accent/40"
+            >
+              <span className="flex items-center gap-2 text-[13px] text-muted">
+                <Shuffle size={14} className="text-accent" />
+                {t('home.capabilities.random')}
+              </span>
+              <ArrowRight size={14} className="text-faint" />
+            </Link>
+          </div>
+        )}
       </section>
     </div>
   )

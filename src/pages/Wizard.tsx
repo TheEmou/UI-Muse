@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react'
 import type { PageSelection, RecipeState } from '@/types'
 import { CUSTOM_PAGE_ID } from '@/types'
 import { variantMap } from '@/data/variants'
+import { optionMap } from '@/data/options'
 import { buildPrompt } from '@/lib/prompt'
 import { useAppStore } from '@/store/useAppStore'
 import { PlatformStep, type WizardPlatform } from '@/components/wizard/PlatformStep'
@@ -41,6 +42,7 @@ export function WizardPage() {
   const [note, setNote] = useState('')
   const [pageIds, setPageIds] = useState<string[]>([])
   const [picks, setPicks] = useState<Record<string, PageSelection>>({})
+  const [optionIds, setOptionIds] = useState<string[]>(existing.optionIds ?? [])
   const [moreOpen, setMoreOpen] = useState<string[]>([])
   const [expandedKey, setExpandedKey] = useState<string>()
   const [focus, setFocus] = useState<FocusItem | null>(null)
@@ -97,13 +99,41 @@ export function WizardPage() {
 
   const toggleExpand = (key: string) => setExpandedKey((prev) => (prev === key ? undefined : key))
 
+  // 可选项是全局叠加层：组件被移除、变体互斥或可选项互相冲突时一并清掉
+  const toggleOption = (componentId: string, id: string) => {
+    const option = optionMap[id]
+    if (!option || option.componentId !== componentId) return
+    setOptionIds((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id)
+      // 新选中的项与已选项若互相冲突，先移出旧的，保证任一时刻不共存
+      const conflicts = new Set(option.conflictsWith ?? [])
+      const kept = prev.filter(
+        (x) => !conflicts.has(x) && !(optionMap[x]?.conflictsWith ?? []).includes(id),
+      )
+      return [...kept, id]
+    })
+  }
+
+  const pruneOptions = (keep: (id: string) => boolean) =>
+    setOptionIds((prev) => prev.filter(keep))
+
   const toggleComponent = (pageId: string, id: string) => {
     const pick = pickOf(pageId)
     const active = pick.componentIds.includes(id)
-    setPick(pageId, {
+    const nextPick: PageSelection = {
       ...pick,
       componentIds: active ? pick.componentIds.filter((x) => x !== id) : [...pick.componentIds, id],
-    })
+    }
+    setPick(pageId, nextPick)
+    if (active) {
+      // 同一组件可能出现在多个页面：只有全部页面都移除后才清掉它的可选项
+      const stillUsed = Object.entries({ ...picks, [pageId]: nextPick }).some(([pid, pagePick]) =>
+        pid === CUSTOM_PAGE_ID
+          ? !pageIds.length && pagePick.componentIds.includes(id)
+          : pageIds.includes(pid) && pagePick.componentIds.includes(id),
+      )
+      if (!stillUsed) pruneOptions((optionId) => optionMap[optionId]?.componentId !== id)
+    }
     // 新加入的组件默认展开，减少一次点击
     setExpandedKey(active ? undefined : `${pageId}:${id}`)
   }
@@ -120,6 +150,8 @@ export function WizardPage() {
         const current = nextInteractions[componentId] ?? []
         if (!current.includes(linked)) nextInteractions[componentId] = [...current, linked]
       }
+      // 与该变体互斥的可选项自动取消
+      pruneOptions((optionId) => !(optionMap[optionId]?.excludesVariantIds ?? []).includes(variantId))
     } else {
       delete variants[componentId]
     }
@@ -147,6 +179,7 @@ export function WizardPage() {
     paletteId,
     componentIds: unique(chosen.flatMap((p) => p.componentIds)),
     variantIds: unique(chosen.flatMap((p) => p.componentIds.map((c) => p.variants[c]))),
+    optionIds: unique(optionIds),
     interactionIds: unique(
       chosen.flatMap((p) => p.componentIds.flatMap((c) => p.interactions[c] ?? [])),
     ),
@@ -155,7 +188,7 @@ export function WizardPage() {
   const prompt = useMemo(
     () => buildPrompt({ recipe, note, pages: chosen, title: '设计规格补充（定调向导）' }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [platform, styleId, paletteId, note, pageIds, picks],
+    [platform, styleId, paletteId, note, pageIds, picks, optionIds],
   )
 
   const reset = () => {
@@ -167,6 +200,7 @@ export function WizardPage() {
     setNote('')
     setPageIds([])
     setPicks({})
+    setOptionIds([])
     setMoreOpen([])
     setExpandedKey(undefined)
     setFocus(null)
@@ -183,7 +217,7 @@ export function WizardPage() {
     }, 80)
   }
 
-  const canNext = step === 0 ? platform !== null : step === 2 ? styleId !== null : true
+  const canNext = step === 0 ? platform !== null : true
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
@@ -259,13 +293,16 @@ export function WizardPage() {
             picks={picks}
             platform={platform ?? 'web'}
             styleId={styleId ?? 'business'}
+            styleChosen={styleId !== null}
             moreOpen={moreOpen}
             expandedKey={expandedKey}
             focus={focus}
+            optionIds={optionIds}
             onToggleComponent={toggleComponent}
             onToggleMore={toggleMore}
             onToggleExpand={toggleExpand}
             onSelectVariant={setVariant}
+            onToggleOption={toggleOption}
             onToggleInteraction={toggleInteraction}
             onFocusItem={focusLater}
             onFocusCancel={cancelFocus}
@@ -277,11 +314,14 @@ export function WizardPage() {
           <PromptStep
             platform={platform ?? 'web'}
             styleId={styleId ?? 'business'}
+            styleChosen={styleId !== null}
             paletteId={paletteId}
             pages={chosen}
             customPage={customPage}
             prompt={prompt}
             variantCount={recipe.variantIds.length}
+            optionCount={recipe.optionIds.length}
+            optionIds={recipe.optionIds}
             interactionCount={recipe.interactionIds.length}
             saved={saved}
             onSave={() => {
@@ -326,9 +366,16 @@ export function WizardPage() {
                 type="button"
                 onClick={() => goStep(Math.min(4, step + 1))}
                 disabled={!canNext}
+                title={step === 2 && !styleId ? t('wizard.style.skipNote') : undefined}
                 className={cn('btn-primary shrink-0', !canNext && 'pointer-events-none opacity-40')}
               >
-                {step === 3 ? t('wizard.generate') : step === 1 && !pageIds.length ? t('wizard.component.customPageNext') : t('wizard.next')}{' '}
+                {step === 3
+                  ? t('wizard.generate')
+                  : step === 1 && !pageIds.length
+                    ? t('wizard.component.customPageNext')
+                    : step === 2 && !styleId
+                      ? t('wizard.style.skip')
+                      : t('wizard.next')}{' '}
                 <ArrowRight size={14} />
               </button>
             </div>

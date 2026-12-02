@@ -1,0 +1,463 @@
+import type { ComponentOption } from '@/types'
+
+/**
+ * 可选项：与变体正交的能力开关。
+ *
+ * 判断标准只有一条——它能不能和同组件的任意变体同时存在。
+ * 能，就属于这里；不能，才是变体（见 src/data/variants.ts）。
+ * 组件状态（加载中、校验失败）归状态矩阵，动效触发方式归交互库。
+ */
+export const componentOptions: ComponentOption[] = [
+  {
+    id: 'tabbar-auto-hide',
+    componentId: 'bottomtabbar',
+    name: '滚动隐藏',
+    nameEn: 'Hide on Scroll',
+    summary: '向下滚动收起底栏、向上回滚重新出现，贴边、胶囊、凸起三种形态都能叠加。',
+    promptLine:
+      '底栏支持滚动隐藏：向下滚动收起、向上滚动或停止 300ms 后恢复，动画 220ms，不改变底栏形态与当前选中态。',
+    features: ['向下滚动收起', '向上回滚出现', '保留选中态'],
+    category: 'motion',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['滚动', '省空间'],
+  },
+  {
+    id: 'tabbar-icon-only',
+    componentId: 'bottomtabbar',
+    name: '纯图标',
+    nameEn: 'Icons Only',
+    summary: '去掉文字只留图标，用选中圆点表达状态，可叠加在贴边、胶囊或凸起形态上。',
+    promptLine:
+      '底栏使用纯图标：不显示文字标签，选中项用实心图标加 2px 圆点表达，每个图标必须带 aria-label。',
+    features: ['仅图标', '选中圆点', '需 aria-label'],
+    category: 'density',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['极简', '省空间'],
+    excludesVariantIds: ['tabbar-center-fab'],
+  },
+  {
+    id: 'navbar-immersive',
+    componentId: 'navbar',
+    name: '沉浸透明',
+    nameEn: 'Immersive Header',
+    summary: '导航栏透明叠在头图上，滚过首屏后补背景，可与标准或大标题布局叠加。',
+    promptLine:
+      '导航栏初始透明叠在头图之上，滚动超过 88px 后渐入背景与分隔线（200ms），状态栏图标随底色自动切换明暗。',
+    features: ['透明叠头图', '滚动补背景', '明暗自适应'],
+    category: 'motion',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['沉浸', '官网'],
+  },
+  {
+    id: 'actionsheet-single',
+    componentId: 'actionsheet',
+    name: '单选即关闭',
+    nameEn: 'Single Select',
+    summary: '每个选项前带勾选，点选即生效并关闭面板，适合一次只选一个值的场景。',
+    promptLine: '操作面板作为单选器：选项前显示勾选态，点击后立即生效并关闭面板，不提供确认按钮。',
+    features: ['单选勾选', '点选即关闭', '无确认按钮'],
+    category: 'input',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['单选', '设置项'],
+    excludesVariantIds: ['actionsheet-grid'],
+  },
+  {
+    id: 'card-expandable',
+    componentId: 'card',
+    name: '卡内展开',
+    nameEn: 'Expand in Place',
+    summary: '卡片默认只露摘要，点击在卡内展开详情，不跳页也不弹层。',
+    promptLine:
+      '卡片支持卡内展开：默认显示摘要，点击标题区展开详情，展开高度动画 260ms，同一列表同时只展开一张。',
+    features: ['默认摘要', '卡内展开', '同时只展开一张'],
+    category: 'content',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['就地展开', '减少跳转'],
+  },
+  {
+    id: 'list-grouped',
+    componentId: 'list',
+    name: '分组吸顶',
+    nameEn: 'Grouped & Sticky',
+    summary: '按类型或首字母分组，组标题滚动吸顶，长列表也能保持方向感。',
+    promptLine: '列表支持分组：组标题 32px 并在滚动时吸顶，右侧提供字母索引，点击索引跳到对应分组。',
+    features: ['分组标题', '滚动吸顶', '字母索引'],
+    category: 'content',
+    platforms: ['ios', 'android'],
+    tags: ['通讯录', '长列表'],
+  },
+  {
+    id: 'tabs-scrollable',
+    componentId: 'tabs',
+    name: '可滚动标签',
+    nameEn: 'Scrollable Tabs',
+    summary: '标签总宽超过一屏时横向滚动，选中项自动居中，不改变标签本身的样式。',
+    promptLine:
+      '标签栏支持横向滚动：标签不定宽、两侧渐隐，切换后自动 scrollIntoView 居中，隐藏滚动条。',
+    features: ['不定宽', '两侧渐隐', '选中居中'],
+    category: 'density',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['多分类', '内容站'],
+  },
+  {
+    id: 'table-expandable',
+    componentId: 'table',
+    name: '可展开行',
+    nameEn: 'Expandable Rows',
+    summary: '行内展开详情，不跳页；可与表格的任何形态共存。',
+    promptLine:
+      '表格支持行内展开：首列放展开箭头，展开区占满整行，同一时间只展开一行，展开后滚动到可视区。',
+    features: ['展开箭头', '占满整行', '只展开一行'],
+    category: 'content',
+    platforms: ['web'],
+    tags: ['主从数据', '后台'],
+  },
+  {
+    id: 'table-sticky-column',
+    componentId: 'table',
+    name: '首列冻结',
+    nameEn: 'Sticky Column',
+    summary: '横向滚动时首列固定，右侧列滚动，宽表也能知道自己在看哪一行。',
+    promptLine: '表格首列固定：横向滚动时首列与表头保持吸顶，滚动到边缘出现分层投影，列宽可拖拽。',
+    features: ['首列 sticky', '表头吸顶', '边缘投影'],
+    category: 'density',
+    platforms: ['web'],
+    tags: ['宽表', '后台'],
+    excludesVariantIds: ['table-cardlist'],
+  },
+  {
+    id: 'table-compact',
+    componentId: 'table',
+    name: '紧凑密度',
+    nameEn: 'Compact Density',
+    summary: '行高压到 36px、字号 12px，一屏多放 40% 的行。',
+    promptLine:
+      '表格使用紧凑密度：行高 36px、字号 12px、单元格内边距 8px，排序与筛选控件保持同密度。',
+    features: ['行高 36px', '字号 12px', '高密度'],
+    category: 'density',
+    platforms: ['web'],
+    tags: ['高密度', '盯盘'],
+    excludesVariantIds: ['table-cardlist'],
+  },
+  {
+    id: 'table-zebra',
+    componentId: 'table',
+    name: '斑马纹',
+    nameEn: 'Zebra Rows',
+    summary: '行与行交替底色，横向读长表格时不串行。',
+    promptLine:
+      '表格行使用斑马纹：偶数行加 3% 中性底色，悬停整行高亮并覆盖斑马纹，选中态优先级最高。',
+    features: ['交替底色', '悬停整行', '选中优先'],
+    category: 'density',
+    platforms: ['web'],
+    tags: ['长表格', '阅读'],
+    excludesVariantIds: ['table-cardlist'],
+  },
+  {
+    id: 'select-multi',
+    componentId: 'select',
+    name: '多选标签',
+    nameEn: 'Multi Tags',
+    summary: '选中的值以标签形式堆在输入框内，随时可删，适合 3–8 个的有限多选。',
+    promptLine:
+      '选择器支持多选并以标签回显：选中项堆叠在输入框内、可单个删除、提供「清空全部」，超出换行。',
+    features: ['标签回显', '单个删除', '清空全部'],
+    category: 'input',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['多选', '标签'],
+    excludesVariantIds: ['select-wheel'],
+  },
+  {
+    id: 'select-async-search',
+    componentId: 'select',
+    name: '远程搜索',
+    nameEn: 'Async Search',
+    summary: '在选项内输入关键词异步拉取候选，替代一次展开全部选项。',
+    promptLine:
+      '选择器支持远程搜索：输入停顿 250ms 后请求，加载中不重复发起，无结果时给出清除关键词的入口。',
+    features: ['输入即搜', '防重复请求', '空结果可清词'],
+    category: 'data',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['远程数据', '大数据量'],
+  },
+  {
+    id: 'datepicker-presets',
+    componentId: 'datepicker',
+    name: '预设快捷范围',
+    nameEn: 'Preset Ranges',
+    summary: '把「今天 / 近 7 天 / 近 30 天」放在日历前，先快捷选再微调。',
+    promptLine:
+      '日期选择器提供预设范围：今天、昨天、近 7 天、近 30 天置顶，点击立即回填并关闭，自定义时再展开日历。',
+    features: ['预设置顶', '点击即回填', '保留自定义'],
+    category: 'input',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['快捷选择', '报表筛选'],
+  },
+  {
+    id: 'switch-labeled',
+    componentId: 'switch',
+    name: '状态文字',
+    nameEn: 'Labeled Switch',
+    summary: '轨道内直接写「开 / 关」，降低第一次使用时的理解成本。',
+    promptLine: '开关轨道内显示状态文字「开 / 关」，切换 120ms 缓动，关闭态用中性灰底。',
+    features: ['轨道内文字', '120ms 缓动', '关闭灰底'],
+    category: 'input',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['设置项', '易懂'],
+  },
+  {
+    id: 'modal-stacked',
+    componentId: 'modal',
+    name: '层叠多级',
+    nameEn: 'Stacked Modals',
+    summary: '新弹窗叠在前一层之上并逐层收窄，关闭后回到原来的确认上下文。',
+    promptLine:
+      '弹窗支持层叠：打开子级时父级保留并后退 8px、缩放 0.96，点击遮罩只关闭最上层，关闭后焦点回到父级。',
+    features: ['逐层收窄', '只关最上层', '焦点回父级'],
+    category: 'content',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['嵌套流程', '上下文保留'],
+  },
+  {
+    id: 'message-stack',
+    componentId: 'message',
+    name: '多条堆叠',
+    nameEn: 'Stacked Toasts',
+    summary: '多条提示纵向堆叠，最新的在下方，最多 3 条后顶掉最旧。',
+    promptLine:
+      '轻提示支持堆叠：最多 3 条、间距 8px，新消息从底部进入，悬停暂停计时，超出后顶部淡出。',
+    features: ['最多 3 条', '悬停暂停', '顶部淡出'],
+    category: 'content',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['批量操作', '反馈'],
+  },
+  {
+    id: 'form-inline-validation',
+    componentId: 'form',
+    name: '即时校验',
+    nameEn: 'Inline Validation',
+    summary: '校验提示紧跟字段，失焦或修正后就地反馈，不靠提交时的错误汇总。',
+    promptLine:
+      '表单字段即时校验：首次失焦展示错误、修正后立即清除、提交时聚焦第一个错误字段，错误文案显示在字段下方。',
+    features: ['字段下提示', '失焦校验', '聚焦首个错误'],
+    category: 'input',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['表单', '即时反馈'],
+    defaultOn: true,
+  },
+  {
+    id: 'form-autosave',
+    componentId: 'form',
+    name: '自动保存',
+    nameEn: 'Autosave',
+    summary: '停止输入后自动保存草稿，用轻量状态代替显式提交。',
+    promptLine:
+      '表单自动保存草稿：停止输入 800ms 后保存，顶部显示「已保存 · 时间」，失败保留内容并可手动重试。',
+    features: ['800ms 防抖', '保存时间戳', '失败可重试'],
+    category: 'data',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['草稿', '长表单'],
+  },
+  {
+    id: 'breadcrumb-collapsed',
+    componentId: 'breadcrumb',
+    name: '折叠路径',
+    nameEn: 'Collapsed Trail',
+    summary: '层级过深时把中间层收进省略号，只留首尾，避免撑破一行。',
+    promptLine:
+      '面包屑支持折叠：层级超过 4 级时中间收进省略号，点击省略号展开全部层级且不再折叠，当前页保持高亮。',
+    features: ['首 + 省略 + 尾', '可展开', '当前页高亮'],
+    category: 'density',
+    platforms: ['web'],
+    tags: ['深层级', '省空间'],
+  },
+  {
+    id: 'notification-grouped',
+    componentId: 'notification',
+    name: '同类归组',
+    nameEn: 'Grouped Notifications',
+    summary: '同一来源的连续通知合并成一条摘要，展开后才看逐条内容。',
+    promptLine:
+      '通知支持同类归组：同来源的连续通知合并显示来源与条数，默认折叠，展开后逐条显示已读状态。',
+    features: ['来源 + 条数', '默认折叠', '逐条已读'],
+    category: 'content',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['消息中心', '降噪'],
+  },
+
+  /* ---------- 首批新增：输入与选择 ---------- */
+  {
+    id: 'input-clearable',
+    componentId: 'input',
+    name: '一键清空',
+    nameEn: 'Clear Button',
+    summary: '有值时右侧出现清除按钮，点击清空并保持聚焦，空值时不占位。',
+    promptLine:
+      '输入框有值时右侧显示清除按钮：点击清空并保持聚焦，空值时隐藏，按钮 aria-label 为「清空」。',
+    features: ['有值才显示', '清空后保持聚焦', 'aria-label'],
+    category: 'input',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['输入', '效率'],
+    defaultOn: true,
+  },
+  {
+    id: 'input-counter',
+    componentId: 'input',
+    name: '字数计数',
+    nameEn: 'Character Counter',
+    summary: '右下角显示当前字数与上限，接近上限时变色提示。',
+    promptLine:
+      '输入框右下角显示字数计数（如 36/100），接近上限时变为强调色，超出后禁止输入并给出提示。',
+    features: ['当前 / 上限', '接近上限变色', '超限阻断'],
+    category: 'input',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['输入', '表单'],
+  },
+  {
+    id: 'input-password-toggle',
+    componentId: 'input',
+    name: '密码可见切换',
+    nameEn: 'Password Toggle',
+    summary: '密码框右侧提供显示 / 隐藏切换，切换时保持光标位置。',
+    promptLine:
+      '密码输入框提供显示 / 隐藏切换：切换时保持光标位置与已输入内容，按钮 aria-label 随状态变化。',
+    features: ['显示 / 隐藏', '保持光标', '状态化 aria-label'],
+    category: 'input',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['登录', '无障碍'],
+  },
+  {
+    id: 'select-clearable',
+    componentId: 'select',
+    name: '可清空',
+    nameEn: 'Clearable Select',
+    summary: '有选中值时悬停显示清除入口，点击清空但不打开下拉。',
+    promptLine:
+      '选择器有选中值时显示清除按钮，点击清除选中并触发 change，不展开下拉；空值时隐藏。',
+    features: ['有值才显示', '不展开下拉', '触发 change'],
+    category: 'input',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['选择', '效率'],
+  },
+  {
+    id: 'select-grouped',
+    componentId: 'select',
+    name: '分组选项',
+    nameEn: 'Grouped Options',
+    summary: '下拉里用分组标题组织选项，组标题吸顶，键盘可跨组移动。',
+    promptLine:
+      '下拉选项支持分组：分组标题吸顶、组内可滚动，键盘上下键跨组移动，组标题不可被选中。',
+    features: ['分组标题', '标题吸顶', '键盘跨组'],
+    category: 'data',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['选项多', '分组'],
+  },
+
+  /* ---------- 首批新增：数据表 ---------- */
+  {
+    id: 'table-sortable',
+    componentId: 'table',
+    name: '列排序',
+    nameEn: 'Sortable Columns',
+    summary: '表头支持升序 / 降序 / 取消三态，排序时保持分页与筛选。',
+    promptLine:
+      '表格支持列排序：点击表头在升序 / 降序 / 取消之间切换，用箭头指示当前方向，排序时保持分页与筛选。',
+    features: ['三态切换', '箭头指示', '保持分页'],
+    category: 'data',
+    platforms: ['web'],
+    tags: ['数据表', '后台'],
+  },
+  {
+    id: 'table-filterable',
+    componentId: 'table',
+    name: '列筛选',
+    nameEn: 'Column Filters',
+    summary: '表头提供筛选入口，条件以 chip 回显并可单独清除。',
+    promptLine:
+      '表格支持列筛选：表头筛选入口展开多选或搜索面板，生效条件以 chip 回显在工具栏并支持单条清除。',
+    features: ['表头入口', '条件回显', '单条清除'],
+    category: 'data',
+    platforms: ['web'],
+    tags: ['数据表', '筛选'],
+  },
+  {
+    id: 'table-selectable',
+    componentId: 'table',
+    name: '行勾选',
+    nameEn: 'Row Selection',
+    summary: '首列复选框，表头支持全选与半选，选中行可批量操作。',
+    promptLine:
+      '表格支持行勾选：首列复选框、表头全选带半选态，工具栏显示已选条数并提供批量操作与取消选择。',
+    features: ['首列复选框', '全选半选', '批量操作'],
+    category: 'data',
+    platforms: ['web'],
+    tags: ['批量操作', '后台'],
+  },
+
+  /* ---------- 首批新增：内容与导航 ---------- */
+  {
+    id: 'tabs-badge',
+    componentId: 'tabs',
+    name: '角标',
+    nameEn: 'Tab Badge',
+    summary: '标签右上角显示未读红点或数字，超过 99 显示 99+。',
+    promptLine: '标签支持角标：未读数以红点或数字显示在文字右上角，超过 99 显示 99+，选中项角标保留。',
+    features: ['红点 / 数字', '99+ 截断', '选中仍显示'],
+    category: 'content',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['消息', '角标'],
+  },
+  {
+    id: 'tabbar-badge',
+    componentId: 'bottomtabbar',
+    name: '角标',
+    nameEn: 'Tab Bar Badge',
+    summary: '底栏图标右上角显示未读，最多 99+。',
+    promptLine: '底栏图标支持角标：未读用红点或数字显示在图标右上角，最多 99+，选中项角标仍然保留。',
+    features: ['红点 / 数字', '99+ 截断', '选中仍显示'],
+    category: 'content',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['消息', '角标'],
+  },
+  {
+    id: 'upload-multi',
+    componentId: 'upload',
+    name: '多文件',
+    nameEn: 'Multiple Files',
+    summary: '一次选择多个文件，列表逐项显示进度与重试。',
+    promptLine:
+      '上传支持多文件：一次选择多个文件，列表逐项显示进度、失败重试与单独移除，支持整体取消。',
+    features: ['多选文件', '逐项进度', '单独重试'],
+    category: 'data',
+    platforms: ['web', 'ios', 'android'],
+    tags: ['批量导入', '效率'],
+  },
+  {
+    id: 'navbar-back-gesture',
+    componentId: 'navbar',
+    name: '侧滑返回',
+    nameEn: 'Back Swipe',
+    summary: '从左缘右滑触发返回，动画跟手，与返回按钮行为一致。',
+    promptLine:
+      '导航栏支持侧滑返回：从屏幕左缘 20px 内右滑触发返回，动画跟随手指，行为与返回按钮一致。',
+    features: ['左缘 20px', '跟手动画', '与按钮一致'],
+    category: 'motion',
+    platforms: ['ios'],
+    tags: ['手势', '移动端'],
+  },
+]
+
+export const optionMap = Object.fromEntries(componentOptions.map((option) => [option.id, option])) as Record<
+  string,
+  ComponentOption
+>
+
+export const optionsOf = (componentId: string) => componentOptions.filter((option) => option.componentId === componentId)
+
+export const optionsByComponent = componentOptions.reduce<Record<string, ComponentOption[]>>((acc, option) => {
+  acc[option.componentId] = acc[option.componentId] ?? []
+  acc[option.componentId].push(option)
+  return acc
+}, {})
+
+export const optionComponentIds = Object.keys(optionsByComponent)

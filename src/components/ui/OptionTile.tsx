@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 interface OptionTileProps {
   selected: boolean
   onSelect: () => void
+  disabled?: boolean
   /** 鼠标进入 / 键盘聚焦时上报，用于驱动右侧焦点预览与动效播放 */
   onFocusItem?: () => void
   preview: ReactNode
@@ -25,6 +26,7 @@ const previewHeight = { s: 'h-16', m: 'h-[92px]' } as const
 export function OptionTile({
   selected,
   onSelect,
+  disabled = false,
   onFocusItem,
   preview,
   title,
@@ -42,6 +44,7 @@ export function OptionTile({
       type="button"
       aria-pressed={selected}
       aria-label={ariaLabel}
+      disabled={disabled}
       onClick={onSelect}
       onMouseEnter={onFocusItem}
       onFocus={onFocusItem}
@@ -50,6 +53,7 @@ export function OptionTile({
         selected
           ? 'border-accent bg-accent-soft/40 ring-1 ring-accent/25'
           : 'border-line bg-surface hover:border-accent/40 hover:shadow-card',
+        disabled && 'cursor-not-allowed opacity-45 grayscale hover:border-line hover:shadow-none',
         className,
       )}
     >

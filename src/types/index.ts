@@ -175,7 +175,7 @@ export interface DesignStyle {
 }
 
 /** 变体家族：按「变的是什么」分类，避免把配色差异也算成变体 */
-export type VariantFamily = 'shape' | 'container' | 'density' | 'motion' | 'state' | 'context'
+export type VariantFamily = 'shape' | 'container' | 'density' | 'motion' | 'context'
 
 /** 形态变体：同一组件在交互与形态上的不同做法（区别于配色/圆角这类风格差异） */
 export interface DesignVariant {
@@ -195,7 +195,36 @@ export interface DesignVariant {
   interactionId?: string
 }
 
+/** 可选项分类：按「开的是哪一类能力」划分 */
+export type OptionCategory = 'input' | 'density' | 'data' | 'motion' | 'content'
+
+/**
+ * 可选项：正交的能力开关。
+ * 与变体的区别是——它不改变组件的骨架与位置，可叠加在任意变体上，
+ * 回答的是「要不要支持这个能力」，例如滚动隐藏、首列冻结、一键清空。
+ */
+export interface ComponentOption {
+  id: string
+  componentId: string
+  name: string
+  nameEn: string
+  summary: string
+  /** 写进提示词的一句话，要求可直接执行 */
+  promptLine: string
+  features: string[]
+  category: OptionCategory
+  platforms: Platform[]
+  tags: string[]
+  /** 向导里默认勾选 */
+  defaultOn?: boolean
+  /** 与该组件的某些变体不兼容，例如纯图标 + 中心凸起 */
+  excludesVariantIds?: string[]
+  /** 与同组件其他可选项冲突 */
+  conflictsWith?: string[]
+}
+
 export const variantFamilyLabels: Record<VariantFamily, { name: string; nameEn: string; desc: string }> = {
+
   shape: {
     name: '形态与位置',
     nameEn: 'Shape & Position',
@@ -215,11 +244,6 @@ export const variantFamilyLabels: Record<VariantFamily, { name: string; nameEn: 
     name: '动态行为',
     nameEn: 'Motion',
     desc: '滚动隐藏、折叠、吸附、循环 —— 改变组件随操作如何响应。',
-  },
-  state: {
-    name: '组件状态',
-    nameEn: 'State',
-    desc: '加载、错误、禁用、选中 —— 改变组件在当前时刻的表达。',
   },
   context: {
     name: '使用语境',
@@ -248,7 +272,7 @@ export interface InteractionPattern {
   relatedComponentIds: string[]
 }
 
-export type RecipeKind = 'style' | 'component' | 'variant' | 'interaction'
+export type RecipeKind = 'style' | 'component' | 'variant' | 'option' | 'interaction'
 
 /** 没选页面范式时，向导把这次配置当成一个「当前页面」，组件与交互都记在这个虚拟页下 */
 export const CUSTOM_PAGE_ID = 'custom'
@@ -271,6 +295,8 @@ export interface RecipeState {
   paletteId?: string | null
   componentIds: string[]
   variantIds: string[]
+  /** 可选项：可与任意变体叠加的能力开关 */
+  optionIds: string[]
   interactionIds: string[]
 }
 

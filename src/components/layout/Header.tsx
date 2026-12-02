@@ -21,6 +21,7 @@ import { ThemeToggle } from './ThemeToggle'
 import { useAppStore, recipeCount } from '@/store/useAppStore'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
+import { SHOW_FAVORITES } from '@/lib/uiFlags'
 
 const navItems = [
   { to: '/', key: 'nav.explore', icon: Sparkles },
@@ -135,19 +136,21 @@ export function Header() {
               </span>
             )}
           </Link>
-          <Link
-            to="/favorites"
-            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-elevated text-muted transition hover:text-ink"
-            aria-label={t('action.favorites')}
-            title={t('action.favorites')}
-          >
-            <Heart size={16} className={favorites.length ? 'text-accent' : undefined} />
-            {favorites.length > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-[9px] font-bold text-canvas">
-                {favorites.length}
-              </span>
-            )}
-          </Link>
+          {SHOW_FAVORITES && (
+            <Link
+              to="/favorites"
+              className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-elevated text-muted transition hover:text-ink"
+              aria-label={t('action.favorites')}
+              title={t('action.favorites')}
+            >
+              <Heart size={16} className={favorites.length ? 'text-accent' : undefined} />
+              {favorites.length > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-[9px] font-bold text-canvas">
+                  {favorites.length}
+                </span>
+              )}
+            </Link>
+          )}
           <LangSwitch />
           <ThemeToggle />
           <button

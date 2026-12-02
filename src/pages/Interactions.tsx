@@ -4,8 +4,7 @@ import { ArrowRight, MousePointerClick, Timer, Waypoints } from 'lucide-react'
 import type { InteractionCategory, PlatformScope } from '@/types'
 import { interactions } from '@/data/interactions'
 import { InteractionDemo } from '@/components/preview/InteractionDemo'
-import { CopyButton } from '@/components/ui/CopyButton'
-import { RecipeToggle } from '@/components/ui/RecipeToggle'
+import { CardActions } from '@/components/ui/CardActions'
 import { ScopeSwitch } from '@/components/ui/ScopeSwitch'
 import { buildInteractionPrompt } from '@/lib/prompt'
 import { useI18n } from '@/i18n'
@@ -133,7 +132,6 @@ export function InteractionsPage() {
                     <p className="mt-0.5 font-mono text-[10px] text-faint">{item.nameEn}</p>
                   )}
                 </div>
-                <RecipeToggle kind="interaction" id={item.id} compact />
               </div>
 
               <dl className="mt-3 space-y-1.5 text-[11.5px] leading-5">
@@ -176,7 +174,12 @@ export function InteractionsPage() {
                     </span>
                   ))}
                 </div>
-                <CopyButton text={buildInteractionPrompt(item.id)} label={t('interactions.copySpec')} />
+                <CardActions
+                  text={buildInteractionPrompt(item.id)}
+                  label={t('interactions.copySpec')}
+                  kind="interaction"
+                  id={item.id}
+                />
               </div>
             </div>
           </article>

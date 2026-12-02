@@ -3,20 +3,24 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowUpRight, Check, ChevronRight, Copy, Heart, Info, Sparkles } from 'lucide-react'
 import { ComponentPreview } from '@/components/preview'
 import { VariantPreview } from '@/components/preview'
+import { PreviewThumb } from '@/components/preview/PreviewThumb'
 import { InteractionDemo } from '@/components/preview/InteractionDemo'
 import { ComponentCard } from '@/components/ui/ComponentCard'
 import { CopyButton } from '@/components/ui/CopyButton'
 import { RecipeToggle } from '@/components/ui/RecipeToggle'
+import { CardActions } from '@/components/ui/CardActions'
 import { componentMap, getComponent, namingOf, relatedOf } from '@/data/components'
 import { variantsOf } from '@/data/variants'
+import { optionsOf } from '@/data/options'
 import { interactionsForComponent } from '@/data/interactions'
-import { buildComponentPrompt, buildInteractionPrompt, buildVariantPrompt } from '@/lib/prompt'
+import { buildComponentPrompt, buildInteractionPrompt, buildOptionPrompt, buildVariantPrompt } from '@/lib/prompt'
 import { categoryMap } from '@/data/categories'
 import { designStyles, getStyle } from '@/data/styles'
 import { useAppStore } from '@/store/useAppStore'
 import { useI18n } from '@/i18n'
 import { labelsFor, pickName } from '@/i18n/labels'
 import { cn, namingValue } from '@/lib/utils'
+import { SHOW_FAVORITES } from '@/lib/uiFlags'
 
 export function ComponentDetailPage() {
   const { id = '' } = useParams()
@@ -59,6 +63,7 @@ export function ComponentDetailPage() {
   const isFavorite = favorites.includes(component.id)
   const related = relatedOf(component)
   const variants = variantsOf(component.id)
+  const options = optionsOf(component.id)
   const currentVariant = variants.find((v) => v.id === activeVariantId) ?? variants[0]
   const interactions = interactionsForComponent(component.id)
   const style = getStyle(activeStyle)
@@ -131,18 +136,20 @@ export function ComponentDetailPage() {
         <div className="flex flex-wrap items-center gap-2">
           <CopyButton text={buildComponentPrompt(component.id)} label={t('detail.copySpec')} />
           <RecipeToggle kind="component" id={component.id} />
-          <button
-            onClick={() => toggleFavorite(component.id)}
-            className={cn(
-              'flex items-center gap-2 rounded-xl border px-4 py-2 text-[13px] font-medium transition',
-              isFavorite
-                ? 'border-accent/40 bg-accent-soft text-accent'
-                : 'border-line bg-surface text-ink hover:border-accent/40',
-            )}
-          >
-            <Heart size={14} fill={isFavorite ? 'currentColor' : 'none'} />
-            {isFavorite ? t('detail.favorited') : t('detail.favorite')}
-          </button>
+          {SHOW_FAVORITES && (
+            <button
+              onClick={() => toggleFavorite(component.id)}
+              className={cn(
+                'flex items-center gap-2 rounded-xl border px-4 py-2 text-[13px] font-medium transition',
+                isFavorite
+                  ? 'border-accent/40 bg-accent-soft text-accent'
+                  : 'border-line bg-surface text-ink hover:border-accent/40',
+              )}
+            >
+              <Heart size={14} fill={isFavorite ? 'currentColor' : 'none'} />
+              {isFavorite ? t('detail.favorited') : t('detail.favorite')}
+            </button>
+          )}
         </div>
       </header>
 
@@ -263,14 +270,72 @@ export function ComponentDetailPage() {
                       {currentVariant.behaviors.join(' → ')}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <CopyButton text={buildVariantPrompt(currentVariant.id)} label={t('detail.copyVariant')} />
-                    <RecipeToggle kind="variant" id={currentVariant.id} compact />
-                  </div>
+                  <CardActions
+                    className="shrink-0"
+                    text={buildVariantPrompt(currentVariant.id)}
+                    label={t('detail.copyVariant')}
+                    kind="variant"
+                    id={currentVariant.id}
+                  />
                 </div>
               </>
             )}
           </section>
+
+          {/* 可选项：与变体正交的能力开关 */}
+          {options.length > 0 && (
+            <section className="rounded-2xl border border-line bg-surface">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-[13px] font-semibold text-ink">{t('detail.optionsTitle')}</span>
+                  <span className="chip">{options.length}</span>
+                </div>
+                <span className="text-[11px] text-faint">{t('componentStep.optionsHint')}</span>
+              </div>
+              <p className="px-4 pt-3 text-[11.5px] leading-5 text-muted">{t('detail.optionsDesc')}</p>
+              <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+                {options.map((option) => (
+                  <article
+                    key={option.id}
+                    className="flex h-full flex-col overflow-hidden rounded-xl border border-line bg-canvas transition hover:border-accent/30 hover:shadow-card"
+                  >
+                    <div className="h-[128px] shrink-0 border-b border-line bg-surface/60">
+                      <PreviewThumb kind="option" id={option.id} styleId={activeStyle} />
+                    </div>
+                    <div className="flex flex-1 flex-col p-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink">
+                          {pickName(lang, option)}
+                        </h3>
+                        {option.defaultOn && (
+                          <span className="shrink-0 rounded border border-accent/30 bg-accent-soft/40 px-1.5 py-0.5 text-[9px] text-accent">
+                            {t('detail.optionsDefaultOn')}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-[9.5px] text-faint">{labels.optionCategory[option.category]}</p>
+                      <p className="mt-1.5 line-clamp-2 min-h-[40px] text-[10.5px] leading-5 text-muted">
+                        {option.summary}
+                      </p>
+                      <p
+                        className="mt-1.5 truncate text-[9.5px] text-faint"
+                        title={option.features.join(lang === 'en' ? ' / ' : '、')}
+                      >
+                        {option.features.join(' · ')}
+                      </p>
+                      <CardActions
+                        className="mt-auto border-t border-line pt-2.5"
+                        text={buildOptionPrompt(option.id)}
+                        label={t('detail.copyOption')}
+                        kind="option"
+                        id={option.id}
+                      />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* 命名对照 */}
           <section className="rounded-2xl border border-line bg-surface">
@@ -450,7 +515,7 @@ export function ComponentDetailPage() {
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {interactions.map((item) => (
-              <article key={item.id} className="overflow-hidden rounded-2xl border border-line bg-surface">
+              <article key={item.id} className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface">
                 <div className="relative flex h-[220px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-3">
                   <div className="h-full w-full max-w-[260px] overflow-hidden rounded-lg border border-line bg-surface">
                     <InteractionDemo id={item.id} styleId={style.id} />
@@ -459,13 +524,16 @@ export function ComponentDetailPage() {
                     {labels.interactionCategory[item.category]}
                   </span>
                 </div>
-                <div className="p-3.5">
+                <div className="flex flex-1 flex-col p-3.5">
                   <h3 className="text-[13px] font-semibold text-ink">{pickName(lang, item)}</h3>
                   <p className="mt-1 text-[11px] leading-5 text-muted">{item.trigger}</p>
-                  <div className="mt-2.5 flex items-center gap-2">
-                    <CopyButton text={buildInteractionPrompt(item.id)} label={t('ui.copy')} />
-                    <RecipeToggle kind="interaction" id={item.id} compact />
-                  </div>
+                  <CardActions
+                    className="mt-auto border-t border-line pt-2.5"
+                    text={buildInteractionPrompt(item.id)}
+                    label={t('ui.copy')}
+                    kind="interaction"
+                    id={item.id}
+                  />
                 </div>
               </article>
             ))}

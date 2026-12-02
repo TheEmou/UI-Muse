@@ -1,7 +1,7 @@
 # UI Muse 内容目录
 
-> 更新日期：2026-12-01
-> 数据基线：79 个组件、69 个变体、21 个交互、15 种风格、42 组配色、9 种状态、9 个页面范式、15 条指南。
+> 更新日期：2026-12-02
+> 数据基线：79 个组件、48 个变体、33 个可选项、21 个交互、15 种风格、42 组配色、9 种状态、9 个页面范式、15 条指南。
 
 本文档用于快速了解当前已收录内容。完整字段、预览与复制能力以站点页面为准；内容扩展流程见 [HANDOFF.md](./HANDOFF.md)。
 
@@ -10,7 +10,8 @@
 | 维度 | 数量 |
 | --- | ---: |
 | 组件 | 79 |
-| 形态变体 | 69 |
+| 形态变体 | 48 |
+| 可选项 | 33 |
 | 交互模式 | 21 |
 | 设计风格 | 15 |
 | 风格配色组 | 42 |
@@ -199,9 +200,11 @@
 
 ## 三、形态变体
 
-### shape · 形态与位置（14）
+> 变体是互斥的整体形态，同一时刻只能选一种；能与任意变体叠加的能力开关归下一节「可选项」。
 
-贴边、悬浮、凸起、纯图标 —— 改变组件在界面里的物理形态。
+### shape · 形态与位置（13）
+
+> Shape & placement
 
 | 变体 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 关联交互 |
 | --- | --- | --- | --- | --- | --- |
@@ -209,7 +212,6 @@
 | 悬浮胶囊 / `tabbar-capsule` | `bottomtabbar` | Floating Capsule | 底栏脱离屏幕边缘，做成悬浮胶囊，浮在内容之上，更轻、更现代。 | iOS / Android | — |
 | 中心凸起按钮 / `tabbar-center-fab` | `bottomtabbar` | Center Action | 底栏中间留出缺口，放一个凸起的圆形主操作，把「发布」做成永远可达。 | iOS / Android | — |
 | 标准标题栏 / `navbar-standard` | `navbar` | Standard Bar | 固定高度 44pt，左侧返回、居中标题、右侧操作，最稳妥的做法。 | iOS / Android | — |
-| 沉浸透明 / `navbar-immersive` | `navbar` | Immersive Transparent | 导航栏透明叠在头图上，滚动到内容区才补上背景与毛玻璃。 | iOS / Android | — |
 | 悬浮卡片 / `card-floating` | `card` | Elevated Card | 用投影与 12px 圆角把卡片从背景中抬起，适合可点击的信息聚合。 | Web / iOS / Android | — |
 | 图文叠层 / `card-media-overlay` | `card` | Media Overlay | 文字压在图片上，用底部渐变蒙层保证可读性，一屏能放更多内容。 | Web / iOS / Android | — |
 | 居中胶囊 / `toast-center` | `message` | Center Capsule | 居中显示的深色胶囊，1.5s 自动消失，不阻挡任何操作。 | iOS / Android / Web | — |
@@ -220,16 +222,15 @@
 | 头像上传 / `upload-avatar` | `upload` | Avatar Upload | 圆形预览 + 相机角标，上传后可就地裁剪，是资料页最常见的形态。 | Web / iOS / Android | — |
 | 胶囊步进器 / `stepper-pill` | `stepper` | Pill Stepper | 整体做成一个胶囊，加减在两端、数值居中，比方框更轻、更适合卡片内。 | iOS / Android / Web | — |
 
-### container · 承载方式（20）
+### container · 承载方式（17）
 
-列表、宫格、半屏、全屏 —— 改变内容被装在什么样的容器里。
+> Container
 
 | 变体 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 关联交互 |
 | --- | --- | --- | --- | --- | --- |
 | 双行吸顶 / `navbar-tabs` | `navbar` | Sticky Tabs | 第一行标题，第二行频道标签，滚动时整块吸顶，切换频道不跳页。 | iOS / Android | — |
 | 列表式 / `actionsheet-list` | `actionsheet` | List Sheet | 纵向排列 3–6 个动作，取消按钮独立分组，最通用的做法。 | iOS / Android | — |
 | 宫格式 / `actionsheet-grid` | `actionsheet` | Grid Sheet | 把动作排成 3–4 列的图标网格，适合分享、导出这类并列选项。 | iOS / Android | — |
-| 单选列表 / `actionsheet-single` | `actionsheet` | Single Choice | 用操作面板做一次单选，勾选即生效并关闭，比下拉选择更符合手指。 | iOS / Android | — |
 | 半屏弹层 / `sheet-half` | `bottomsheet` | Half Sheet | 固定停在半屏高度的底部容器，用来放规格选择、筛选等次级内容。 | iOS / Android | — |
 | 多段拖拽 / `sheet-detents` | `bottomsheet` | Multi-detents | 在 25% / 60% / 100% 三个停靠点之间拖拽，用高度表达内容层级。 | iOS / Android | `drag-sheet` |
 | 接近全屏 / `sheet-full` | `bottomsheet` | Full Sheet | 弹层升到 92% 高，只留一条顶部缝隙，兼顾「不离开上下文」和「够大」。 | iOS / Android | — |
@@ -243,74 +244,110 @@
 | 底部筛选抽屉 / `drawer-bottom` | `drawer` | Bottom Filter | 移动端把筛选条件放进底部抽屉，不遮住列表结果，改完即时生效。 | iOS / Android | — |
 | 竖向步骤 / `steps-vertical` | `steps` | Vertical Steps | 步骤纵向排列，每一步下方能承载说明与时间，适合审批与物流。 | Web / iOS / Android | — |
 | 全屏搜索页 / `searchbar-expanded` | `searchbar` | Expanded Search | 点击搜索框后整屏进入搜索态，承载历史、热搜与实时建议。 | iOS / Android | — |
-| 多条堆叠 / `message-stack` | `message` | Stacked Toasts | 多条提示纵向堆叠，最新的在最下方，最多 3 条后自动顶掉最旧的。 | Web / iOS / Android | — |
 | 侧滑推开页面 / `drawer-push` | `drawer` | Push Drawer | 抽屉从侧边推开主内容而非覆盖，保留原页面层级和空间连续感。 | Web / iOS / Android | — |
-| 同类通知归组 / `notification-grouped` | `notification` | Grouped Notifications | 把同一来源的连续通知合并成一条摘要，展开后才显示逐条内容，降低信息噪声。 | Web / iOS / Android | — |
 
-### density · 信息密度（19）
+### density · 信息密度（10）
 
-卡片化、双行、分组、展开 —— 改变一屏能看到多少信息。
+> Density
 
 | 变体 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 关联交互 |
 | --- | --- | --- | --- | --- | --- |
-| 纯图标极简 / `tabbar-icon-only` | `bottomtabbar` | Icon Only | 去掉文字只留图标，用选中圆点表达状态，适合图标语义足够明确的 4–5 个入口。 | iOS / Android | — |
 | 融合搜索栏 / `navbar-search` | `navbar` | Search-in-Nav | 标题位置直接放搜索框，把「去哪找」变成第一屏唯一的行动。 | iOS / Android | — |
-| 可展开卡片 / `card-expandable` | `card` | Expandable Card | 卡片默认只露摘要，点击在卡内展开详情，不跳页也不弹层。 | Web / iOS / Android | — |
 | 横向滑动 / `card-horizontal` | `card` | Horizontal Rail | 卡片横向排布，露出下一张的边缘暗示可滑，纵向空间占用只有一行。 | iOS / Android / Web | — |
-| 分组吸顶 / `list-grouped` | `list` | Grouped & Sticky | 按首字母或类型分组，组标题在滚动时吸顶，长列表也能保持方向感。 | iOS / Android | — |
-| 横向滚动标签 / `tabs-scrollable` | `tabs` | Scrollable Tabs | 标签数量超过一屏时横向滚动，选中的标签自动滚到可视区中间。 | iOS / Android / Web | — |
-| 可展开行 / `table-expandable` | `table` | Expandable Rows | 行内展开详情，避免为了看几个字段跳转页面，适合主从结构的数据。 | Web | — |
 | 表格转卡片 / `table-cardlist` | `table` | Card List | 移动端把表格的每一行拆成一张卡片，列名变成键值对，避免横向滚动。 | iOS / Android | — |
-| 多选标签 / `select-multi-tags` | `select` | Multi Tags | 选中的值以标签形式堆在输入框内，随时可删，适合 3–8 个的有限多选。 | Web / iOS / Android | — |
 | 分段验证码 / `input-otp` | `input` | OTP Input | 把验证码拆成固定格数，逐格输入、自动跳转，粘贴可一次填满。 | iOS / Android / Web | — |
 | 浮动标签 / `input-floating-label` | `input` | Floating Label | 标签在聚焦时缩到输入框上方，既省空间又不丢字段名。 | Web / iOS / Android | — |
 | 两栏表单 / `form-two-column` | `form` | Two Column Form | 把短字段两两并排、长字段整行，桌面端一屏能填完的字段量翻倍。 | Web | — |
-| 折叠路径 / `breadcrumb-collapsed` | `breadcrumb` | Collapsed Trail | 层级过深时把中间层收进省略号，只保留首尾，避免面包屑撑破一行。 | Web | — |
 | 左滑双操作 / `swipecell-double` | `swipecell` | Two Actions | 左滑露出两个操作按钮，把「已读 / 删除」这类组合一次给全。 | iOS / Android | — |
-| 首列冻结 / `table-sticky-column` | `table` | Sticky Column | 横向滚动时首列固定，右侧列滚动，保证永远知道自己在看哪一行。 | Web | — |
-| 紧凑斑马纹 / `table-compact` | `table` | Compact Zebra | 行高压缩到 36px 并交替底色，一屏多放 40% 的行，适合运营盯盘。 | Web | — |
 | 图文标签 / `tabs-icon` | `tabs` | Icon Tabs | 图标在上、文字在下，用图形加速识别，适合 3–5 个并列视图。 | iOS / Android / Web | — |
 | 加载更多按钮 / `pagination-load-more` | `pagination` | Load More | 列表底部放一个显式按钮，把「要不要继续看」的决定权交回用户。 | Web / iOS / Android | — |
 | 内容结构占位 / `skeleton-content-match` | `skeleton` | Content-matched Skeleton | 占位块精确复刻真实内容的头像、图文比例与按钮位置，加载完成时几乎不产生布局跳动。 | Web / iOS / Android | — |
 
-### motion · 动态行为（6）
+### motion · 动态行为（5）
 
-滚动隐藏、折叠、吸附、循环 —— 改变组件随操作如何响应。
+> Motion
 
 | 变体 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 关联交互 |
 | --- | --- | --- | --- | --- | --- |
-| 滚动隐藏胶囊 / `tabbar-auto-hide` | `bottomtabbar` | Auto-hide Capsule | 向下翻页时胶囊收起，向上回翻时重新出现——屏幕占用最小的一种做法。 | iOS / Android | `scroll-away-nav` |
 | 大标题折叠 / `navbar-large-title` | `navbar` | Collapsing Large Title | 首页用大标题，向下滚动时收缩为小标题并吸顶。 | iOS | — |
 | 上拉加载更多 / `pagination-infinite` | `pagination` | Infinite Scroll | 用滚到底部自动加载替代页码，移动端几乎不再出现分页器。 | iOS / Android / Web | `infinite-scroll` |
 | 滚动跑马灯 / `noticebar-marquee` | `noticebar` | Marquee | 单行文案持续横向滚动，一条位置播报多条信息，点击可跳详情。 | iOS / Android / Web | — |
 | 放射式展开 / `fab-radial` | `fab` | Radial Actions | 点击主按钮后，快捷操作沿弧线展开，收起时只占一个圆点。 | iOS / Android | — |
 | 滑块指示 / `segmented-indicator` | `segmented` | Sliding Indicator | 用一块会滑动的底板表示选中，切换有方向感，比逐个变色更连贯。 | iOS / Android / Web | — |
 
-### state · 组件状态（5）
+### context · 使用语境（3）
 
-加载、错误、禁用、选中 —— 改变组件在当前时刻的表达。
-
-| 变体 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 关联交互 |
-| --- | --- | --- | --- | --- | --- |
-| 带状态文字 / `switch-labeled` | `switch` | Labeled Switch | 轨道内直接写「开/关」，降低第一次使用时的理解成本。 | Web / iOS / Android | — |
-| 加载态锁定 / `button-loading` | `button` | Loading Lock | 提交时按钮保持原宽度、内容换成加载指示，避免点击后界面跳动。 | Web / iOS / Android | — |
-| 字段即时校验 / `form-inline-validation` | `form` | Inline Validation | 校验提示紧跟字段，在失焦或修正后就地反馈，不依赖提交时才弹出的错误汇总。 | Web / iOS / Android | — |
-| 静默自动保存 / `form-autosave` | `form` | Autosave Form | 字段停止输入后自动保存草稿，用轻量状态反馈代替显式提交按钮。 | Web / iOS / Android | — |
-| 空态恢复操作 / `empty-recovery-action` | `empty` | Recovery Empty State | 在空内容中说明原因，并给出清除筛选、重新加载或创建内容等明确恢复动作。 | Web / iOS / Android | — |
-
-### context · 使用语境（5）
-
-确认、右键、验证码 —— 改变组件为特定任务服务的语义。
+> Context
 
 | 变体 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 关联交互 |
 | --- | --- | --- | --- | --- | --- |
 | 右键语境菜单 / `dropdown-context` | `dropdown` | Context Menu | 在鼠标位置弹出的操作菜单，把「对这个对象能做什么」放在指针旁。 | Web | — |
 | 确认对话框 / `modal-confirm` | `modal` | Confirm Dialog | 窄弹窗 + 图标 + 两枚按钮，用于删除这类不可逆操作的最后一道确认。 | Web / iOS / Android | — |
-| 远程搜索选择 / `select-async-search` | `select` | Async Search Select | 在选择器内输入关键词并异步拉取候选，用远程结果替代展开全部选项。 | Web / iOS / Android | — |
-| 预设优先日期 / `datepicker-presets` | `datepicker` | Preset-first Date Picker | 把「今天、昨天、近 7 天」等高频范围放在日历之前，先快捷选择，再微调具体日期。 | Web / iOS / Android | — |
-| 层叠多级弹窗 / `modal-stacked` | `modal` | Stacked Modals | 新弹窗叠在前一层之上并逐层收窄，关闭后回到原来的确认上下文。 | Web / iOS / Android | — |
+| 空态恢复操作 / `empty-recovery-action` | `empty` | Recovery Empty State | 在空内容中说明原因，并给出清除筛选、重新加载或创建内容等明确恢复动作。 | Web / iOS / Android | — |
 
-## 四、交互模式
+## 四、可选项
+
+> 可选项 = 叠加在变体之上的能力开关，只改「有没有这个能力」，不改组件骨架与位置；与变体互斥的组合在数据层用 `excludesVariantIds` 声明。
+
+### input · 输入与选择（9）
+
+| 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
+| --- | --- | --- | --- | --- | --- |
+| 单选即关闭 / `actionsheet-single` | `actionsheet` | Single Select | 每个选项前带勾选，点选即生效并关闭面板，适合一次只选一个值的场景。 | Web / iOS / Android | — |
+| 多选标签 / `select-multi` | `select` | Multi Tags | 选中的值以标签形式堆在输入框内，随时可删，适合 3–8 个的有限多选。 | Web / iOS / Android | — |
+| 预设快捷范围 / `datepicker-presets` | `datepicker` | Preset Ranges | 把「今天 / 近 7 天 / 近 30 天」放在日历前，先快捷选再微调。 | Web / iOS / Android | — |
+| 状态文字 / `switch-labeled` | `switch` | Labeled Switch | 轨道内直接写「开 / 关」，降低第一次使用时的理解成本。 | Web / iOS / Android | — |
+| 即时校验 / `form-inline-validation` | `form` | Inline Validation | 校验提示紧跟字段，失焦或修正后就地反馈，不靠提交时的错误汇总。 | Web / iOS / Android | 默认开启 |
+| 一键清空 / `input-clearable` | `input` | Clear Button | 有值时右侧出现清除按钮，点击清空并保持聚焦，空值时不占位。 | Web / iOS / Android | 默认开启 |
+| 字数计数 / `input-counter` | `input` | Character Counter | 右下角显示当前字数与上限，接近上限时变色提示。 | Web / iOS / Android | — |
+| 密码可见切换 / `input-password-toggle` | `input` | Password Toggle | 密码框右侧提供显示 / 隐藏切换，切换时保持光标位置。 | Web / iOS / Android | — |
+| 可清空 / `select-clearable` | `select` | Clearable Select | 有选中值时悬停显示清除入口，点击清空但不打开下拉。 | Web / iOS / Android | — |
+
+### density · 密度与布局（6）
+
+| 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
+| --- | --- | --- | --- | --- | --- |
+| 纯图标 / `tabbar-icon-only` | `bottomtabbar` | Icons Only | 去掉文字只留图标，用选中圆点表达状态，可叠加在贴边、胶囊或凸起形态上。 | Web / iOS / Android | — |
+| 可滚动标签 / `tabs-scrollable` | `tabs` | Scrollable Tabs | 标签总宽超过一屏时横向滚动，选中项自动居中，不改变标签本身的样式。 | Web / iOS / Android | — |
+| 首列冻结 / `table-sticky-column` | `table` | Sticky Column | 横向滚动时首列固定，右侧列滚动，宽表也能知道自己在看哪一行。 | Web | — |
+| 紧凑密度 / `table-compact` | `table` | Compact Density | 行高压到 36px、字号 12px，一屏多放 40% 的行。 | Web | — |
+| 斑马纹 / `table-zebra` | `table` | Zebra Rows | 行与行交替底色，横向读长表格时不串行。 | Web | — |
+| 折叠路径 / `breadcrumb-collapsed` | `breadcrumb` | Collapsed Trail | 层级过深时把中间层收进省略号，只留首尾，避免撑破一行。 | Web | — |
+
+### data · 数据能力（7）
+
+| 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
+| --- | --- | --- | --- | --- | --- |
+| 远程搜索 / `select-async-search` | `select` | Async Search | 在选项内输入关键词异步拉取候选，替代一次展开全部选项。 | Web / iOS / Android | — |
+| 自动保存 / `form-autosave` | `form` | Autosave | 停止输入后自动保存草稿，用轻量状态代替显式提交。 | Web / iOS / Android | — |
+| 分组选项 / `select-grouped` | `select` | Grouped Options | 下拉里用分组标题组织选项，组标题吸顶，键盘可跨组移动。 | Web / iOS / Android | — |
+| 列排序 / `table-sortable` | `table` | Sortable Columns | 表头支持升序 / 降序 / 取消三态，排序时保持分页与筛选。 | Web | — |
+| 列筛选 / `table-filterable` | `table` | Column Filters | 表头提供筛选入口，条件以 chip 回显并可单独清除。 | Web | — |
+| 行勾选 / `table-selectable` | `table` | Row Selection | 首列复选框，表头支持全选与半选，选中行可批量操作。 | Web | — |
+| 多文件 / `upload-multi` | `upload` | Multiple Files | 一次选择多个文件，列表逐项显示进度与重试。 | Web / iOS / Android | — |
+
+### motion · 动效与行为（3）
+
+| 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
+| --- | --- | --- | --- | --- | --- |
+| 滚动隐藏 / `tabbar-auto-hide` | `bottomtabbar` | Hide on Scroll | 向下滚动收起底栏、向上回滚重新出现，贴边、胶囊、凸起三种形态都能叠加。 | Web / iOS / Android | — |
+| 沉浸透明 / `navbar-immersive` | `navbar` | Immersive Header | 导航栏透明叠在头图上，滚过首屏后补背景，可与标准或大标题布局叠加。 | Web / iOS / Android | — |
+| 侧滑返回 / `navbar-back-gesture` | `navbar` | Back Swipe | 从左缘右滑触发返回，动画跟手，与返回按钮行为一致。 | iOS | — |
+
+### content · 内容组织（8）
+
+| 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
+| --- | --- | --- | --- | --- | --- |
+| 卡内展开 / `card-expandable` | `card` | Expand in Place | 卡片默认只露摘要，点击在卡内展开详情，不跳页也不弹层。 | Web / iOS / Android | — |
+| 分组吸顶 / `list-grouped` | `list` | Grouped & Sticky | 按类型或首字母分组，组标题滚动吸顶，长列表也能保持方向感。 | iOS / Android | — |
+| 可展开行 / `table-expandable` | `table` | Expandable Rows | 行内展开详情，不跳页；可与表格的任何形态共存。 | Web | — |
+| 层叠多级 / `modal-stacked` | `modal` | Stacked Modals | 新弹窗叠在前一层之上并逐层收窄，关闭后回到原来的确认上下文。 | Web / iOS / Android | — |
+| 多条堆叠 / `message-stack` | `message` | Stacked Toasts | 多条提示纵向堆叠，最新的在下方，最多 3 条后顶掉最旧。 | Web / iOS / Android | — |
+| 同类归组 / `notification-grouped` | `notification` | Grouped Notifications | 同一来源的连续通知合并成一条摘要，展开后才看逐条内容。 | Web / iOS / Android | — |
+| 角标 / `tabs-badge` | `tabs` | Tab Badge | 标签右上角显示未读红点或数字，超过 99 显示 99+。 | Web / iOS / Android | — |
+| 角标 / `tabbar-badge` | `bottomtabbar` | Tab Bar Badge | 底栏图标右上角显示未读，最多 99+。 | Web / iOS / Android | — |
+
+## 五、交互模式
 
 | 交互 / ID | 分类 | 触发 | 反馈 | 参数 | 平台 |
 | --- | --- | --- | --- | --- | --- |
@@ -336,7 +373,7 @@
 | 网页滚动表头 / `web-scroll-header` | 滚动 | 页面向下滚动超过 16px，向上滚动任意距离 | 大标题收缩为紧凑导航，向下时收起次要信息，向上时恢复完整表头 | 方向阈值 16px / 折叠 180ms / 标题缩放 0.72 / 顶部容差 4px | Web |
 | 键盘避让 / `keyboard-avoidance` | 手势 | 输入框聚焦且软键盘遮挡当前字段 | 收缩可视区域并上移内容，使字段和提交按钮留在键盘上方 | 触发间距 120px / 平移 180ms / 安全区 12px / 重算 60fps | Web / iOS / Android |
 
-## 五、组件状态
+## 六、组件状态
 
 | 状态 / ID | 英文 | 说明 | 反馈要求 | 无障碍要求 |
 | --- | --- | --- | --- | --- |
@@ -350,7 +387,7 @@
 | 空状态 / `empty` | Empty | 当前没有数据可展示，可能是首次使用、筛选无结果或内容已被清空。 | 说明为什么为空，并给出创建、清除筛选或查看示例等下一步；插图与文案应保持简洁。 | 空状态使用普通可读文本而非图片传达原因；引导操作必须是真实可聚焦控件，不要模拟可点击插图。 |
 | 选中 / `selected` | Selected | 用户已从多个选项、列表行或导航目标中做出选择，当前值或范围需要被明确标识。 | 使用勾选标记、选中底色或标签表达当前值；批量选择时同步显示已选数量与可执行操作。 | 选择控件暴露 aria-selected、aria-checked 或原生 checked；状态变化需可被屏幕阅读器感知。 |
 
-## 六、页面范式
+## 七、页面范式
 
 | 页面 / ID | 英文 | 布局 | 组件 | 状态 | 平台 |
 | --- | --- | --- | --- | --- | --- |
@@ -364,7 +401,7 @@
 | 新手引导页 / `onboarding` | Onboarding | 顶部显示可退出的进度；主体为单张插图或演示、短标题和说明，底部提供上一步、跳过与继续操作。 | Steps、Image、Button、Checkbox、NavBar | 默认、按下、选中、禁用、加载 | Web / iOS / Android |
 | 权限与访问异常页 / `permission-error` | Permission Error | 页面中央或上部展示状态码、简短原因与主恢复操作；下方提供次要入口，保留返回与联系管理员方式。 | Result、Empty、Button、Link、NavBar | 默认、错误、加载、禁用 | Web / iOS / Android |
 
-## 七、避坑与无障碍指南
+## 八、避坑与无障碍指南
 
 ### 正文与控件文字满足 AA 对比度
 
@@ -486,13 +523,13 @@
 - 建议：响应 prefers-reduced-motion，关闭非必要循环与视差，用透明度或即时状态切换替代；动效不得成为信息出现的唯一线索。
 - 关联组件：`loading`、`skeleton`、`progress`、`notification`
 
-## 八、命名对照体系
+## 九、命名对照体系
 
 当前命名对照覆盖：Ant Design、Element Plus、Material Design 3、Arco Design、TDesign、Apple HIG。
 
 命名状态分为「已核验」「无对应」「待核验」。待核验项不代表该体系没有对应组件，也不代表与标准名一致。
 
-## 九、维护说明
+## 十、维护说明
 
 - 新增内容时同步更新数据文件、预览注册表和本文档。
 - 修改后运行 `npm test` 与 `npm run check`。
