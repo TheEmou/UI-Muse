@@ -51,6 +51,7 @@ export function SelectMenu({
     options.findIndex((option) => option.value === value),
   )
   const current = options[selectedIndex] ?? options[0]
+  const hasSwatches = options.some((option) => Boolean(option.swatches?.length))
 
   const setActiveIndex = (index: number) => {
     activeRef.current = index
@@ -209,22 +210,23 @@ export function SelectMenu({
                       : 'text-ink hover:bg-elevated',
                 )}
               >
-                {option.swatches?.length ? (
-                  <span
-                    aria-hidden
-                    className="flex h-4 w-6 shrink-0 overflow-hidden rounded-[5px] border border-black/10"
-                  >
-                    {option.swatches.slice(0, 3).map((color, colorIndex) => (
-                      <span
-                        key={`${option.value}-${colorIndex}`}
-                        className="h-full flex-1"
-                        style={{ background: color }}
-                      />
-                    ))}
-                  </span>
-                ) : (
-                  <span className="h-4 w-6 shrink-0" />
-                )}
+                {hasSwatches &&
+                  (option.swatches?.length ? (
+                    <span
+                      aria-hidden
+                      className="flex h-4 w-6 shrink-0 overflow-hidden rounded-[5px] border border-black/10"
+                    >
+                      {option.swatches.slice(0, 3).map((color, colorIndex) => (
+                        <span
+                          key={`${option.value}-${colorIndex}`}
+                          className="h-full flex-1"
+                          style={{ background: color }}
+                        />
+                      ))}
+                    </span>
+                  ) : (
+                    <span className="h-4 w-6 shrink-0" />
+                  ))}
                 <span className="min-w-0 flex-1 truncate">{option.label}</span>
                 {selected && <Check size={13} className="shrink-0 text-accent" />}
               </button>
