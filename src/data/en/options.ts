@@ -181,6 +181,12 @@ export const optionsEn: Record<string, OptionTextEn> = {
     promptLine:
       'Support row selection: a leading checkbox column, a header checkbox with indeterminate state, and a toolbar showing the count with batch actions and clear.',
   },
+  'table-inline-edit': {
+    summary: 'Edit a cell in place: Enter saves, Esc reverts, and the list stays exactly where it was.',
+    features: ['Click to edit', 'Enter saves / Esc cancels', 'Keeps input on failure'],
+    promptLine:
+      'Support inline cell editing: click a cell to edit, Enter or blur saves, Esc reverts, lock the cell while saving, and keep the input with an error state on failure.',
+  },
   'tabs-badge': {
     summary: 'Red dot or count at the top-right of a tab, capped at 99+.',
     features: ['Dot or number', '99+ cap', 'Kept when selected'],

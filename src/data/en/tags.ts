@@ -132,6 +132,8 @@ export const variantTagEn: Record<string, string> = {
   撤销: 'Undo',
   重试: 'Retry',
   分组列表: 'Grouped list',
+  轻量确认: 'Lightweight confirm',
+  就地操作: 'In-place action',
 }
 
 /** 按语言取标签文案；英文词表缺失时回退原文。 */

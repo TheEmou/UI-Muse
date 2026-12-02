@@ -1291,6 +1291,39 @@ export const variantPreviews: Record<string, () => JSX.Element> = {
     </div>
   ),
 
+  'modal-popconfirm': () => (
+    <div className="relative w-[218px]">
+      <div className="flex items-center justify-between px-2 py-1.5" style={{ background: 'var(--pv-surface)', border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-sm)' }}>
+        <span className="flex items-center gap-1.5 text-[8px]">
+          <span className="h-4 w-4" style={{ background: 'var(--pv-primary-soft)', borderRadius: 3 }} />
+          <span>{m('组件卡片', 'Component card')}</span>
+        </span>
+        <span className="pv-btn pv-btn--ghost" style={{ padding: '2px 6px', fontSize: 7.5 }}>
+          {m('删除', 'Delete')}
+        </span>
+      </div>
+      <div
+        className="relative ml-auto mt-2 w-[194px] p-2"
+        style={{ background: 'var(--pv-surface)', border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius)', boxShadow: 'var(--pv-shadow-lg)' }}
+      >
+        <span
+          className="absolute -top-1 right-8 h-2 w-2 rotate-45"
+          style={{ background: 'var(--pv-surface)', borderLeft: '1px solid var(--pv-line)', borderTop: '1px solid var(--pv-line)' }}
+        />
+        <div className="text-[8.5px] font-semibold">{m('删除这个组件？', 'Delete this component?')}</div>
+        <p className="mt-1 text-[7px] leading-3 pv-muted">{m('仅从当前配方移除，不影响组件库。', 'Removes it from this recipe only.')}</p>
+        <div className="mt-2 flex justify-end gap-1.5">
+          <span className="pv-btn pv-btn--ghost" style={{ padding: '2px 7px', fontSize: 7.5 }}>
+            {m('取消', 'Cancel')}
+          </span>
+          <span className="pv-btn" style={{ padding: '2px 7px', fontSize: 7.5, background: '#dc2626' }}>
+            {m('删除', 'Delete')}
+          </span>
+        </div>
+      </div>
+    </div>
+  ),
+
   'pagination-load-more': () => (
     <div className="w-[196px]">
       <div className="space-y-1">
@@ -1499,46 +1532,6 @@ export const variantPreviews: Record<string, () => JSX.Element> = {
       <div className="mt-1 flex justify-between text-[6px] pv-muted">
         <span>11-25</span>
         <span>12-02</span>
-      </div>
-    </div>
-  ),
-
-  'table-inline-edit': () => (
-    <div className="w-[234px] overflow-hidden" style={{ border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-sm)' }}>
-      <div className="grid grid-cols-[1.2fr_1fr_0.7fr] px-2 py-1 text-[7px] font-semibold" style={{ background: 'var(--pv-surface-2)' }}>
-        <span>{m('组件', 'Component')}</span>
-        <span>{m('分类', 'Category')}</span>
-        <span>{m('状态', 'Status')}</span>
-      </div>
-      {[
-        { name: 'Button', cat: m('通用', 'General'), state: m('稳定', 'Stable') },
-        { name: 'Table', cat: m('数据', 'Data'), state: m('新增', 'New') },
-      ].map((row) => (
-        <div key={row.name} className="grid grid-cols-[1.2fr_1fr_0.7fr] px-2 py-1 text-[7.5px]" style={{ borderTop: '1px solid var(--pv-line)' }}>
-          <span>{row.name}</span>
-          <span className="pv-muted">{row.cat}</span>
-          <span className="pv-muted">{row.state}</span>
-        </div>
-      ))}
-      <div className="grid grid-cols-[1.2fr_1fr_0.7fr] items-center px-2 py-1 text-[7.5px]" style={{ borderTop: '1px solid var(--pv-line)', background: 'var(--pv-primary-soft)' }}>
-        <span className="flex items-center gap-1">
-          <span className="min-w-0 flex-1 border-b px-0.5 py-0.5 text-[7.5px]" style={{ borderColor: 'var(--pv-primary)', background: 'var(--pv-surface)' }}>
-            DatePicker
-            <span className="ml-0.5 inline-block h-2.5 w-px align-middle" style={{ background: 'var(--pv-primary)' }} />
-          </span>
-          <Check size={8} style={{ color: '#16a34a' }} />
-          <X size={8} style={{ color: 'var(--pv-muted)' }} />
-        </span>
-        <span style={{ color: 'var(--pv-primary)' }}>{m('表单', 'Form')}</span>
-        <span style={{ color: 'var(--pv-primary)' }}>{m('编辑中', 'Editing')}</span>
-      </div>
-      <div className="grid grid-cols-[1.2fr_1fr_0.7fr] px-2 py-1 text-[7.5px]" style={{ borderTop: '1px solid var(--pv-line)' }}>
-        <span>Modal</span>
-        <span className="pv-muted">{m('反馈', 'Feedback')}</span>
-        <span className="pv-muted">{m('稳定', 'Stable')}</span>
-      </div>
-      <div className="px-2 py-1 text-[6.5px] pv-muted" style={{ background: 'var(--pv-surface-2)', borderTop: '1px solid var(--pv-line)' }}>
-        {m('Enter 保存 · Esc 取消', 'Enter saves · Esc cancels')}
       </div>
     </div>
   ),

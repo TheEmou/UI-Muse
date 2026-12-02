@@ -393,6 +393,19 @@ export const componentOptions: ComponentOption[] = [
     platforms: ['web'],
     tags: ['批量操作', '后台'],
   },
+  {
+    id: 'table-inline-edit',
+    componentId: 'table',
+    name: '行内编辑',
+    nameEn: 'Inline Edit',
+    summary: '点击单元格就地进入编辑，Enter 保存、Esc 取消，不打开弹窗也不离开当前列表。',
+    promptLine:
+      '表格支持行内编辑：点击单元格进入编辑态，Enter 或失焦保存、Esc 还原，保存中锁定当前格，失败时保留输入并标红。',
+    features: ['单元格聚焦即编辑', 'Enter 保存 / Esc 取消', '失败保留输入'],
+    category: 'data',
+    platforms: ['web'],
+    tags: ['数据编辑', '高密度', '表格'],
+  },
 
   /* ---------- 首批新增：内容与导航 ---------- */
   {

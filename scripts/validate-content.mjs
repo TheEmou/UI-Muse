@@ -51,7 +51,7 @@ try {
 
   assert.ok(components.length >= 85, '组件内容不足 85 条')
   assert.ok(designVariants.length >= 55, '变体内容不足 55 条')
-  assert.ok(componentOptions.length >= 42, '可选项不足 42 条')
+  assert.ok(componentOptions.length >= 43, '可选项不足 43 条')
   assert.ok(interactions.length >= 21, '交互内容不足 21 条')
   assert.ok(designStyles.length >= 17, '风格内容不足 17 条')
   assert.equal(componentStates.length, 9, '状态矩阵应覆盖 9 种状态')

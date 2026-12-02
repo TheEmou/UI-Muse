@@ -862,6 +862,46 @@ export const optionPreviews: Record<string, () => JSX.Element> = {
     </div>
   ),
 
+  'table-inline-edit': () => (
+    <div className="w-[234px] overflow-hidden" style={{ border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-sm)' }}>
+      <div className="grid grid-cols-[1.2fr_1fr_0.7fr] px-2 py-1 text-[7px] font-semibold" style={{ background: 'var(--pv-surface-2)' }}>
+        <span>{m('组件', 'Component')}</span>
+        <span>{m('分类', 'Category')}</span>
+        <span>{m('状态', 'Status')}</span>
+      </div>
+      {[
+        { name: 'Button', cat: m('通用', 'General'), state: m('稳定', 'Stable') },
+        { name: 'Table', cat: m('数据', 'Data'), state: m('新增', 'New') },
+      ].map((row) => (
+        <div key={row.name} className="grid grid-cols-[1.2fr_1fr_0.7fr] px-2 py-1 text-[7.5px]" style={{ borderTop: '1px solid var(--pv-line)' }}>
+          <span>{row.name}</span>
+          <span className="pv-muted">{row.cat}</span>
+          <span className="pv-muted">{row.state}</span>
+        </div>
+      ))}
+      <div className="grid grid-cols-[1.2fr_1fr_0.7fr] items-center px-2 py-1 text-[7.5px]" style={{ borderTop: '1px solid var(--pv-line)', background: 'var(--pv-primary-soft)' }}>
+        <span className="flex items-center gap-1">
+          <span className="min-w-0 flex-1 border-b px-0.5 py-0.5 text-[7.5px]" style={{ borderColor: 'var(--pv-primary)', background: 'var(--pv-surface)' }}>
+            DatePicker
+            <span className="ml-0.5 inline-block h-2.5 w-px align-middle" style={{ background: 'var(--pv-primary)' }} />
+          </span>
+          <Check size={8} style={{ color: '#16a34a' }} />
+          <X size={8} style={{ color: 'var(--pv-muted)' }} />
+        </span>
+        <span style={{ color: 'var(--pv-primary)' }}>{m('表单', 'Form')}</span>
+        <span style={{ color: 'var(--pv-primary)' }}>{m('编辑中', 'Editing')}</span>
+      </div>
+      <div className="grid grid-cols-[1.2fr_1fr_0.7fr] px-2 py-1 text-[7.5px]" style={{ borderTop: '1px solid var(--pv-line)' }}>
+        <span>Modal</span>
+        <span className="pv-muted">{m('反馈', 'Feedback')}</span>
+        <span className="pv-muted">{m('稳定', 'Stable')}</span>
+      </div>
+      <div className="px-2 py-1 text-[6.5px] pv-muted" style={{ background: 'var(--pv-surface-2)', borderTop: '1px solid var(--pv-line)' }}>
+        {m('Enter 保存 · Esc 取消', 'Enter saves · Esc cancels')}
+      </div>
+    </div>
+  ),
+
   'tabs-badge': () => (
     <div className="w-[210px] space-y-2">
       <div className="flex items-center gap-3 text-[8.5px]" style={{ borderBottom: '1px solid var(--pv-line)' }}>

@@ -229,6 +229,11 @@ export const variantsEn: Record<string, VariantTextEn> = {
     features: ['360px wide', 'Destructive action in red', 'Focus defaults to cancel'],
     behaviors: ['Esc acts as cancel', 'Shows a result after confirming', 'Backdrop does not close it'],
   },
+  'modal-popconfirm': {
+    summary: 'A small anchored bubble asks one question beside the trigger, without covering the page — for low-risk, in-place confirmation.',
+    features: ['Anchored to trigger', '200–240px wide', 'Enter confirms / Esc cancels', 'Closes on outside click'],
+    behaviors: ['Opens on trigger click with focus on cancel', 'Confirm closes in place and runs the action', 'Esc or outside click cancels and returns focus to the trigger'],
+  },
   'pagination-load-more': {
     summary: 'An explicit button at the end of the list leaves "keep going?" to the user.',
     features: ['Centred button', 'Shows how many remain', 'Disabled while loading'],
@@ -263,11 +268,6 @@ export const variantsEn: Record<string, VariantTextEn> = {
     summary: 'A big number owns the centre, the label sits above and the delta plus context sits below — one card answers one question.',
     features: ['28–36px tabular number', 'Delta colour with arrow', 'One line of context', 'Optional sparkline'],
     behaviors: ['Reserves width while loading', 'Arrows and copy carry meaning, not colour alone', 'Tapping opens the matching detail'],
-  },
-  'table-inline-edit': {
-    summary: 'Click a cell to edit in place; Enter saves, Esc cancels, without a dialog or leaving the list.',
-    features: ['Focus to edit', 'Save and cancel states', 'Errors stay in the cell', 'Optional batch save'],
-    behaviors: ['Enter or blur saves; Esc restores', 'Locks the cell while saving', 'Keeps the input and marks it on failure'],
   },
   'select-sheet': {
     summary: 'On mobile the select opens a bottom sheet with search, so long option sets stay manageable and the value fills back in immediately.',

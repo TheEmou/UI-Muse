@@ -1,7 +1,7 @@
 # UI Muse 内容目录
 
 > 更新日期：2026-12-02
-> 数据基线：85 个组件、55 个变体、42 个可选项、21 个交互、17 种风格、46 组配色、9 种状态、9 个页面范式、15 条指南。
+> 数据基线：85 个组件、55 个变体、43 个可选项、21 个交互、17 种风格、46 组配色、9 种状态、9 个页面范式、15 条指南。
 
 本文档用于快速了解当前已收录内容。完整字段、预览与复制能力以站点页面为准；内容扩展流程见 [HANDOFF.md](./HANDOFF.md)。
 
@@ -11,7 +11,7 @@
 | --- | ---: |
 | 组件 | 85 |
 | 形态变体 | 55 |
-| 可选项 | 42 |
+| 可选项 | 43 |
 | 交互模式 | 21 |
 | 设计风格 | 17 |
 | 风格配色组 | 46 |
@@ -297,8 +297,8 @@
 | --- | --- | --- | --- | --- | --- |
 | 右键语境菜单 / `dropdown-context` | `dropdown` | Context Menu | 在鼠标位置弹出的操作菜单，把「对这个对象能做什么」放在指针旁。 | Web | — |
 | 确认对话框 / `modal-confirm` | `modal` | Confirm Dialog | 窄弹窗 + 图标 + 两枚按钮，用于删除这类不可逆操作的最后一道确认。 | Web / iOS / Android | — |
+| 轻量确认气泡 / `modal-popconfirm` | `modal` | Popconfirm | 在触发按钮旁弹出带箭头的小气泡，只问一句并给两枚按钮，不遮挡整页，适合低风险即时确认。 | Web | — |
 | 空态恢复操作 / `empty-recovery-action` | `empty` | Recovery Empty State | 在空内容中说明原因，并给出清除筛选、重新加载或创建内容等明确恢复动作。 | Web / iOS / Android | — |
-| 行内编辑 / `table-inline-edit` | `table` | Inline Edit | 点击单元格就地进入编辑，Enter 保存、Esc 取消，不打开弹窗也不离开当前列表。 | Web | — |
 | 消息带操作 / `message-action` | `message` | Action Toast | 在轻提示右侧放一个明确动作，例如“撤销”“重试”“查看”，把一次性提示变成可补救的反馈。 | Web / iOS / Android | — |
 | 设置列表 / `list-settings` | `list` | Settings List | 按语义分组，每行左侧标题、右侧当前值或开关，用箭头表达可进入下一级。 | Web / iOS / Android | — |
 
@@ -331,7 +331,7 @@
 | 斑马纹 / `table-zebra` | `table` | Zebra Rows | 行与行交替底色，横向读长表格时不串行。 | Web | — |
 | 折叠路径 / `breadcrumb-collapsed` | `breadcrumb` | Collapsed Trail | 层级过深时把中间层收进省略号，只留首尾，避免撑破一行。 | Web | — |
 
-### data · 数据能力（7）
+### data · 数据能力（8）
 
 | 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
 | --- | --- | --- | --- | --- | --- |
@@ -341,6 +341,7 @@
 | 列排序 / `table-sortable` | `table` | Sortable Columns | 表头支持升序 / 降序 / 取消三态，排序时保持分页与筛选。 | Web | — |
 | 列筛选 / `table-filterable` | `table` | Column Filters | 表头提供筛选入口，条件以 chip 回显并可单独清除。 | Web | — |
 | 行勾选 / `table-selectable` | `table` | Row Selection | 首列复选框，表头支持全选与半选，选中行可批量操作。 | Web | — |
+| 行内编辑 / `table-inline-edit` | `table` | Inline Edit | 点击单元格就地进入编辑，Enter 保存、Esc 取消，不打开弹窗也不离开当前列表。 | Web | — |
 | 多文件 / `upload-multi` | `upload` | Multiple Files | 一次选择多个文件，列表逐项显示进度与重试。 | Web / iOS / Android | — |
 
 ### motion · 动效与行为（3）

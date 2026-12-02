@@ -43,16 +43,20 @@
 | 侧边导航轨 | `tabbar-rail` | bottomtabbar | shape | 平板/桌面上把底栏转为左侧 rail，选中态与角标保持一致 |
 | Bento 便当格 | `card-bento` | card | container | 用不等宽格网组织多张卡片，形成仪表盘式首页 |
 | 指标卡 | `card-stat` | card | density | 大数字 + 趋势 + 辅助说明，替代“把 Statistic 硬塞进普通卡片” |
-| 行内编辑 | `table-inline-edit` | table | context | 单元格点击就地编辑，保存/取消不离开表格 |
+| 轻量确认气泡 | `modal-popconfirm` | modal | context | 在触发按钮旁弹出气泡确认，不遮挡整页，适合低风险即时操作 |
 | 底部选择面板 | `select-sheet` | select | container | 移动端把下拉改为底部面板，选项多时仍可搜索 |
 | 消息带操作 | `message-action` | message | context | 提示中带“撤销/重试/查看”动作，解决一次性提示无法补救 |
 | 设置列表 | `list-settings` | list | context | 分组设置项、右侧值/开关/箭头，覆盖“我的/设置”页 |
 
 变体 ID 已与现有 `tabbar-*`、`card-*`、`table-*`、`select-*`、`message-*`、`list-*` 做冲突检查。
 
-### 3. 新增可选项（9 个，3 组）
+### 3. 新增可选项（10 个，含 3 个新分类）
 
 `OptionCategory` 扩展为 `state | size | accessibility` 三个新分类，和原有 `input / density / data / motion / content` 并存。
+
+**数据能力**
+
+- `table-inline-edit`：表格单元格点击就地编辑，Enter 保存、Esc 取消，不打开弹窗也不离开列表。
 
 **状态完整性**
 
@@ -89,7 +93,7 @@
 2. `src/data/categories.ts`：`navigation` 下增加 `actions` 子分类，供 Toolbar 使用。
 3. `src/data/components.ts`：新增 6 个组件，补全 `aliases / platforms / complexity / description / useCases / relatedComponents / naming / anatomy`。
 4. `src/data/variants.ts`：新增 7 个变体，家族分布为 shape +1、container +2、density +1、context +3。
-5. `src/data/options.ts`：新增 9 个可选项，含 `promptLine / features / category / platforms / tags`。
+5. `src/data/options.ts`：新增 10 个可选项，含 `promptLine / features / category / platforms / tags`。
 6. `src/data/styles.ts`：新增 2 个风格，补全 tokens、accessibility、motion、bestFor、avoid、representatives、fontHint、stage。
 7. `src/data/stylePalettes.ts`：新增 4 组配色。
 
@@ -98,14 +102,14 @@
 1. `src/components/preview/general.tsx`：`field`、`textarea`、`autocomplete`。
 2. `src/components/preview/data.tsx`：`toolbar`、`transfer`、`imageviewer`。
 3. `src/components/preview/variants.tsx`：7 个变体预览。
-4. `src/components/preview/options.tsx`：9 个可选项预览。
+4. `src/components/preview/options.tsx`：10 个可选项预览。
 5. 所有预览沿用 `--pv-*` CSS 变量与 `m('中文','English')`，不引入图片依赖或第三方组件库。
 
 ### C. 英文与界面文案
 
 1. `src/data/en/components.ts`：6 个组件的 description / useCases / anatomy。
 2. `src/data/en/variants.ts`：7 个变体的 summary / features / behaviors。
-3. `src/data/en/options.ts`：9 个可选项的 summary / features / promptLine。
+3. `src/data/en/options.ts`：10 个可选项的 summary / features / promptLine。
 4. `src/data/en/styles.ts`：2 个风格的 tagline / description / features / keywords / bestFor / avoid / fontHint。
 5. `src/i18n/labels.ts`：新增 optionCategory 的中英文标签。
 6. 组件名、变体名、选项名本身已带 `nameEn`，无需改界面组件。
@@ -119,7 +123,7 @@
 
 ## 四、验收口径
 
-- 数据计数：组件 85、变体 55、可选项 42、风格 17、配色组 46。
+- 数据计数：组件 85、变体 55、可选项 43、风格 17、配色组 46。
 - 每个新增条目在中文和英文界面都有可读文案，英文缺省不得直接显示中文。
 - 每个新增组件至少有一个可辨识的预览；变体与可选项预览必须表达“和默认做法差在哪”。
 - 新增分类在筛选器、详情页 badge、向导选项分组中都能正确显示中英文。
@@ -149,9 +153,10 @@
 
 ## 七、第一轮执行结果（2026-12-02）
 
-- 数据已落地：85 组件 / 55 变体 / 42 可选项 / 17 风格 / 46 组配色。
+- 数据已落地：85 组件 / 55 变体 / 43 可选项 / 17 风格 / 46 组配色。
 - `npm run check` 通过：typecheck、内容校验、生产构建均无错误。
-- 6 个组件、7 个变体、9 个可选项、2 个风格均有中文与英文示意；新增变体标签已补英文词表。
+- 6 个组件、7 个变体、10 个可选项、2 个风格均有中文与英文示意；新增变体标签已补英文词表。
+- 按分类校正：`table-inline-edit` 归入表格可选项，`modal-popconfirm` 作为 Modal 的轻量确认变体。
 - 桌面 1500px 验收组件库、Textarea / Button / Transfer 详情、Card / BottomTabBar 变体、风格列表与 M3 / Editorial 详情；移动 390px 复拍 Transfer，页面无横向溢出，控制台无错误。
 - 验收中补了两个布局修复：组件详情主栏加 `min-w-0`，避免 17 个风格缩略图撑宽页面；变体卡加 `relative`，避免屏读文本逃出横向滚动容器。
 

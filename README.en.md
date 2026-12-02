@@ -27,7 +27,7 @@ Requires Node 18+.
 | --- | --- |
 | Components | 85, across 8 categories and Web / iOS / Android |
 | Shape variants | 55, across 5 families: shape, container, density, motion, context |
-| Options | 42 overlay capabilities, grouped by input, density, data, motion, content, state, size and accessibility |
+| Options | 43 overlay capabilities, grouped by input, density, data, motion, content, state, size and accessibility |
 | Interaction patterns | 21, each with trigger, feedback, parameters, cancellation, keyboard alternative and reduced-motion behaviour |
 | Design styles | 17, covering design systems, visual aesthetics and brand temperament |
 | Component states | 9 standard states with feedback requirements |
