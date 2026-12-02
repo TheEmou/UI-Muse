@@ -66,13 +66,14 @@ export function ComponentCard({
               {lang === 'en' ? component.description : component.aliases.join(' · ')}
             </p>
           )}
-          <div className="mt-auto flex flex-wrap items-center gap-1 pt-0.5">
+          {/* 右下角浮着「加入配方」按钮，这里给它让出位置，避免遮挡风格数量 */}
+          <div className="mt-auto flex flex-wrap items-center gap-1 pt-0.5 pr-10 sm:pr-7">
             {component.platforms.map((platform) => (
               <span key={platform} className="rounded border border-line px-1 py-0.5 text-[9.5px] font-medium text-faint">
                 {labels.platform[platform]}
               </span>
             ))}
-            <span className="ml-auto text-[9.5px] text-faint">{t('ui.styleCount', { n: component.variants.length })}</span>
+            <span className="ml-auto whitespace-nowrap text-[9.5px] text-faint">{t('ui.styleCount', { n: component.variants.length })}</span>
           </div>
         </div>
       </Link>
