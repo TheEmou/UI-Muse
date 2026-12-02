@@ -270,7 +270,11 @@ export function VariantsPage() {
 
       {componentFilter && (
         <div className="mt-4 flex items-center gap-2 text-[12px] text-muted">
-          {t('variants.viewing', { name: componentMap[componentFilter]?.name ?? componentFilter })}
+          {t('variants.viewing', {
+            name:
+              (lang === 'zh' ? componentMap[componentFilter]?.nameCn : componentMap[componentFilter]?.name) ??
+              componentFilter,
+          })}
           <button onClick={() => update({ component: undefined, variant: undefined })} className="rounded-full border border-line px-2 py-0.5 text-[10px] hover:text-accent">
             {t('variants.viewAllComponents')}
           </button>
@@ -296,7 +300,9 @@ export function VariantsPage() {
                     )}
                   >
                     <span className={`h-3 w-px ${active ? 'bg-accent' : 'bg-line'}`} />
-                    <span className="min-w-0 flex-1 truncate font-mono text-[11.5px]">{component?.name}</span>
+                    <span className={cn('min-w-0 flex-1 truncate text-[11.5px]', lang === 'en' && 'font-mono')}>
+                      {lang === 'zh' ? component?.nameCn : component?.name}
+                    </span>
                     <span className="text-[9.5px] opacity-60">{list.length}</span>
                   </button>
                 )
@@ -325,7 +331,7 @@ export function VariantsPage() {
                       : 'border-line text-muted',
                   )}
                 >
-                  {component?.name}
+                  {lang === 'zh' ? component?.nameCn : component?.name}
                   <span className="ml-1 text-[9px] opacity-60">{list.length}</span>
                 </button>
               )
