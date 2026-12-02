@@ -53,8 +53,8 @@ const resolve = (focus: FocusItem, lang: Lang, t: TFn): Resolved | null => {
       kindLabel: t('drawer.kindComponent'),
       thumbKind: 'component',
       id: component.id,
-      title: component.name,
-      subtitle: `${lang === 'en' ? component.name : component.nameCn} · ${
+      title: lang === 'zh' ? component.nameCn : component.name,
+      subtitle: `${lang === 'zh' ? component.name : component.nameCn} · ${
         labels.category[component.category] ?? component.category
       }`,
       lines: [

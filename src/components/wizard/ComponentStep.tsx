@@ -73,6 +73,8 @@ function ComponentPickCard({
   onFocusItem: () => void
 }) {
   const { t, lang } = useI18n()
+  const primaryName = lang === 'zh' ? component.nameCn : component.name
+  const secondaryName = lang === 'zh' ? component.name : component.nameCn
   return (
     <OptionTile
       selected={active}
@@ -80,8 +82,8 @@ function ComponentPickCard({
       onFocusItem={onFocusItem}
       device={device}
       preview={<PreviewThumb kind="component" id={component.id} styleId={styleId} device={device} />}
-      title={component.name}
-      subtitle={lang === 'zh' ? component.nameCn : component.description}
+      title={primaryName}
+      subtitle={secondaryName}
       ariaLabel={t(active ? 'componentStep.deselectAria' : 'componentStep.selectAria', {
         name: `${component.name} ${component.nameCn}`,
       })}
@@ -348,12 +350,12 @@ function ComponentRow({
             <PreviewThumb kind={previewKind} id={previewId} styleId={styleId} device={device} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="flex items-baseline gap-1.5">
-              <span className="truncate font-mono text-[12px] font-semibold text-ink">{component.name}</span>
-              <span className="shrink-0 text-[10px] text-faint">
-                {lang === 'zh' ? `${component.nameCn} · ` : ''}
-                {labels.category[component.category] ?? component.category}
-              </span>
+            <span className="block truncate text-[12px] font-semibold text-ink">
+              {lang === 'zh' ? component.nameCn : component.name}
+            </span>
+            <span className="mt-0.5 block truncate text-[9.5px] text-faint">
+              {lang === 'zh' ? component.name : component.nameCn} ·{' '}
+              {labels.category[component.category] ?? component.category}
             </span>
             <span className="mt-1 flex flex-wrap items-center gap-1">
               <span className="chip !px-1.5 !py-0.5 !text-[9.5px]">

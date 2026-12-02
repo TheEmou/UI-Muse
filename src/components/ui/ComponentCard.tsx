@@ -33,6 +33,8 @@ export function ComponentCard({
   const compact = variant === 'compact'
   const { t, lang } = useI18n()
   const labels = labelsFor(lang)
+  const primaryName = lang === 'zh' ? component.nameCn : component.name
+  const secondaryName = lang === 'zh' ? component.name : component.nameCn
 
   return (
     <article
@@ -58,9 +60,9 @@ export function ComponentCard({
         </div>
 
         <div className={cn('flex flex-1 flex-col', compact ? 'gap-1.5 p-3' : 'gap-2 p-3.5')}>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="truncate font-mono text-[13px] font-semibold tracking-tight text-ink">{component.name}</span>
-            {lang === 'zh' && <span className="shrink-0 text-[11px] text-muted">{component.nameCn}</span>}
+          <div className="min-w-0">
+            <span className="block truncate text-[13px] font-semibold tracking-tight text-ink">{primaryName}</span>
+            <span className="mt-0.5 block truncate text-[10.5px] text-muted">{secondaryName}</span>
           </div>
           {!compact && (
             <p className="line-clamp-2 text-[11.5px] leading-5 text-faint">
