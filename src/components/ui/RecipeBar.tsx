@@ -6,6 +6,7 @@ import { buildRecipeGroups } from '@/lib/recipeGroups'
 import { PreviewThumb } from '@/components/preview/PreviewThumb'
 import { usePresence } from '@/lib/usePresence'
 import { useI18n } from '@/i18n'
+import { cn } from '@/lib/utils'
 
 /** 右下角的配方购物车：数量角标 + 展开已选缩略清单 */
 export function RecipeBar() {
@@ -17,6 +18,7 @@ export function RecipeBar() {
   const show = count > 0 && location.pathname !== '/recipe'
   const { mounted } = usePresence(show, 220)
   const [open, setOpen] = useState(false)
+  const panel = usePresence(open, 260)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const wasShown = useRef(false)
@@ -87,12 +89,19 @@ export function RecipeBar() {
       ref={rootRef}
       className="fixed bottom-5 right-4 z-40 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6"
     >
-      {open && (
+      {panel.mounted && (
         <section
           id="recipe-cart-panel"
           role="region"
           aria-label={t('ui.selectedRecipe')}
-          className="w-[min(88vw,350px)] origin-bottom-right animate-pop-in overflow-hidden rounded-2xl border border-line bg-surface shadow-lift"
+          aria-hidden={!open}
+          className={cn(
+            'w-[min(88vw,350px)] origin-bottom-right overflow-hidden rounded-2xl border border-line bg-surface shadow-lift will-change-transform',
+            'transition-[opacity,transform] duration-[240ms] ease-[cubic-bezier(.4,0,.2,1)] motion-reduce:transition-none',
+            panel.visible
+              ? 'translate-y-0 scale-100 opacity-100'
+              : 'pointer-events-none translate-y-3 scale-[.96] opacity-0',
+          )}
         >
           <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
             <div className="min-w-0">
@@ -170,9 +179,15 @@ export function RecipeBar() {
         aria-expanded={open}
         aria-controls="recipe-cart-panel"
         aria-label={`${t('ui.selectedRecipe')} · ${count || lastCount}`}
-        className="relative flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-lift transition hover:scale-[1.03] active:scale-95"
+        className={cn(
+          'relative flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-lift transition duration-200 hover:scale-[1.03] active:scale-95',
+          open && 'ring-4 ring-accent/15',
+        )}
       >
-        <Layers size={20} />
+        <Layers
+          size={20}
+          className={cn('transition-transform duration-300 ease-[cubic-bezier(.22,1,.36,1)]', open && 'rotate-6 scale-110')}
+        />
         <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-canvas bg-ink px-1 font-mono text-[9.5px] font-semibold text-canvas">
           {count || lastCount}
         </span>

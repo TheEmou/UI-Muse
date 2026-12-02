@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ChevronDown, Filter, ListFilter, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowUpDown, Filter, ListFilter, Search, SlidersHorizontal, X } from 'lucide-react'
 import type { CategoryId, Platform, PlatformScope } from '@/types'
 import { components } from '@/data/components'
 import { categories, categoryMap } from '@/data/categories'
 import { ComponentCard } from '@/components/ui/ComponentCard'
 import { CategoryTree } from '@/components/ui/CategoryTree'
 import { PreviewToolbar } from '@/components/ui/PreviewToolbar'
+import { SelectMenu } from '@/components/ui/SelectMenu'
 import { useAppStore } from '@/store/useAppStore'
 import { useI18n } from '@/i18n'
 import { labelsFor, pickName } from '@/i18n/labels'
@@ -135,21 +136,16 @@ export function BrowsePage() {
         }
         trailing={
           <>
-            <div className="relative">
-              <select
-                value={sort}
-                onChange={(e) => update({ sort: e.target.value === 'default' ? undefined : e.target.value })}
-                className="h-8 appearance-none rounded-lg border border-line bg-surface pl-2.5 pr-7 text-[11.5px] text-ink outline-none"
-                aria-label={t('browse.sort')}
-              >
-                {sortOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={12} className="pointer-events-none absolute right-2 top-2.5 text-faint" />
-            </div>
+            <SelectMenu
+              value={sort}
+              onChange={(next) => update({ sort: next === 'default' ? undefined : next })}
+              ariaLabel={t('browse.sort')}
+              align="right"
+              leadingIcon={<ArrowUpDown size={12} />}
+              triggerClassName="max-w-[132px]"
+              menuClassName="!w-44"
+              options={sortOptions.map((option) => ({ value: option.id, label: option.label }))}
+            />
             <button onClick={() => setCatOpen((v) => !v)} className="btn-ghost !px-2.5 !py-1.5 !text-[11.5px] lg:hidden">
               <SlidersHorizontal size={13} /> {t('browse.categoryNav')}
             </button>

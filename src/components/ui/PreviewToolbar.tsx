@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ChevronDown, Palette } from 'lucide-react'
+import { Palette } from 'lucide-react'
 import type { PlatformScope } from '@/types'
 import { designStyles } from '@/data/styles'
 import { useAppStore } from '@/store/useAppStore'
@@ -7,6 +7,7 @@ import { useI18n } from '@/i18n'
 import { pickName } from '@/i18n/labels'
 import { cn } from '@/lib/utils'
 import { ScopeSwitch } from './ScopeSwitch'
+import { SelectMenu } from './SelectMenu'
 
 interface PreviewToolbarProps {
   scope?: PlatformScope
@@ -58,33 +59,29 @@ export function PreviewToolbar({
           {showStyle && (
             <>
               <span className="hidden h-4 w-px bg-line sm:block" />
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex min-w-0 shrink-0 items-center gap-1.5">
                 <Palette size={12} className="text-faint" />
                 <span className="hidden text-[10px] font-semibold uppercase tracking-wider text-faint lg:inline">
                   {t('browse.previewStyle')}
                 </span>
-                <span
-                  className="relative flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface pl-2 pr-1"
+                <SelectMenu
+                  value={currentStyle.id}
+                  onChange={setPreviewStyle}
+                  ariaLabel={t('browse.previewStyle')}
                   title={t('browse.previewStyleHint')}
-                >
-                  <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full border border-black/10"
-                    style={{ background: currentStyle.colorPalette.primary }}
-                  />
-                  <select
-                    value={currentStyle.id}
-                    onChange={(event) => setPreviewStyle(event.target.value)}
-                    aria-label={t('browse.previewStyle')}
-                    className="h-8 max-w-[124px] appearance-none bg-transparent pl-1 pr-5 text-[11.5px] font-medium text-ink outline-none"
-                  >
-                    {designStyles.map((style) => (
-                      <option key={style.id} value={style.id}>
-                        {pickName(lang, style)}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={12} className="pointer-events-none absolute right-1.5 text-faint" />
-                </span>
+                  align="right"
+                  triggerClassName="max-w-[176px]"
+                  menuClassName="!w-[224px]"
+                  options={designStyles.map((style) => ({
+                    value: style.id,
+                    label: pickName(lang, style),
+                    swatches: [
+                      style.colorPalette.primary,
+                      style.colorPalette.text,
+                      style.colorPalette.background,
+                    ],
+                  }))}
+                />
               </div>
             </>
           )}
