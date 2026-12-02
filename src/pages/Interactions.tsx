@@ -5,8 +5,9 @@ import type { InteractionCategory, PlatformScope } from '@/types'
 import { interactions } from '@/data/interactions'
 import { InteractionDemo } from '@/components/preview/InteractionDemo'
 import { CardActions } from '@/components/ui/CardActions'
-import { ScopeSwitch } from '@/components/ui/ScopeSwitch'
+import { PreviewToolbar } from '@/components/ui/PreviewToolbar'
 import { buildInteractionPrompt } from '@/lib/prompt'
+import { useAppStore } from '@/store/useAppStore'
 import { useI18n } from '@/i18n'
 import { labelsFor } from '@/i18n/labels'
 import { cn } from '@/lib/utils'
@@ -28,6 +29,7 @@ export function InteractionsPage() {
   const targetInteraction = params.get('interaction') ?? ''
   const { t, lang } = useI18n()
   const labels = labelsFor(lang)
+  const previewStyleId = useAppStore((s) => s.previewStyleId)
 
   const anatomy = [
     { icon: MousePointerClick, title: t('interactions.headTrigger'), desc: t('interactions.headTriggerDesc') },
@@ -58,34 +60,23 @@ export function InteractionsPage() {
 
   return (
     <div className="shell py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          <p className="label-xs">Interaction Patterns</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">
-            {t('interactions.title')}
-          </h1>
-          <p className="mt-3 text-[13.5px] leading-7 text-muted">
-            {t('interactions.desc1')}
-            {lang === 'en' ? ' ' : ''}
-            {t('interactions.desc2')}
-          </p>
-        </div>
-        <ScopeSwitch value={scope} onChange={(next) => update({ scope: next === 'all' ? undefined : next, interaction: undefined })} />
+      <div className="max-w-2xl">
+        <p className="label-xs">Interaction Patterns</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">
+          {t('interactions.title')}
+        </h1>
+        <p className="mt-3 text-[13.5px] leading-7 text-muted">
+          {t('interactions.desc1')}
+          {lang === 'en' ? ' ' : ''}
+          {t('interactions.desc2')}
+        </p>
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        {anatomy.map((item) => (
-          <div key={item.title} className="rounded-xl border border-line bg-surface p-3.5">
-            <p className="flex items-center gap-1.5 text-[12px] font-semibold text-ink">
-              <item.icon size={13} className="text-accent" /> {item.title}
-            </p>
-            <p className="mt-1 text-[11.5px] leading-5 text-muted">{item.desc}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-6 flex flex-wrap items-center gap-1.5 border-b border-line pb-5">
-        <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-faint">
+      <PreviewToolbar
+        scope={scope}
+        onScopeChange={(next) => update({ scope: next === 'all' ? undefined : next, interaction: undefined })}
+      >
+        <span className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-faint">
           {t('interactions.type')}
         </span>
         {categories.map((id) => (
@@ -103,6 +94,17 @@ export function InteractionsPage() {
             {id === 'all' ? t('interactions.typeAll') : labels.interactionCategory[id]}
           </button>
         ))}
+      </PreviewToolbar>
+
+      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+        {anatomy.map((item) => (
+          <div key={item.title} className="rounded-xl border border-line bg-surface p-3.5">
+            <p className="flex items-center gap-1.5 text-[12px] font-semibold text-ink">
+              <item.icon size={13} className="text-accent" /> {item.title}
+            </p>
+            <p className="mt-1 text-[11.5px] leading-5 text-muted">{item.desc}</p>
+          </div>
+        ))}
       </div>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
@@ -110,11 +112,11 @@ export function InteractionsPage() {
           <article
             key={item.id}
             id={`interaction-${item.id}`}
-            className="group scroll-mt-28 flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift"
+            className="group scroll-mt-60 lg:scroll-mt-52 xl:scroll-mt-32 flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift"
           >
             <div className="relative flex h-[236px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-4">
               <div className="h-full w-full max-w-[290px] overflow-hidden rounded-xl border border-line bg-surface shadow-card">
-                <InteractionDemo id={item.id} styleId="business" scale={1.02} />
+                <InteractionDemo id={item.id} styleId={previewStyleId} scale={1.02} />
               </div>
               <span className="absolute left-2.5 top-2.5 rounded-md bg-canvas/75 px-1.5 py-0.5 text-[10px] font-medium text-ink/70 backdrop-blur-sm">
                 {labels.interactionCategory[item.category]}

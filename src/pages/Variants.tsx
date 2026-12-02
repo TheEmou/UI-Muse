@@ -9,8 +9,9 @@ import { componentMap } from '@/data/components'
 import { interactionMap } from '@/data/interactions'
 import { VariantPreview } from '@/components/preview'
 import { CardActions } from '@/components/ui/CardActions'
-import { ScopeSwitch } from '@/components/ui/ScopeSwitch'
+import { PreviewToolbar } from '@/components/ui/PreviewToolbar'
 import { buildVariantPrompt } from '@/lib/prompt'
+import { useAppStore } from '@/store/useAppStore'
 import { useI18n } from '@/i18n'
 import { labelsFor } from '@/i18n/labels'
 import { cn } from '@/lib/utils'
@@ -26,6 +27,7 @@ const families = Object.keys(variantFamilyLabels) as VariantFamily[]
 function VariantRow({ variants }: { variants: typeof designVariants }) {
   const scroller = useRef<HTMLDivElement>(null)
   const { t, lang } = useI18n()
+  const previewStyleId = useAppStore((s) => s.previewStyleId)
   const labels = labelsFor(lang)
   const scroll = (direction: 1 | -1) => {
     scroller.current?.scrollBy({ left: direction * 320, behavior: 'smooth' })
@@ -57,11 +59,11 @@ function VariantRow({ variants }: { variants: typeof designVariants }) {
             <article
               key={variant.id}
               id={`variant-${variant.id}`}
-              className="flex w-[286px] scroll-mt-28 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift sm:w-[300px]"
+              className="flex w-[286px] scroll-mt-60 lg:scroll-mt-52 xl:scroll-mt-32 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift sm:w-[300px]"
             >
               <div className="relative flex h-[192px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-3">
                 <div className="h-full w-[260px] overflow-hidden rounded-lg border border-line bg-surface">
-                  <VariantPreview id={variant.id} styleId="business" scale={0.9} />
+                  <VariantPreview id={variant.id} styleId={previewStyleId} scale={0.9} />
                 </div>
                 {variant.animated && (
                   <span className="absolute right-2 top-2 rounded bg-accent/90 px-1.5 py-0.5 text-[9px] font-semibold text-white">
@@ -199,32 +201,32 @@ export function VariantsPage() {
 
   return (
     <div className="shell py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          <p className="label-xs">Shape Variants</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">
-            {t('variants.title')}
-          </h1>
-          <p className="mt-3 text-[13.5px] leading-7 text-muted">
-            {t('variants.desc1')}
-            {lang === 'en' ? ' ' : ''}
-            {t('variants.desc2')}
-          </p>
-        </div>
-        <div className="flex flex-col items-end gap-2">
-          <ScopeSwitch value={scope} onChange={(next) => update({ scope: next === 'all' ? undefined : next, variant: undefined })} />
-          <p className="text-[11px] text-faint">
+      <div className="max-w-2xl">
+        <p className="label-xs">Shape Variants</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">
+          {t('variants.title')}
+        </h1>
+        <p className="mt-3 text-[13.5px] leading-7 text-muted">
+          {t('variants.desc1')}
+          {lang === 'en' ? ' ' : ''}
+          {t('variants.desc2')}
+        </p>
+      </div>
+
+      <PreviewToolbar
+        scope={scope}
+        onScopeChange={(next) => update({ scope: next === 'all' ? undefined : next, variant: undefined })}
+        trailing={
+          <p className="hidden text-[11px] text-faint sm:block">
             {t('variants.count', {
               n: grouped.reduce((sum, [, list]) => sum + list.length, 0),
               total: designVariants.length,
               families: families.length,
             })}
           </p>
-        </div>
-      </div>
-
-      <div className="mt-6 flex flex-wrap items-center gap-1.5 border-b border-line pb-5">
-        <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-faint">
+        }
+      >
+        <span className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-faint">
           {t('variants.family')}
         </span>
         <button
@@ -264,7 +266,7 @@ export function VariantsPage() {
         {family !== 'all' && (
           <span className="ml-1 hidden text-[11px] text-faint lg:inline">{labels.familyDesc[family]}</span>
         )}
-      </div>
+      </PreviewToolbar>
 
       {componentFilter && (
         <div className="mt-4 flex items-center gap-2 text-[12px] text-muted">
@@ -278,7 +280,7 @@ export function VariantsPage() {
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[184px_minmax(0,1fr)]">
         {/* 左侧组件竖向导航 */}
         <aside className="hidden lg:block">
-          <div className="sticky top-24">
+          <div className="sticky top-52 xl:top-32">
             <p className="label-xs mb-2">{t('variants.componentNav')}</p>
             <nav className="max-h-[calc(100vh-11rem)] space-y-0.5 overflow-y-auto pr-1 [scrollbar-width:thin]">
               {grouped.map(([componentId, list]) => {
@@ -338,7 +340,7 @@ export function VariantsPage() {
                   key={componentId}
                   id={`variants-${componentId}`}
                   data-variant-section={componentId}
-                  className="scroll-mt-24"
+                  className="scroll-mt-60 lg:scroll-mt-52 xl:scroll-mt-32"
                 >
                   <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
                     <div className="flex items-center gap-2">

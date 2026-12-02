@@ -39,11 +39,14 @@ export const recipeIds = (recipe: RecipeState, kind: RecipeKind) => recipe[keyOf
 interface AppState {
   theme: 'light' | 'dark'
   favorites: string[]
+  /** 全站预览皮肤；与配方里的风格、收藏无关 */
+  previewStyleId: string
   recipe: RecipeState
   /** 迁移旧配方时丢弃的失效条目数，用于配方页提示 */
   droppedRecipeItems: number
   setTheme: (theme: 'light' | 'dark') => void
   toggleTheme: () => void
+  setPreviewStyle: (styleId: string) => void
   toggleFavorite: (id: string) => void
   clearFavorites: () => void
   setRecipePlatform: (platform: PlatformScope) => void
@@ -59,10 +62,12 @@ export const useAppStore = create<AppState>()(
     (set, get) => ({
       theme: 'light',
       favorites: [],
+      previewStyleId: 'business',
       recipe: emptyRecipe,
       droppedRecipeItems: 0,
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
+      setPreviewStyle: (styleId) => set({ previewStyleId: styleMap[styleId] ? styleId : 'business' }),
       toggleFavorite: (id) =>
         set((s) => ({
           favorites: s.favorites.includes(id) ? s.favorites.filter((f) => f !== id) : [id, ...s.favorites],
@@ -97,6 +102,7 @@ export const useAppStore = create<AppState>()(
       partialize: (s) => ({
         theme: s.theme,
         favorites: s.favorites,
+        previewStyleId: s.previewStyleId,
         recipe: s.recipe,
       }),
       // v2 → v3：原先把「可叠加的能力」也算成变体，这里把已迁移的 id 挪到 optionIds

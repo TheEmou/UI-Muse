@@ -4,10 +4,10 @@ import { ChevronDown, Filter, ListFilter, Search, SlidersHorizontal, X } from 'l
 import type { CategoryId, Platform, PlatformScope } from '@/types'
 import { components } from '@/data/components'
 import { categories, categoryMap } from '@/data/categories'
-import { designStyles } from '@/data/styles'
 import { ComponentCard } from '@/components/ui/ComponentCard'
 import { CategoryTree } from '@/components/ui/CategoryTree'
-import { ScopeSwitch } from '@/components/ui/ScopeSwitch'
+import { PreviewToolbar } from '@/components/ui/PreviewToolbar'
+import { useAppStore } from '@/store/useAppStore'
 import { useI18n } from '@/i18n'
 import { labelsFor, pickName } from '@/i18n/labels'
 import { cn, matchesQuery } from '@/lib/utils'
@@ -26,9 +26,9 @@ export function BrowsePage() {
   const sub = params.get('sub') ?? ''
   const platforms = (params.get('platform') ?? '').split(',').filter(Boolean) as Platform[]
   const scope: PlatformScope = platforms.includes('web') ? 'web' : platforms.length ? 'app' : 'all'
-  const selectedStyles = (params.get('style') ?? '').split(',').filter(Boolean)
   const complexity = params.get('complexity') ?? ''
   const sort = params.get('sort') ?? 'default'
+  const previewStyleId = useAppStore((s) => s.previewStyleId)
 
   const complexityOptions = [
     { id: 'basic', label: labels.complexity.basic },
@@ -74,14 +74,14 @@ export function BrowsePage() {
     (category !== 'all' ? 1 : 0) + (sub ? 1 : 0) + (platforms.length ? 1 : 0) + (complexity ? 1 : 0)
 
   // 筛选条件变化时重挂载卡片，让错峰入场重播；加载更多时按 12 个一档排队
-  const listKey = [q, category, sub, platforms.join(','), complexity, sort, selectedStyles.join(',')].join('|')
+  const listKey = [q, category, sub, platforms.join(','), complexity, sort].join('|')
   // 首屏交给路由级淡入，只有筛选变化才重播错峰；之后 key 不变也不会再振
   const firstKey = useRef(listKey)
   const stagger = listKey !== firstKey.current
 
   useEffect(() => {
     setVisible(12)
-  }, [q, category, sub, platforms.join(','), selectedStyles.join(','), complexity, sort])
+  }, [q, category, sub, platforms.join(','), complexity, sort])
 
   const clearAll = () => setParams(new URLSearchParams(), { replace: true })
 
@@ -126,32 +126,64 @@ export function BrowsePage() {
             {t('browse.count', { n: filtered.length })}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="relative">
-            <select
-              value={sort}
-              onChange={(e) => update({ sort: e.target.value === 'default' ? undefined : e.target.value })}
-              className="h-9 appearance-none rounded-xl border border-line bg-surface pl-3 pr-8 text-[12.5px] text-ink outline-none"
-              aria-label={t('browse.sort')}
-            >
-              {sortOptions.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-3 text-faint" />
-          </div>
-          <button onClick={() => setCatOpen((v) => !v)} className="btn-ghost lg:hidden">
-            <SlidersHorizontal size={14} /> {t('browse.categoryNav')}
-          </button>
-        </div>
       </div>
+
+      <PreviewToolbar
+        scope={scope}
+        onScopeChange={(next) =>
+          update({ platform: next === 'all' ? undefined : next === 'web' ? 'web' : 'ios,android' })
+        }
+        trailing={
+          <>
+            <div className="relative">
+              <select
+                value={sort}
+                onChange={(e) => update({ sort: e.target.value === 'default' ? undefined : e.target.value })}
+                className="h-8 appearance-none rounded-lg border border-line bg-surface pl-2.5 pr-7 text-[11.5px] text-ink outline-none"
+                aria-label={t('browse.sort')}
+              >
+                {sortOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={12} className="pointer-events-none absolute right-2 top-2.5 text-faint" />
+            </div>
+            <button onClick={() => setCatOpen((v) => !v)} className="btn-ghost !px-2.5 !py-1.5 !text-[11.5px] lg:hidden">
+              <SlidersHorizontal size={13} /> {t('browse.categoryNav')}
+            </button>
+          </>
+        }
+      >
+        <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-faint">
+          <Filter size={11} /> {t('browse.filterComplexity')}
+        </span>
+        {complexityOptions.map((option) => (
+          <button
+            key={option.id}
+            onClick={() => update({ complexity: complexity === option.id ? undefined : option.id })}
+            className={cn(
+              'rounded-full border px-2.5 py-1 text-[11.5px] transition',
+              complexity === option.id
+                ? 'border-accent bg-accent-soft font-medium text-accent'
+                : 'border-line text-muted hover:text-ink',
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+        {activeFilterCount > 0 && (
+          <button onClick={clearAll} className="flex items-center gap-1 text-[11px] text-muted transition hover:text-accent">
+            <X size={11} /> {t('browse.clearAll')}
+          </button>
+        )}
+      </PreviewToolbar>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
         {/* 左侧分类 */}
         <aside className="hidden lg:block">
-          <div className="sticky top-24 space-y-5">
+          <div className="sticky top-52 xl:top-32 space-y-5">
             <div>
               <p className="label-xs mb-2">{t('browse.categoryNav')}</p>
               <CategoryTree
@@ -184,75 +216,6 @@ export function BrowsePage() {
             </div>
           )}
 
-          {/* 筛选条 */}
-          <div className="space-y-3 rounded-2xl border border-line bg-surface p-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-faint">
-                <Filter size={11} /> {t('browse.filterPlatform')}
-              </span>
-              <ScopeSwitch
-                value={scope}
-                onChange={(next) =>
-                  update({ platform: next === 'all' ? undefined : next === 'web' ? 'web' : 'ios,android' })
-                }
-                size="sm"
-              />
-              <span className="mx-1 hidden h-4 w-px bg-line sm:block" />
-              <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-faint">
-                {t('browse.filterComplexity')}
-              </span>
-              {complexityOptions.map((option) => (
-                <button
-                  key={option.id}
-                  onClick={() => update({ complexity: complexity === option.id ? undefined : option.id })}
-                  className={cn(
-                    'rounded-full border px-2.5 py-1 text-[11.5px] transition',
-                    complexity === option.id
-                      ? 'border-accent bg-accent-soft font-medium text-accent'
-                      : 'border-line text-muted hover:text-ink',
-                  )}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-faint">
-                {t('browse.previewStyle')}
-              </span>
-              <span className="text-[10.5px] text-faint">{t('browse.previewStyleHint')}</span>
-              {designStyles.map((style) => (
-                <button
-                  key={style.id}
-                  onClick={() => update({ style: selectedStyles[0] === style.id ? undefined : style.id })}
-                  aria-pressed={selectedStyles[0] === style.id}
-                  className={cn(
-                    'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] transition',
-                    selectedStyles.includes(style.id)
-                      ? 'border-accent bg-accent-soft font-medium text-accent'
-                      : 'border-line text-muted hover:text-ink',
-                  )}
-                >
-                  <span
-                    className="h-2 w-2 rounded-full border border-black/10"
-                    style={{ background: style.colorPalette.primary }}
-                  />
-                  {pickName(lang, style)}
-                </button>
-              ))}
-            </div>
-
-            {activeFilterCount > 0 && (
-              <div className="flex items-center justify-between border-t border-line pt-3 text-[11.5px]">
-                <span className="text-faint">{t('browse.activeFilters', { n: activeFilterCount })}</span>
-                <button onClick={clearAll} className="flex items-center gap-1 text-muted hover:text-accent">
-                  <X size={11} /> {t('browse.clearAll')}
-                </button>
-              </div>
-            )}
-          </div>
-
           {q && (
             <div className="mt-4 flex items-center gap-2 text-[12px] text-muted">
               <ListFilter size={12} /> {t('browse.searchChip', { q })}
@@ -281,12 +244,11 @@ export function BrowsePage() {
             <>
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {filtered.slice(0, visible).map((component, index) => {
-                  const stylePool = selectedStyles.length ? selectedStyles : designStyles.map((s) => s.id)
                   return (
                     <ComponentCard
                       key={`${listKey}-${component.id}`}
                       component={component}
-                      styleId={stylePool[index % stylePool.length]}
+                      styleId={previewStyleId}
                       className={stagger ? 'animate-card-in' : undefined}
                       styleOverride={stagger ? { animationDelay: `${(index % 12) * 26}ms` } : undefined}
                     />

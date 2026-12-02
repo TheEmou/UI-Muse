@@ -5,7 +5,8 @@ import type { CategoryId, PlatformScope } from '@/types'
 import { categories, categoryMap } from '@/data/categories'
 import { componentStates } from '@/data/states'
 import { StatePreview } from '@/components/preview'
-import { ScopeSwitch } from '@/components/ui/ScopeSwitch'
+import { PreviewToolbar } from '@/components/ui/PreviewToolbar'
+import { useAppStore } from '@/store/useAppStore'
 import { useI18n } from '@/i18n'
 import { labelsFor } from '@/i18n/labels'
 import { cn } from '@/lib/utils'
@@ -21,6 +22,7 @@ export function StatesPage() {
   const targetState = params.get('state') ?? ''
   const { t, lang } = useI18n()
   const labels = labelsFor(lang)
+  const previewStyleId = useAppStore((s) => s.previewStyleId)
 
   const scopeNote =
     scope === 'web' ? t('states.noteWeb') : scope === 'app' ? t('states.noteApp') : t('states.noteAll')
@@ -48,31 +50,23 @@ export function StatesPage() {
 
   return (
     <div className="shell py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          <p className="label-xs">Component States</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">
-            {t('states.title')}
-          </h1>
-          <p className="mt-3 text-[13.5px] leading-7 text-muted">
-            {t('states.desc1')}
-            {lang === 'en' ? ' ' : ''}
-            {t('states.desc2')}
-          </p>
-        </div>
-        <ScopeSwitch value={scope} onChange={(next) => update({ scope: next === 'all' ? undefined : next, state: undefined })} />
+      <div className="max-w-2xl">
+        <p className="label-xs">Component States</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">
+          {t('states.title')}
+        </h1>
+        <p className="mt-3 text-[13.5px] leading-7 text-muted">
+          {t('states.desc1')}
+          {lang === 'en' ? ' ' : ''}
+          {t('states.desc2')}
+        </p>
       </div>
 
-      <div className="mt-6 flex items-start gap-3 rounded-xl border border-line bg-surface p-4">
-        <ShieldCheck size={17} className="mt-0.5 shrink-0 text-accent" />
-        <div>
-          <p className="text-[12px] font-semibold text-ink">{checkTitle}</p>
-          <p className="mt-1 text-[11.5px] leading-5 text-muted">{scopeNote}</p>
-        </div>
-      </div>
-
-      <div className="mt-6 flex flex-wrap items-center gap-1.5 border-b border-line pb-5">
-        <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-faint">
+      <PreviewToolbar
+        scope={scope}
+        onScopeChange={(next) => update({ scope: next === 'all' ? undefined : next, state: undefined })}
+      >
+        <span className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-faint">
           {t('states.appliesTo')}
         </span>
         <button
@@ -98,6 +92,14 @@ export function StatesPage() {
             {labels.category[item.id]}
           </button>
         ))}
+      </PreviewToolbar>
+
+      <div className="mt-6 flex items-start gap-3 rounded-xl border border-line bg-surface p-4">
+        <ShieldCheck size={17} className="mt-0.5 shrink-0 text-accent" />
+        <div>
+          <p className="text-[12px] font-semibold text-ink">{checkTitle}</p>
+          <p className="mt-1 text-[11.5px] leading-5 text-muted">{scopeNote}</p>
+        </div>
       </div>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
@@ -105,10 +107,10 @@ export function StatesPage() {
           <article
             key={item.id}
             id={`state-${item.id}`}
-            className="flex scroll-mt-28 flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift"
+            className="flex scroll-mt-60 lg:scroll-mt-52 xl:scroll-mt-32 flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift"
           >
             <div className="relative flex h-[190px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-4">
-              <StatePreview id={item.id} styleId="business" scale={0.86} />
+              <StatePreview id={item.id} styleId={previewStyleId} scale={0.86} />
               <span className="absolute left-2.5 top-2.5 rounded-md bg-canvas/75 px-1.5 py-0.5 font-mono text-[9.5px] text-ink/60 backdrop-blur-sm">
                 {item.id}
               </span>

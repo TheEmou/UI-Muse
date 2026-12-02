@@ -4,7 +4,7 @@ import { ArrowRight, BookOpenCheck } from 'lucide-react'
 import type { Guideline, GuidelineCategory, PlatformScope } from '@/types'
 import { guidelines } from '@/data/guidelines'
 import { componentMap } from '@/data/components'
-import { ScopeSwitch } from '@/components/ui/ScopeSwitch'
+import { PreviewToolbar } from '@/components/ui/PreviewToolbar'
 import { useI18n } from '@/i18n'
 import { labelsFor } from '@/i18n/labels'
 import { cn } from '@/lib/utils'
@@ -58,21 +58,27 @@ export function GuidelinesPage() {
 
   return (
     <div className="shell py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          <p className="label-xs">Guidelines</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">{t('guidelines.title')}</h1>
-          <p className="mt-3 text-[13.5px] leading-7 text-muted">
-            {t('guidelines.desc1')}
-            {lang === 'en' ? ' ' : ''}
-            {t('guidelines.desc2')}
-          </p>
-        </div>
-        <ScopeSwitch value={scope} onChange={(next) => update({ scope: next === 'all' ? undefined : next, guide: undefined })} />
+      <div className="max-w-2xl">
+        <p className="label-xs">Guidelines</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">{t('guidelines.title')}</h1>
+        <p className="mt-3 text-[13.5px] leading-7 text-muted">
+          {t('guidelines.desc1')}
+          {lang === 'en' ? ' ' : ''}
+          {t('guidelines.desc2')}
+        </p>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-1.5 border-b border-line pb-5">
-        <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-faint">{t('guidelines.category')}</span>
+      <PreviewToolbar
+        scope={scope}
+        onScopeChange={(next) => update({ scope: next === 'all' ? undefined : next, guide: undefined })}
+        showStyle={false}
+        trailing={
+          <span className="hidden text-[11px] text-faint md:inline">{t('guidelines.count', { n: filtered.length })}</span>
+        }
+      >
+        <span className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-faint">
+          {t('guidelines.category')}
+        </span>
         <button
           onClick={() => update({ category: undefined, guide: undefined })}
           aria-pressed={category === 'all'}
@@ -95,19 +101,19 @@ export function GuidelinesPage() {
                 category === id ? 'border-accent bg-accent-soft font-medium text-accent' : 'border-line text-muted hover:text-ink',
               )}
             >
-              {labels.guidelineCategory[id]}<span className="ml-1 text-[10px] opacity-60">{count}</span>
+              {labels.guidelineCategory[id]}
+              <span className="ml-1 text-[10px] opacity-60">{count}</span>
             </button>
           )
         })}
-        <span className="ml-auto hidden text-[11px] text-faint md:inline">{t('guidelines.count', { n: filtered.length })}</span>
-      </div>
+      </PreviewToolbar>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         {filtered.map((item) => (
           <article
             key={item.id}
             id={`guide-${item.id}`}
-            className="flex scroll-mt-28 flex-col rounded-2xl border border-line bg-surface p-5 transition hover:border-accent/40 hover:shadow-lift"
+            className="flex scroll-mt-60 lg:scroll-mt-52 xl:scroll-mt-32 flex-col rounded-2xl border border-line bg-surface p-5 transition hover:border-accent/40 hover:shadow-lift"
           >
             <div className="flex items-start justify-between gap-3">
               <div>

@@ -25,7 +25,9 @@ import { SHOW_FAVORITES } from '@/lib/uiFlags'
 export function ComponentDetailPage() {
   const { id = '' } = useParams()
   const component = getComponent(id)
-  const [activeStyle, setActiveStyle] = useState(designStyles[0].id)
+  const previewStyleId = useAppStore((s) => s.previewStyleId)
+  const setPreviewStyle = useAppStore((s) => s.setPreviewStyle)
+  const [activeStyle, setActiveStyle] = useState(previewStyleId)
   const [previewMode, setPreviewMode] = useState<'style' | 'variant'>('style')
   const [activeVariantId, setActiveVariantId] = useState('')
   const [copied, setCopied] = useState(false)
@@ -36,11 +38,11 @@ export function ComponentDetailPage() {
 
   useEffect(() => {
     if (component) {
-      setActiveStyle(designStyles[0].id)
+      setActiveStyle(previewStyleId)
       setPreviewMode('style')
       setActiveVariantId('')
     }
-  }, [component])
+  }, [component, previewStyleId])
 
   const namingRows = useMemo(() => (component ? namingOf(component) : []), [component])
 
@@ -205,7 +207,10 @@ export function ComponentDetailPage() {
                 {designStyles.map((item) => (
                   <button
                     key={item.id}
-                    onClick={() => setActiveStyle(item.id)}
+                    onClick={() => {
+                      setActiveStyle(item.id)
+                      setPreviewStyle(item.id)
+                    }}
                     className={cn(
                       'group relative h-[104px] w-[136px] shrink-0 overflow-hidden rounded-xl border transition',
                       activeStyle === item.id
@@ -553,11 +558,11 @@ export function ComponentDetailPage() {
             </Link>
           </div>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {related.map((item, index) => (
+            {related.map((item) => (
               <ComponentCard
                 key={item.id}
                 component={item}
-                styleId={designStyles[(index + 2) % designStyles.length].id}
+                styleId={previewStyleId}
                 variant="compact"
               />
             ))}

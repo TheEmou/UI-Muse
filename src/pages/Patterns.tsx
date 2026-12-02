@@ -6,7 +6,7 @@ import { pagePatterns } from '@/data/patterns'
 import { componentStates } from '@/data/states'
 import { componentMap } from '@/data/components'
 import { PatternPreview } from '@/components/preview'
-import { ScopeSwitch } from '@/components/ui/ScopeSwitch'
+import { PreviewToolbar } from '@/components/ui/PreviewToolbar'
 import { useAppStore } from '@/store/useAppStore'
 import { useI18n } from '@/i18n'
 import { labelsFor } from '@/i18n/labels'
@@ -84,6 +84,7 @@ export function PatternsPage() {
   const targetPattern = params.get('pattern') ?? ''
   const { t, lang } = useI18n()
   const labels = labelsFor(lang)
+  const previewStyleId = useAppStore((s) => s.previewStyleId)
 
   const update = (patch: Record<string, string | undefined>) => {
     const next = new URLSearchParams(params)
@@ -106,34 +107,37 @@ export function PatternsPage() {
 
   return (
     <div className="shell py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          <p className="label-xs">Page Patterns</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">{t('patterns.title')}</h1>
-          <p className="mt-3 text-[13.5px] leading-7 text-muted">
-            {t('patterns.desc1')}
-            {lang === 'en' ? ' ' : ''}
-            {t('patterns.desc2')}
-          </p>
-        </div>
-        <ScopeSwitch value={scope} onChange={(next) => update({ scope: next === 'all' ? undefined : next, pattern: undefined })} />
+      <div className="max-w-2xl">
+        <p className="label-xs">Page Patterns</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-[32px]">{t('patterns.title')}</h1>
+        <p className="mt-3 text-[13.5px] leading-7 text-muted">
+          {t('patterns.desc1')}
+          {lang === 'en' ? ' ' : ''}
+          {t('patterns.desc2')}
+        </p>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-3.5 text-[11.5px] text-muted">
-        <Layers size={14} className="text-accent" />
-        {t('patterns.showing', { n: filtered.length, total: pagePatterns.length })}
-        <span className="ml-auto hidden text-faint sm:inline">{t('patterns.flow')}</span>
-      </div>
+      <PreviewToolbar
+        scope={scope}
+        onScopeChange={(next) => update({ scope: next === 'all' ? undefined : next, pattern: undefined })}
+        trailing={
+          <span className="hidden items-center gap-1.5 text-[11px] text-muted sm:flex">
+            <Layers size={13} className="text-accent" />
+            {t('patterns.showing', { n: filtered.length, total: pagePatterns.length })}
+            <span className="hidden text-faint lg:inline">· {t('patterns.flow')}</span>
+          </span>
+        }
+      />
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         {filtered.map((item) => (
           <article
             key={item.id}
             id={`pattern-${item.id}`}
-            className="flex scroll-mt-28 flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift"
+            className="flex scroll-mt-60 lg:scroll-mt-52 xl:scroll-mt-32 flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift"
           >
             <div className="relative flex h-[210px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-4">
-              <PatternPreview id={item.id} styleId="business" scale={0.9} />
+              <PatternPreview id={item.id} styleId={previewStyleId} scale={0.9} />
               <span className="absolute left-2.5 top-2.5 rounded-md bg-canvas/75 px-1.5 py-0.5 font-mono text-[9.5px] text-ink/60 backdrop-blur-sm">
                 {item.id}
               </span>
