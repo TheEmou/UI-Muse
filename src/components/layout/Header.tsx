@@ -44,7 +44,7 @@ function LangSwitch() {
       onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}
       aria-label={t('lang.switchTo')}
       title={t('lang.switchTo')}
-      className="flex h-9 items-center gap-1 rounded-xl border border-line bg-elevated px-2 text-[11px] font-medium text-muted transition hover:text-ink"
+      className="flex h-9 shrink-0 items-center gap-1 rounded-xl border border-line bg-elevated px-2 text-[11px] font-medium text-muted transition hover:text-ink"
     >
       <Languages size={13} />
       <span className={cn('rounded px-1 py-0.5 transition', lang === 'zh' && 'bg-accent-soft text-accent')}>中</span>
@@ -58,10 +58,11 @@ export function Header() {
   const recipe = useAppStore((s) => s.recipe)
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
+  const { t, lang } = useI18n()
   const navRef = useRef<HTMLElement>(null)
   const [pill, setPill] = useState({ left: 0, width: 0, ready: false })
 
-  // 顶部导航的选中块跟着当前路由滑动过去
+  // 顶部导航的选中块跟着当前路由和文案宽度滑动；语言切换后也要重新量一次
   useLayoutEffect(() => {
     const measure = () => {
       const el = navRef.current?.querySelector<HTMLElement>('a[aria-current="page"]')
@@ -73,10 +74,20 @@ export function Header() {
     }
     measure()
     window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [location.pathname])
+    const observer =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => measure())
+    if (navRef.current) observer?.observe(navRef.current)
+    let alive = true
+    document.fonts?.ready.then(() => {
+      if (alive) measure()
+    })
+    return () => {
+      alive = false
+      observer?.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [location.pathname, lang])
   const count = recipeCount(recipe)
-  const { t } = useI18n()
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-xl">
@@ -87,11 +98,11 @@ export function Header() {
           </span>
           <span className="leading-none">
             <span className="block text-[15px] font-semibold tracking-tight text-ink">UI Muse</span>
-            <span className="mt-0.5 block text-[10px] tracking-wide text-faint">{t('brand.tagline')}</span>
+            <span className="mt-0.5 hidden text-[10px] tracking-wide text-faint min-[1440px]:block">{t('brand.tagline')}</span>
           </span>
         </Link>
 
-        <nav ref={navRef} className="relative ml-2 hidden items-center gap-0.5 xl:flex">
+        <nav ref={navRef} className="relative ml-1.5 hidden items-center gap-0 xl:flex">
           <span
             aria-hidden
             className={cn(
@@ -118,14 +129,14 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
-          <Link to="/wizard" className="hidden items-center gap-1.5 rounded-xl bg-accent px-3 py-2 text-[12px] font-semibold text-white transition hover:opacity-90 xl:inline-flex">
+        <div className="ml-auto flex items-center gap-1.5">
+          <Link to="/wizard" className="hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-accent px-2 py-2 text-[12px] font-semibold text-white transition hover:opacity-90 xl:inline-flex">
             <Wand2 size={13} /> {t('action.wizard')}
           </Link>
-          <SearchBox className="hidden w-[200px] xl:block" />
+          <SearchBox className="hidden w-[180px] xl:block min-[1440px]:w-[200px]" />
           <Link
             to="/recipe"
-            className="relative flex h-9 items-center gap-1.5 rounded-xl border border-line bg-elevated px-2.5 text-[11.5px] font-medium text-muted transition hover:text-accent"
+            className="relative flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-elevated px-2.5 text-[11.5px] font-medium text-muted transition hover:text-accent"
             title={t('action.recipeTitle')}
           >
             <Layers size={14} className={count ? 'text-accent' : undefined} />
@@ -139,7 +150,7 @@ export function Header() {
           {SHOW_FAVORITES && (
             <Link
               to="/favorites"
-              className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-elevated text-muted transition hover:text-ink"
+              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-elevated text-muted transition hover:text-ink"
               aria-label={t('action.favorites')}
               title={t('action.favorites')}
             >

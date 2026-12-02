@@ -23,7 +23,7 @@ export function ThemeToggle() {
       onClick={swap}
       aria-label={label}
       title={label}
-      className="flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-elevated text-muted transition hover:text-ink"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-elevated text-muted transition hover:text-ink"
     >
       <span key={theme} className="flex animate-icon-in items-center justify-center">
         {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
