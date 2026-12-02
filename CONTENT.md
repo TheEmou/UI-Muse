@@ -1,7 +1,7 @@
 # UI Muse 内容目录
 
 > 更新日期：2026-12-02
-> 数据基线：79 个组件、48 个变体、33 个可选项、21 个交互、15 种风格、42 组配色、9 种状态、9 个页面范式、15 条指南。
+> 数据基线：85 个组件、55 个变体、42 个可选项、21 个交互、17 种风格、46 组配色、9 种状态、9 个页面范式、15 条指南。
 
 本文档用于快速了解当前已收录内容。完整字段、预览与复制能力以站点页面为准；内容扩展流程见 [HANDOFF.md](./HANDOFF.md)。
 
@@ -9,12 +9,12 @@
 
 | 维度 | 数量 |
 | --- | ---: |
-| 组件 | 79 |
-| 形态变体 | 48 |
-| 可选项 | 33 |
+| 组件 | 85 |
+| 形态变体 | 55 |
+| 可选项 | 42 |
 | 交互模式 | 21 |
-| 设计风格 | 15 |
-| 风格配色组 | 42 |
+| 设计风格 | 17 |
+| 风格配色组 | 46 |
 | 组件状态 | 9 |
 | 页面范式 | 9 |
 | 避坑指南 | 15 |
@@ -48,7 +48,7 @@
 | `Card` / `card` | 卡片 | Web / iOS / Android | 复合组件 | Panel、Tile、卡片容器、Surface | 商品卡片；统计卡片；内容预览 |
 | `Collapse` / `collapse` | 折叠面板 | Web / iOS / Android | 复合组件 | Accordion、折叠容器、Expandable Panel、手风琴 | FAQ 问答；表单分区；详情分组 |
 
-### form · 表单组件（16）
+### form · 表单组件（19）
 
 采集与校验用户输入，是业务落地的主战场。
 
@@ -70,8 +70,11 @@
 | `Combobox` / `combobox` | 组合框 | Web | 复合组件 | Autocomplete、可搜索选择器、Editable Select、自动补全 | 搜索表单字段；标签快速选择；城市自动补全 |
 | `TreeSelect` / `treeselect` | 树选择器 | Web | 复合组件 | Tree Select、层级选择、树形下拉、Hierarchy Picker | 部门选择；资源目录选择；多级权限配置 |
 | `Cascader` / `cascader` | 级联选择器 | Web / iOS / Android | 复合组件 | Cascade Select、联动选择、多级联动、Nested Picker | 省市区选择；商品分类；组织与项目路径 |
+| `Field` / `field` | 表单字段 | Web / iOS / Android | 基础组件 | FormField、Form Item、字段容器、Label Wrapper | 登录与注册表单；设置项字段组；带校验提示的业务表单 |
+| `Textarea` / `textarea` | 多行文本框 | Web / iOS / Android | 基础组件 | Text Area、多行输入、长文本输入、Multiline Input | 订单备注；内容描述；意见反馈 |
+| `AutoComplete` / `autocomplete` | 自动补全 | Web / iOS / Android | 复合组件 | Typeahead、Suggest、输入建议、自动完成 | 城市与地址补全；标签快速录入；命令与搜索建议 |
 
-### data · 数据展示（14）
+### data · 数据展示（16）
 
 把结构化数据翻译成可读的视觉结构。
 
@@ -91,8 +94,10 @@
 | `Timeline` / `timeline` | 时间轴 | Web | 复合组件 | Activity Feed、动态流、时间线 | 审批记录；物流跟踪；版本日志 |
 | `Tree` / `tree` | 树形控件 | Web / iOS / Android | 复合组件 | Tree View、层级列表、目录树、Hierarchical List | 文件目录；组织架构；权限与资源浏览 |
 | `Carousel` / `carousel` | 轮播图 | Web / iOS / Android | 复合组件 | Slideshow、轮播容器、Slide、Banner Carousel | 首页活动横幅；作品与商品展示；功能推荐 |
+| `Transfer` / `transfer` | 穿梭框 | Web | 复合组件 | Shuttle、Transfer List、穿梭选择、双栏选择 | 角色权限分配；项目成员添加；字段映射配置 |
+| `ImageViewer` / `imageviewer` | 图片查看器 | Web / iOS / Android | 复合组件 | Lightbox、Image Preview、大图预览、图片灯箱 | 商品图放大；相册与作品浏览；凭证与票据查看 |
 
-### navigation · 导航组件（8）
+### navigation · 导航组件（9）
 
 告诉用户「我在哪」「能去哪」。
 
@@ -106,6 +111,7 @@
 | `Dropdown` / `dropdown` | 下拉菜单 | Web / iOS / Android | 复合组件 | Menu Overlay、下拉框、Context Menu、Action Menu | 行内更多操作；头像菜单；右键菜单 |
 | `Anchor` / `anchor` | 锚点 | Web | 复合组件 | AnchorLink、TOC、目录导航、Scrollspy | 长文目录；设置页章节；API 文档 |
 | `CommandPalette` / `commandpalette` | 命令面板 | Web | 复合组件 | Command Menu、快捷命令、全局搜索面板、Spotlight | 全局快速跳转；执行快捷命令；搜索组件与文档 |
+| `Toolbar` / `toolbar` | 工具栏 | Web / iOS / Android | 复合组件 | Action Bar、操作栏、Top App Bar、Command Bar | 列表页批量操作；编辑器顶部动作；详情页返回与分享 |
 
 ### feedback · 反馈组件（13）
 
@@ -177,6 +183,8 @@
 | Playful Pop / `playful` | 产品调性 | 高饱和色块、硬阴影与轻快反馈 | `#6c4cff` | Web / iOS / Android | WCAG AA | 表现力 | 游戏化学习；社交与娱乐；年轻消费品牌 | 严肃金融、医疗决策、需要长时间安静阅读的界面。 |
 | Neutral Dark / `dark-neutral` | 产品调性 | 克制的暗色层级，让内容自己发光 | `#e4e4e7` | Web / iOS / Android | WCAG AA | 极简 | 开发者工具；文档与代码编辑器；媒体与监控工作台 | 需要高饱和品牌色的活动页、以浅色作为唯一选中提示的界面。 |
 | High Contrast / `high-contrast` | 产品调性 | 明确边界与高对比，不让任何状态靠猜 | `#000000` | Web / iOS / Android | WCAG AA | 极简 | 公共服务与政务；无障碍优先产品；老年及工业操作界面 | 低对比灰阶、装饰性渐变、仅靠颜色区分的状态。 |
+| M3 Expressive / `m3-expressive` | 设计体系 | 动态色、强调字阶与大胆形状，让界面有情绪 | `#6750a4` | Web / iOS / Android | WCAG AA | 表现力 | Android 与 Material 产品；需要表达活力的工具首页；内容与社交类 App | 极度克制的高密度后台、不能接受弹性动效的工业控制界面。 |
+| Editorial Serif / `editorial` | 视觉美学 | 暖纸底、衬线大标题与克制的编辑秩序 | `#1f3a5f` | Web | WCAG AA | 极简 | 杂志与专题报道；文化机构与出版品牌；长文阅读与品牌叙事 | 高密度数据后台、需要强动效与高饱和品牌色的活动页。 |
 
 > 每个风格另带 2–4 组配色（`src/data/stylePalettes.ts`），只替换强调色，圆角 / 描边 / 投影 / 字阶不变。向导第 3 步单选一种风格后，在卡片内底部选配色组。
 
@@ -197,12 +205,14 @@
 | `playful` | 蜜橘 `#ff7a1a` · 樱桃 `#ff4d6d` · 电青 `#00a8c0` |
 | `dark-neutral` | 冷蓝 `#93c5fd` · 暖橙 `#fdba74` · 薄荷 `#86efac` |
 | `high-contrast` | 黑蓝 · 黑品红 · 黑绿（主色同为 `#000000`，差异在浅底与按钮色） |
+| `m3-expressive` | 珊瑚 `#984061` · 青碧 `#00696d` |
+| `editorial` | 酒红 `#7f1d1d` · 松绿 `#2f5d50` |
 
 ## 三、形态变体
 
 > 变体是互斥的整体形态，同一时刻只能选一种；能与任意变体叠加的能力开关归下一节「可选项」。
 
-### shape · 形态与位置（13）
+### shape · 形态与位置（14）
 
 > Shape & placement
 
@@ -221,8 +231,9 @@
 | 分裂按钮 / `button-split` | `button` | Split Button | 主操作与「更多方式」并排，中间用分割线隔开，兼顾效率与扩展。 | Web | — |
 | 头像上传 / `upload-avatar` | `upload` | Avatar Upload | 圆形预览 + 相机角标，上传后可就地裁剪，是资料页最常见的形态。 | Web / iOS / Android | — |
 | 胶囊步进器 / `stepper-pill` | `stepper` | Pill Stepper | 整体做成一个胶囊，加减在两端、数值居中，比方框更轻、更适合卡片内。 | iOS / Android / Web | — |
+| 侧边导航轨 / `tabbar-rail` | `bottomtabbar` | Navigation Rail | 平板和桌面上把底栏折成左侧窄轨，图标与选中指示纵向排列，窄屏再回到底部横条。 | Web / iOS | — |
 
-### container · 承载方式（17）
+### container · 承载方式（19）
 
 > Container
 
@@ -245,8 +256,10 @@
 | 竖向步骤 / `steps-vertical` | `steps` | Vertical Steps | 步骤纵向排列，每一步下方能承载说明与时间，适合审批与物流。 | Web / iOS / Android | — |
 | 全屏搜索页 / `searchbar-expanded` | `searchbar` | Expanded Search | 点击搜索框后整屏进入搜索态，承载历史、热搜与实时建议。 | iOS / Android | — |
 | 侧滑推开页面 / `drawer-push` | `drawer` | Push Drawer | 抽屉从侧边推开主内容而非覆盖，保留原页面层级和空间连续感。 | Web / iOS / Android | — |
+| Bento 便当格 / `card-bento` | `card` | Bento Grid | 用 2×2、3×2 等不等宽格网拼合多张卡片，重点卡占两格，形成有节奏的仪表盘首页。 | Web / iOS / Android | — |
+| 底部选择面板 / `select-sheet` | `select` | Sheet Picker | 移动端点击选择器后从底部升起面板，选项多时仍可搜索，选中后即时回填。 | iOS / Android | — |
 
-### density · 信息密度（10）
+### density · 信息密度（11）
 
 > Density
 
@@ -262,6 +275,7 @@
 | 图文标签 / `tabs-icon` | `tabs` | Icon Tabs | 图标在上、文字在下，用图形加速识别，适合 3–5 个并列视图。 | iOS / Android / Web | — |
 | 加载更多按钮 / `pagination-load-more` | `pagination` | Load More | 列表底部放一个显式按钮，把「要不要继续看」的决定权交回用户。 | Web / iOS / Android | — |
 | 内容结构占位 / `skeleton-content-match` | `skeleton` | Content-matched Skeleton | 占位块精确复刻真实内容的头像、图文比例与按钮位置，加载完成时几乎不产生布局跳动。 | Web / iOS / Android | — |
+| 指标卡 / `card-stat` | `card` | Stat Card | 大数字占据视觉中心，上方放指标名、下方放同比与辅助说明，让一张卡只回答一个问题。 | Web / iOS / Android | — |
 
 ### motion · 动态行为（5）
 
@@ -275,7 +289,7 @@
 | 放射式展开 / `fab-radial` | `fab` | Radial Actions | 点击主按钮后，快捷操作沿弧线展开，收起时只占一个圆点。 | iOS / Android | — |
 | 滑块指示 / `segmented-indicator` | `segmented` | Sliding Indicator | 用一块会滑动的底板表示选中，切换有方向感，比逐个变色更连贯。 | iOS / Android / Web | — |
 
-### context · 使用语境（3）
+### context · 使用语境（6）
 
 > Context
 
@@ -284,6 +298,9 @@
 | 右键语境菜单 / `dropdown-context` | `dropdown` | Context Menu | 在鼠标位置弹出的操作菜单，把「对这个对象能做什么」放在指针旁。 | Web | — |
 | 确认对话框 / `modal-confirm` | `modal` | Confirm Dialog | 窄弹窗 + 图标 + 两枚按钮，用于删除这类不可逆操作的最后一道确认。 | Web / iOS / Android | — |
 | 空态恢复操作 / `empty-recovery-action` | `empty` | Recovery Empty State | 在空内容中说明原因，并给出清除筛选、重新加载或创建内容等明确恢复动作。 | Web / iOS / Android | — |
+| 行内编辑 / `table-inline-edit` | `table` | Inline Edit | 点击单元格就地进入编辑，Enter 保存、Esc 取消，不打开弹窗也不离开当前列表。 | Web | — |
+| 消息带操作 / `message-action` | `message` | Action Toast | 在轻提示右侧放一个明确动作，例如“撤销”“重试”“查看”，把一次性提示变成可补救的反馈。 | Web / iOS / Android | — |
+| 设置列表 / `list-settings` | `list` | Settings List | 按语义分组，每行左侧标题、右侧当前值或开关，用箭头表达可进入下一级。 | Web / iOS / Android | — |
 
 ## 四、可选项
 
@@ -346,6 +363,30 @@
 | 同类归组 / `notification-grouped` | `notification` | Grouped Notifications | 同一来源的连续通知合并成一条摘要，展开后才看逐条内容。 | Web / iOS / Android | — |
 | 角标 / `tabs-badge` | `tabs` | Tab Badge | 标签右上角显示未读红点或数字，超过 99 显示 99+。 | Web / iOS / Android | — |
 | 角标 / `tabbar-badge` | `bottomtabbar` | Tab Bar Badge | 底栏图标右上角显示未读，最多 99+。 | Web / iOS / Android | — |
+
+### state · 状态完整性（3）
+
+| 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
+| --- | --- | --- | --- | --- | --- |
+| 加载中 / `button-loading` | `button` | Loading | 提交后立即进入加载态，保留原按钮宽度与位置，防止重复点击并播报忙碌状态。 | Web / iOS / Android | — |
+| 错误态 / `input-error` | `input` | Error State | 校验失败时输入框转为错误边界，并在下方给出可执行的修正提示。 | Web / iOS / Android | — |
+| 空状态 / `table-empty` | `table` | Empty State | 没有数据时保留表头与列宽，用一句原因和一个恢复动作替代空白区域。 | Web | — |
+
+### size · 尺寸与密度（3）
+
+| 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
+| --- | --- | --- | --- | --- | --- |
+| 紧凑尺寸 / `button-compact` | `button` | Compact Size | 高度压到 28–32px、水平内边距收窄，适合工具栏、表格行与筛选条。 | Web / iOS / Android | — |
+| 紧凑输入 / `input-compact` | `input` | Compact Input | 输入框高度压到 30–32px，用于筛选条和字段较多的编辑页。 | Web / iOS / Android | — |
+| 紧凑卡片 / `card-compact` | `card` | Compact Card | 缩小内边距与标题字号，保留卡片边界与信息层级。 | Web / iOS / Android | — |
+
+### accessibility · 可访问性（3）
+
+| 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
+| --- | --- | --- | --- | --- | --- |
+| 键盘焦点环 / `button-focus-ring` | `button` | Focus Ring | 只在键盘导航时显示 2px 焦点环与 2px 偏移。 | Web | — |
+| 键盘标签导航 / `tabs-focus-ring` | `tabs` | Keyboard Tabs | 标签组使用 roving tabindex，左右方向键切换，Home/End 跳到首尾。 | Web | — |
+| 触控热区 / `icon-touch-target` | `icon` | Touch Target | 图标视觉尺寸保持 16–20px，但可点击热区扩到至少 44×44px。 | Web / iOS / Android | — |
 
 ## 五、交互模式
 

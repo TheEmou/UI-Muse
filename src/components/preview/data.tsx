@@ -1,21 +1,29 @@
 import {
+  ArrowLeft,
+  ArrowRight,
   Bell,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Command,
+  Download,
   FileText,
   Folder,
   FolderOpen,
   Image as ImageIcon,
   LayoutDashboard,
+  Maximize2,
+  MoreHorizontal,
   Search,
   Settings,
   TrendingUp,
   User,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react'
 import { designStyles } from '@/data/styles'
+import { m } from '@/i18n/mockCopy'
 
 /** 数据展示 + 导航类组件的示意预览 */
 export const dataPreviews: Record<string, () => JSX.Element> = {
@@ -25,14 +33,14 @@ export const dataPreviews: Record<string, () => JSX.Element> = {
         className="flex items-center px-2 py-1.5 text-[9px] font-semibold"
         style={{ background: 'var(--pv-surface-2)' }}
       >
-        <span className="flex-1">组件</span>
-        <span className="w-12">分类</span>
-        <span className="w-10 text-right">状态</span>
+        <span className="flex-1">{m('组件', 'Component')}</span>
+        <span className="w-12">{m('分类', 'Category')}</span>
+        <span className="w-10 text-right">{m('状态', 'Status')}</span>
       </div>
       {[
-        { name: 'Button', cat: '通用', tag: '稳定' },
-        { name: 'Table', cat: '数据', tag: '新增' },
-        { name: 'Modal', cat: '反馈', tag: '稳定' },
+        { name: 'Button', cat: m('通用', 'General'), tag: m('稳定', 'Stable') },
+        { name: 'Table', cat: m('数据', 'Data'), tag: m('新增', 'New') },
+        { name: 'Modal', cat: m('反馈', 'Feedback'), tag: m('稳定', 'Stable') },
       ].map((row, i) => (
         <div
           key={row.name}
@@ -699,6 +707,122 @@ export const dataPreviews: Record<string, () => JSX.Element> = {
         <span>↑ ↓ 导航</span>
         <span>↵ 打开</span>
         <span>⌘ K 唤起</span>
+      </div>
+    </div>
+  ),
+
+  toolbar: () => (
+    <div className="w-[234px] overflow-hidden" style={{ background: 'var(--pv-surface)', border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius)' }}>
+      <div className="flex items-center gap-1.5 px-2 py-1.5" style={{ borderBottom: '1px solid var(--pv-line)' }}>
+        <ChevronLeft size={13} style={{ color: 'var(--pv-fg)' }} />
+        <span className="flex-1 truncate text-[9.5px] font-semibold">{m('组件库 · 已选 3 项', 'Library · 3 selected')}</span>
+        <Search size={11} style={{ color: 'var(--pv-muted)' }} />
+        <MoreHorizontal size={12} style={{ color: 'var(--pv-muted)' }} />
+      </div>
+      <div className="flex items-center gap-1 px-2 py-1.5">
+        <span className="pv-btn" style={{ padding: '2px 8px', fontSize: 8 }}>
+          {m('导出', 'Export')}
+        </span>
+        <span className="pv-chip" style={{ fontSize: 7.5 }}>{m('移动', 'Move')}</span>
+        <span className="pv-chip" style={{ fontSize: 7.5, color: '#dc2626' }}>{m('删除', 'Delete')}</span>
+        <span className="ml-auto text-[7px] pv-muted">3 / 24</span>
+      </div>
+    </div>
+  ),
+
+  transfer: () => {
+    const left = [
+      m('前端开发', 'Frontend'),
+      m('视觉设计', 'Visual design'),
+      m('产品经理', 'Product'),
+      m('数据分析', 'Data analysis'),
+      m('测试工程', 'QA'),
+    ]
+    const right = [m('交互设计', 'Interaction design'), m('内容运营', 'Content ops')]
+    return (
+      <div className="grid w-[238px] grid-cols-[1fr_24px_1fr] items-center gap-1">
+        {[
+          { title: m('待选 5', 'Available 5'), items: left, checked: [1] },
+          { title: m('已选 2', 'Selected 2'), items: right, checked: [0] },
+        ].map((panel, panelIndex) => (
+          <div
+            key={panel.title}
+            className={panelIndex === 0 ? '' : 'col-start-3'}
+            style={{ border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-sm)' }}
+          >
+            <div className="px-1.5 py-1 text-[7px] font-medium pv-muted" style={{ background: 'var(--pv-surface-2)' }}>
+              {panel.title}
+            </div>
+            {panel.items.slice(0, 4).map((item, index) => (
+              <div
+                key={item}
+                className="flex items-center gap-1 px-1.5 py-1 text-[7.5px]"
+                style={{ borderTop: '1px solid var(--pv-line)', background: panel.checked.includes(index) ? 'var(--pv-primary-soft)' : undefined }}
+              >
+                <span
+                  className="flex h-2.5 w-2.5 items-center justify-center"
+                  style={{
+                    border: '1px solid ' + (panel.checked.includes(index) ? 'var(--pv-primary)' : 'var(--pv-line)'),
+                    background: panel.checked.includes(index) ? 'var(--pv-primary)' : 'transparent',
+                    borderRadius: 2,
+                  }}
+                >
+                  {panel.checked.includes(index) && <Check size={6} style={{ color: 'var(--pv-on-primary)' }} />}
+                </span>
+                <span className="truncate">{item}</span>
+              </div>
+            ))}
+          </div>
+        ))}
+        <div className="col-start-2 row-start-1 flex flex-col items-center gap-1">
+          <span className="flex h-4 w-4 items-center justify-center" style={{ border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-sm)', color: 'var(--pv-primary)' }}>
+            <ArrowRight size={8} />
+          </span>
+          <span className="flex h-4 w-4 items-center justify-center" style={{ border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-sm)', color: 'var(--pv-muted)' }}>
+            <ArrowLeft size={8} />
+          </span>
+        </div>
+      </div>
+    )
+  },
+
+  imageviewer: () => (
+    <div className="relative w-[234px] overflow-hidden" style={{ height: 150, background: '#101014', borderRadius: 'var(--pv-radius)', border: '1px solid rgba(255,255,255,.12)' }}>
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(circle at 28% 38%, rgba(125,211,252,.65) 0 14%, transparent 15%), radial-gradient(circle at 72% 62%, rgba(244,114,182,.55) 0 18%, transparent 19%), linear-gradient(135deg, #1f2937, #0f172a 62%, #312e81)',
+        }}
+      />
+      <div className="absolute inset-x-0 top-0 flex items-center justify-between px-2 py-1.5" style={{ background: 'linear-gradient(rgba(0,0,0,.55), transparent)' }}>
+        <div className="flex items-center gap-1 text-[7.5px] text-white/80">
+          <ImageIcon size={9} />
+          <span>{m('商品主图 · 3 / 8', 'Product image · 3 / 8')}</span>
+        </div>
+        <div className="flex items-center gap-1.5 text-white/80">
+          <Download size={9} />
+          <Maximize2 size={9} />
+          <span className="text-[11px]">×</span>
+        </div>
+      </div>
+      <div className="absolute bottom-1.5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full px-1.5 py-1" style={{ background: 'rgba(0,0,0,.62)' }}>
+        <ZoomOut size={8} style={{ color: '#fff' }} />
+        <span className="text-[6.5px] text-white/80">100%</span>
+        <ZoomIn size={8} style={{ color: '#fff' }} />
+      </div>
+      <div className="absolute bottom-1.5 right-1.5 flex gap-1">
+        {[0, 1, 2].map((i) => (
+          <span
+            key={i}
+            className="h-5 w-6"
+            style={{
+              background: i === 0 ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.16)',
+              border: i === 0 ? '1px solid rgba(255,255,255,.8)' : '1px solid rgba(255,255,255,.2)',
+              borderRadius: 2,
+            }}
+          />
+        ))}
       </div>
     </div>
   ),

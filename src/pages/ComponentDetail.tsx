@@ -156,7 +156,7 @@ export function ComponentDetailPage() {
       </header>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {/* 多风格 / 多形态预览 */}
           <section className="overflow-hidden rounded-2xl border border-line bg-surface">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">

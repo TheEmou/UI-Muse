@@ -221,8 +221,8 @@ export const generalPreviews: Record<string, () => JSX.Element> = {
         <LayoutGrid size={20} style={{ color: 'var(--pv-primary)', opacity: 0.8 }} />
       </div>
       <div className="space-y-1.5 p-2.5">
-        <div className="pv-head text-[12px] font-semibold">组件参考卡</div>
-        <div className="text-[10px] pv-muted">统一术语 · 对齐命名</div>
+        <div className="pv-head text-[12px] font-semibold">{m('组件参考卡', 'Component card')}</div>
+        <div className="text-[10px] pv-muted">{m('统一术语 · 对齐命名', 'One term · aligned naming')}</div>
         <div className="flex gap-1.5 pt-0.5">
           <span className="pv-chip">New</span>
           <span className="pv-chip">Web</span>
@@ -732,6 +732,93 @@ export const generalPreviews: Record<string, () => JSX.Element> = {
           )}
         </div>
       ))}
+    </div>
+  ),
+
+  field: () => (
+    <div className="w-[226px] space-y-3">
+      <div>
+        <div className="mb-1 flex items-center gap-1 text-[9px] font-medium">
+          {m('组件名称', 'Component name')}
+          <span style={{ color: '#dc2626' }}>*</span>
+        </div>
+        <div className="pv-field pv-field--focus justify-between">
+          <span className="truncate" style={{ color: 'var(--pv-fg)' }}>
+            DatePicker
+          </span>
+          <span className="text-[7.5px] pv-muted">12 / 40</span>
+        </div>
+        <p className="mt-1 text-[7.5px] pv-muted">{m('使用 PascalCase，例如 DatePicker', 'Use PascalCase, e.g. DatePicker')}</p>
+      </div>
+      <div>
+        <div className="mb-1 flex items-center gap-1 text-[9px] font-medium">
+          {m('所属分类', 'Category')}
+          <span className="text-[7px] font-normal pv-muted">{m('可选', 'Optional')}</span>
+        </div>
+        <div className="pv-field justify-between">
+          <span className="pv-muted">{m('请选择分类', 'Choose a category')}</span>
+          <ChevronDown size={11} />
+        </div>
+      </div>
+    </div>
+  ),
+
+  textarea: () => (
+    <div className="w-[226px]">
+      <div className="mb-1 flex items-center justify-between text-[9px] font-medium">
+        <span>{m('组件说明', 'Description')}</span>
+        <span className="text-[7.5px] pv-muted">84 / 200</span>
+      </div>
+      <div
+        className="pv-field min-h-[72px] flex-col items-stretch gap-1 py-1.5"
+        style={{ alignItems: 'stretch' }}
+      >
+        <span className="text-[8.5px] leading-4">
+          {m('用于描述组件的使用场景、边界与不适用情况。', 'Describe when to use the component, its boundaries and when to avoid it.')}
+        </span>
+        <span className="h-3 w-px" style={{ background: 'var(--pv-primary)' }} />
+      </div>
+      <p className="mt-1 text-[7.5px] pv-muted">{m('支持自动增高，最多 6 行', 'Auto-grows up to 6 lines')}</p>
+    </div>
+  ),
+
+  autocomplete: () => (
+    <div className="w-[226px]">
+      <div className="pv-field pv-field--focus justify-between">
+        <span className="flex items-center gap-1.5">
+          <Search size={10} style={{ color: 'var(--pv-primary)' }} />
+          <span style={{ color: 'var(--pv-fg)' }}>{m('杭州', 'Hangzhou')}</span>
+          <span className="h-3 w-px" style={{ background: 'var(--pv-primary)' }} />
+        </span>
+        <X size={9} style={{ color: 'var(--pv-muted)' }} />
+      </div>
+      <div className="pv-pop mt-1.5 overflow-hidden p-1">
+        {[
+          { label: m('杭州市', 'Hangzhou'), hint: m('城市', 'City'), active: true },
+          { label: m('杭州东站', 'Hangzhou East'), hint: m('交通', 'Transit'), active: false },
+          { label: m('杭州大厦', 'Hangzhou Tower'), hint: m('地点', 'Place'), active: false },
+        ].map((item) => (
+          <div
+            key={item.label}
+            className="flex items-center gap-1.5 px-1.5 py-1 text-[8.5px]"
+            style={{
+              background: item.active ? 'var(--pv-primary-soft)' : 'transparent',
+              color: item.active ? 'var(--pv-primary)' : 'var(--pv-fg)',
+              borderRadius: 'var(--pv-radius-sm)',
+            }}
+          >
+            <Search size={8} />
+            <span className="flex-1">
+              {item.label}
+            </span>
+            <span className="text-[7px] pv-muted">{item.hint}</span>
+          </div>
+        ))}
+      </div>
+      <div className="mt-1 flex justify-between text-[7px] pv-muted">
+        <span>{m('↑↓ 选择', '↑↓ to move')}</span>
+        <span>{m('Enter 确认', 'Enter to confirm')}</span>
+      </div>
     </div>
   ),
 }

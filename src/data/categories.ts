@@ -51,6 +51,7 @@ export const categories: Category[] = [
     children: [
       { id: 'hierarchy', name: '层级', nameEn: 'Hierarchy' },
       { id: 'orientation', name: '定位', nameEn: 'Orientation' },
+      { id: 'actions', name: '操作', nameEn: 'Actions' },
     ],
   },
   {

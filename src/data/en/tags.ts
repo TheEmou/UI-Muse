@@ -116,6 +116,22 @@ export const variantTagEn: Record<string, string> = {
   内容布局: 'Content layout',
   空状态: 'Empty state',
   引导操作: 'Onboarding action',
+  自适应: 'Adaptive',
+  平板: 'Tablet',
+  桌面: 'Desktop',
+  导航: 'Navigation',
+  首页: 'Homepage',
+  仪表盘: 'Dashboard',
+  格网: 'Grid',
+  内容编排: 'Content composition',
+  数据看板: 'Analytics',
+  数据编辑: 'Data editing',
+  表格: 'Table',
+  选择: 'Selection',
+  底部面板: 'Bottom sheet',
+  撤销: 'Undo',
+  重试: 'Retry',
+  分组列表: 'Grouped list',
 }
 
 /** 按语言取标签文案；英文词表缺失时回退原文。 */

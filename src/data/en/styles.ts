@@ -163,6 +163,26 @@ export const stylesEn: Record<string, StyleTextEn> = {
     avoid: 'Low-contrast greys, decorative gradients, or colour-only state cues.',
     fontHint: 'Arial / system sans, 16px minimum body, no thin weights',
   },
+  'm3-expressive': {
+    tagline: 'Dynamic colour, loud type and bold shapes — interfaces with a mood',
+    description:
+      'Builds on Material 3 dynamic colour by pushing shape and type contrast: larger radii and capsules, emphasised key numbers and springy state feedback for Android and cross-platform products that want energy.',
+    features: ['Dynamic colour surfaces', '20–32px bold shapes', 'Emphasised type and numbers', 'Spring-like feedback'],
+    keywords: ['Material', 'Expressive', 'Dynamic colour', 'Android'],
+    bestFor: ['Android and Material products', 'Energetic tool homepages', 'Content and social apps'],
+    avoid: 'Extremely restrained dense admin consoles, or industrial controls that reject spring motion.',
+    fontHint: 'Roboto Flex / Noto Sans SC, 500–700 headings, key numbers at 32–40px',
+  },
+  editorial: {
+    tagline: 'Warm paper, serif headlines and a calm editorial order',
+    description:
+      'Warm paper replaces pure white, serif headings carry the narrative while sans body text stays readable; hairlines, asymmetric columns and a roughly 62ch measure make long content feel like an edited publication.',
+    features: ['Warm paper ground', 'Serif display headings', '62ch reading measure', 'Hairlines and asymmetric columns'],
+    keywords: ['Editorial', 'Magazine', 'Long-form', 'Serif'],
+    bestFor: ['Magazines and features', 'Cultural institutions and publishers', 'Long-form reading and brand storytelling'],
+    avoid: 'Dense data consoles, or campaign pages that need heavy motion and saturated brand colour.',
+    fontHint: 'Source Serif 4 / Noto Serif SC for headings, Inter / Noto Sans SC for body, about 62ch measure',
+  },
 }
 
 export interface CategoryTextEn {

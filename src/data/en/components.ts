@@ -405,4 +405,34 @@ export const componentsEn: Record<string, ComponentTextEn> = {
     useCases: ['Home banners', 'Work and product showcase', 'Feature promotion'],
     anatomy: ['Slide', 'Prev / next', 'Position indicator', 'Autoplay control'],
   },
+  field: {
+    description: 'Combines a label, required marker, control, helper text and error text into one standard field with a consistent vertical rhythm.',
+    useCases: ['Sign-in and sign-up forms', 'Settings field groups', 'Business forms with validation'],
+    anatomy: ['Field label', 'Required / optional marker', 'Control', 'Helper text', 'Error text'],
+  },
+  textarea: {
+    description: 'Handles multi-line text with auto-grow, a character counter and light formatting hints — the base for notes and descriptions.',
+    useCases: ['Order notes', 'Content description', 'Feedback'],
+    anatomy: ['Text area', 'Placeholder', 'Character counter', 'Optional auto-grow'],
+  },
+  toolbar: {
+    description: 'Collects page-level frequent actions into one bar, using primary, secondary and overflow actions to set priority.',
+    useCases: ['List bulk actions', 'Editor top bar', 'Detail back and share'],
+    anatomy: ['Back / navigation', 'Title', 'Primary action', 'Secondary icons', 'Overflow menu'],
+  },
+  transfer: {
+    description: 'Uses two columns for available and selected items, moving them in bulk through the middle controls for permissions, members or field mapping.',
+    useCases: ['Role permissions', 'Project members', 'Field mapping'],
+    anatomy: ['Available list', 'Selected list', 'Search fields', 'Move buttons', 'Selected count'],
+  },
+  autocomplete: {
+    description: 'Suggests candidates while typing to complete cities, tags or commands; unlike a combobox it does not force a choice from the list.',
+    useCases: ['City and address completion', 'Tag entry', 'Command and search suggestions'],
+    anatomy: ['Input', 'Suggestion overlay', 'Matched fragment highlight', 'Arrow-key selection'],
+  },
+  imageviewer: {
+    description: 'Opens an image larger inside an overlay with zoom, paging, download and close so details beyond the thumbnail can be inspected.',
+    useCases: ['Product image zoom', 'Album browsing', 'Receipt and document inspection'],
+    anatomy: ['Overlay', 'Large image', 'Prev / next', 'Zoom and download', 'Close button'],
+  },
 }

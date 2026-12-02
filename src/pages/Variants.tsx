@@ -59,7 +59,7 @@ function VariantRow({ variants }: { variants: typeof designVariants }) {
             <article
               key={variant.id}
               id={`variant-${variant.id}`}
-              className="flex w-[286px] scroll-mt-60 lg:scroll-mt-52 xl:scroll-mt-32 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift sm:w-[300px]"
+              className="relative flex w-[286px] scroll-mt-60 lg:scroll-mt-52 xl:scroll-mt-32 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-accent/40 hover:shadow-lift sm:w-[300px]"
             >
               <div className="relative flex h-[192px] items-center justify-center overflow-hidden border-b border-line bg-canvas p-3">
                 <div className="h-full w-[260px] overflow-hidden rounded-lg border border-line bg-surface">

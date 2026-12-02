@@ -196,7 +196,7 @@ export interface DesignVariant {
 }
 
 /** 可选项分类：按「开的是哪一类能力」划分 */
-export type OptionCategory = 'input' | 'density' | 'data' | 'motion' | 'content'
+export type OptionCategory = 'input' | 'density' | 'data' | 'motion' | 'content' | 'state' | 'size' | 'accessibility'
 
 /**
  * 可选项：正交的能力开关。

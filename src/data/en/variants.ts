@@ -249,4 +249,39 @@ export const variantsEn: Record<string, VariantTextEn> = {
     features: ['States the reason', 'One primary recovery', 'Keeps the current filters'],
     behaviors: ['The action removes the blocking condition', 'Failure turns into an error state', 'Hides the button when no recovery exists'],
   },
+  'tabbar-rail': {
+    summary: 'On tablets and desktops the bottom bar folds into a narrow left rail with vertical icons; small screens return to the bottom bar.',
+    features: ['72–80px left rail', 'Icon + short label', 'Capsule selection', 'Expandable to a full sidebar'],
+    behaviors: ['Switches at 840px and above', 'Returns to the bottom bar below 840px', 'Keeps the same selection and badges'],
+  },
+  'card-bento': {
+    summary: 'A 2×2 or 3×2 grid of unequal cards where the lead card spans two cells, giving a dashboard homepage rhythm.',
+    features: ['Unequal grid', 'Lead card spans two cells', '12–16px gutters', 'Reflows to one column on mobile'],
+    behaviors: ['Lead card loads and scales first', 'Narrow screens stack by importance', 'Content changes do not shift the grid'],
+  },
+  'card-stat': {
+    summary: 'A big number owns the centre, the label sits above and the delta plus context sits below — one card answers one question.',
+    features: ['28–36px tabular number', 'Delta colour with arrow', 'One line of context', 'Optional sparkline'],
+    behaviors: ['Reserves width while loading', 'Arrows and copy carry meaning, not colour alone', 'Tapping opens the matching detail'],
+  },
+  'table-inline-edit': {
+    summary: 'Click a cell to edit in place; Enter saves, Esc cancels, without a dialog or leaving the list.',
+    features: ['Focus to edit', 'Save and cancel states', 'Errors stay in the cell', 'Optional batch save'],
+    behaviors: ['Enter or blur saves; Esc restores', 'Locks the cell while saving', 'Keeps the input and marks it on failure'],
+  },
+  'select-sheet': {
+    summary: 'On mobile the select opens a bottom sheet with search, so long option sets stay manageable and the value fills back in immediately.',
+    features: ['Rises from the bottom', 'Search at the top', 'Current value highlighted', 'Safe-area padding'],
+    behaviors: ['Opens on tap and closes on select or Done', 'Supports drag-down and back', 'Scrolls inside without stretching the page'],
+  },
+  'message-action': {
+    summary: 'A single explicit action such as Undo, Retry or View turns a one-off toast into recoverable feedback.',
+    features: ['One action', 'Accent-coloured action', '4–6s default dwell', 'Closes after the action'],
+    behaviors: ['Runs and closes on tap', 'Pauses the timer on hover or focus', 'Only one action toast at a time'],
+  },
+  'list-settings': {
+    summary: 'Semantic groups with the title on the left and the current value, switch or chevron on the right.',
+    features: ['Group headers', 'Value / switch / chevron', 'Destructive group separate', '48px minimum row'],
+    behaviors: ['The whole row opens its detail', 'Switch rows do not navigate', 'Destructive actions confirm and turn red'],
+  },
 }

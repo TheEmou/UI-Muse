@@ -1,4 +1,5 @@
 import {
+  AlertCircle,
   ArrowUp,
   Bell,
   Check,
@@ -11,14 +12,19 @@ import {
   Filter,
   Heart,
   Home,
+  Inbox,
   Info,
+  Keyboard,
+  Loader2,
   Search,
+  Settings,
   Share2,
   Square,
   UploadCloud,
   User,
   X,
 } from 'lucide-react'
+import { m } from '@/i18n/mockCopy'
 
 const lines = (count = 3) =>
   Array.from({ length: count }).map((_, i) => (
@@ -950,6 +956,165 @@ export const optionPreviews: Record<string, () => JSX.Element> = {
           <span className="text-[6px]">右滑返回</span>
         </div>
       </div>
+    </div>
+  ),
+
+  'button-loading': () => (
+    <div className="w-[204px] space-y-2">
+      <div className="flex items-center gap-2">
+        <span className="pv-btn" style={{ padding: '5px 12px', fontSize: 8.5 }}>{m('提交审核', 'Submit for review')}</span>
+        <span className="text-[7px] pv-muted">{m('默认', 'Default')}</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="pv-btn flex items-center justify-center gap-1.5" style={{ padding: '5px 12px', fontSize: 8.5, opacity: 0.7 }}>
+          <Loader2 size={9} className="animate-spin" />
+          {m('提交中…', 'Submitting…')}
+        </span>
+        <span className="text-[7px] pv-muted">{m('保留宽度', 'Width kept')}</span>
+      </div>
+      <div className="flex items-center gap-1 text-[7px] pv-muted">
+        <span className="pv-chip" style={{ fontSize: 6.5 }}>aria-busy</span>
+        <span>{m('禁用重复提交', 'Block duplicate submits')}</span>
+      </div>
+    </div>
+  ),
+
+  'input-error': () => (
+    <div className="w-[210px]">
+      <div className="mb-1 flex items-center gap-1 text-[8px] font-medium" style={{ color: '#dc2626' }}>
+        {m('邮箱地址', 'Email address')} <span>*</span>
+      </div>
+      <div
+        className="pv-field justify-between"
+        style={{ borderColor: '#dc2626', boxShadow: '0 0 0 3px rgba(220,38,38,.12)' }}
+      >
+        <span className="text-[8.5px]" style={{ color: 'var(--pv-fg)' }}>name@company</span>
+        <AlertCircle size={10} style={{ color: '#dc2626' }} />
+      </div>
+      <div className="mt-1 flex items-start gap-1 text-[7px]" style={{ color: '#dc2626' }}>
+        <AlertCircle size={8} className="mt-px shrink-0" />
+        {m('请输入完整的邮箱地址，例如 name@company.com', 'Enter a full email, e.g. name@company.com')}
+      </div>
+    </div>
+  ),
+
+  'table-empty': () => (
+    <div className="w-[220px] overflow-hidden" style={{ border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-sm)' }}>
+      <div className="grid grid-cols-[1.2fr_1fr_0.7fr] px-2 py-1 text-[7px] font-semibold" style={{ background: 'var(--pv-surface-2)' }}>
+        <span>{m('组件', 'Component')}</span>
+        <span>{m('分类', 'Category')}</span>
+        <span>{m('状态', 'Status')}</span>
+      </div>
+      <div className="flex flex-col items-center px-3 py-3 text-center">
+        <Inbox size={17} style={{ color: 'var(--pv-muted)' }} />
+        <div className="mt-1 text-[8.5px] font-medium">{m('没有匹配的组件', 'No matching components')}</div>
+        <p className="mt-0.5 text-[6.5px] leading-3 pv-muted">{m('当前筛选「表单 + Web」没有结果', 'No results for “Form + Web”')}</p>
+        <span className="pv-btn mt-1.5" style={{ padding: '2px 8px', fontSize: 7 }}>{m('清除筛选', 'Clear filters')}</span>
+      </div>
+    </div>
+  ),
+
+  'button-compact': () => (
+    <div className="w-[210px] space-y-2.5">
+      <div>
+        <div className="mb-1 text-[6.5px] pv-muted">{m('默认 36px', 'Default 36px')}</div>
+        <span className="pv-btn" style={{ height: 36, padding: '0 14px', fontSize: 9 }}>{m('新建组件', 'New component')}</span>
+      </div>
+      <div>
+        <div className="mb-1 text-[6.5px] pv-muted">{m('紧凑 28px · 用于工具栏', 'Compact 28px · toolbar')}</div>
+        <span className="pv-btn" style={{ height: 28, padding: '0 9px', fontSize: 8 }}>{m('新建组件', 'New component')}</span>
+      </div>
+    </div>
+  ),
+
+  'input-compact': () => (
+    <div className="w-[210px] space-y-2">
+      <div>
+        <div className="mb-1 text-[6.5px] pv-muted">{m('默认 36px', 'Default 36px')}</div>
+        <div className="pv-field" style={{ height: 36, fontSize: 8.5 }}>DatePicker</div>
+      </div>
+      <div>
+        <div className="mb-1 text-[6.5px] pv-muted">{m('紧凑 30px · 字号不低于 12px', 'Compact 30px · text ≥ 12px')}</div>
+        <div className="pv-field" style={{ height: 30, padding: '0 7px', fontSize: 8 }}>DatePicker</div>
+      </div>
+    </div>
+  ),
+
+  'card-compact': () => (
+    <div className="flex w-[220px] items-stretch gap-1.5">
+      <div className="flex-1 p-2" style={{ background: 'var(--pv-surface)', border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-sm)' }}>
+        <div className="h-8" style={{ background: 'var(--pv-primary-soft)', borderRadius: 'var(--pv-radius-sm)' }} />
+        <div className="mt-1.5 text-[8px] font-semibold leading-3">{m('默认卡片', 'Default card')}</div>
+        <div className="mt-0.5 text-[6.5px] pv-muted">{m('16px 内边距', '16px padding')}</div>
+      </div>
+      <div className="flex-1 p-1" style={{ background: 'var(--pv-surface)', border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-sm)' }}>
+        <div className="h-8" style={{ background: 'var(--pv-primary-soft)', borderRadius: 'var(--pv-radius-sm)' }} />
+        <div className="mt-0.5 text-[7px] font-semibold leading-3">{m('紧凑卡片', 'Compact card')}</div>
+        <div className="text-[6px] pv-muted">{m('10px 内边距', '10px padding')}</div>
+      </div>
+    </div>
+  ),
+
+  'button-focus-ring': () => (
+    <div className="w-[212px] space-y-3 text-center">
+      <div className="flex items-center justify-center gap-3">
+        <span
+          className="pv-btn"
+          style={{ padding: '5px 12px', fontSize: 8.5, outline: '2px solid var(--pv-primary)', outlineOffset: 2 }}
+        >
+          {m('键盘焦点', 'Keyboard focus')}
+        </span>
+        <span className="pv-btn pv-btn--ghost" style={{ padding: '5px 12px', fontSize: 8.5 }}>
+          {m('普通状态', 'Rest')}
+        </span>
+      </div>
+      <div className="flex items-center justify-center gap-1 text-[7px] pv-muted">
+        <Keyboard size={8} /> {m('仅 :focus-visible 显示', 'Only on :focus-visible')}
+      </div>
+    </div>
+  ),
+
+  'tabs-focus-ring': () => (
+    <div className="w-[210px]">
+      <div className="flex items-end gap-2 px-1" style={{ borderBottom: '1px solid var(--pv-line)' }}>
+        {[m('概览', 'Overview'), m('组件', 'Components'), m('设置', 'Settings')].map((tab, index) => (
+          <span
+            key={tab}
+            className="pb-1 text-[8px] font-medium"
+            style={{
+              color: index === 1 ? 'var(--pv-primary)' : 'var(--pv-muted)',
+              borderBottom: index === 1 ? '2px solid var(--pv-primary)' : '2px solid transparent',
+              outline: index === 1 ? '2px solid var(--pv-primary)' : undefined,
+              outlineOffset: index === 1 ? 2 : undefined,
+            }}
+          >
+            {tab}
+          </span>
+        ))}
+      </div>
+      <div className="mt-2 space-y-1.5">{lines(2)}</div>
+      <div className="mt-2 flex items-center gap-1 text-[6.5px] pv-muted">
+        <span className="pv-chip" style={{ fontSize: 6 }}>←</span>
+        <span className="pv-chip" style={{ fontSize: 6 }}>→</span>
+        {m('切换 · Home / End 跳首尾', 'Switch · Home / End to jump')}
+      </div>
+    </div>
+  ),
+
+  'icon-touch-target': () => (
+    <div className="flex w-[210px] flex-col items-center gap-2">
+      <div
+        className="relative flex h-11 w-11 items-center justify-center"
+        style={{ border: '1px dashed var(--pv-primary)', borderRadius: 'var(--pv-radius)', background: 'var(--pv-primary-soft)' }}
+      >
+        <span className="flex h-6 w-6 items-center justify-center rounded-full" style={{ background: 'var(--pv-surface)' }}>
+          <Settings size={13} style={{ color: 'var(--pv-primary)' }} />
+        </span>
+        <span className="absolute -right-1 -top-1 rounded px-0.5 text-[5.5px]" style={{ background: 'var(--pv-primary)', color: 'var(--pv-on-primary)' }}>
+          44
+        </span>
+      </div>
+      <div className="text-center text-[6.5px] pv-muted">{m('视觉 16–20px · 热区 ≥ 44×44px', 'Icon 16–20px · target ≥ 44×44px')}</div>
     </div>
   ),
 }

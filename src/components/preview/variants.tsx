@@ -10,6 +10,8 @@ import {
   Home,
   Info,
   LayoutDashboard,
+  LayoutGrid,
+  ListChecks,
   Minus,
   MoreHorizontal,
   Plus,
@@ -18,12 +20,15 @@ import {
   Share2,
   SlidersHorizontal,
   Trash2,
+  TrendingUp,
+  Undo2,
   UploadCloud,
   User,
   X,
 } from 'lucide-react'
 import { designStyles } from '@/data/styles'
 import { designVariants } from '@/data/variants'
+import { m } from '@/i18n/mockCopy'
 
 const lines = (count = 3) =>
   Array.from({ length: count }).map((_, i) => (
@@ -1383,6 +1388,249 @@ export const variantPreviews: Record<string, () => JSX.Element> = {
       </span>
       <div className="mt-1.5 flex items-center gap-1 text-[7px] pv-link">
         <SlidersHorizontal size={8} /> 调整筛选条件
+      </div>
+    </div>
+  ),
+
+  'tabbar-rail': () => (
+    <div
+      className="flex w-[226px] overflow-hidden"
+      style={{ height: 150, background: 'var(--pv-surface)', border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius)' }}
+    >
+      <div className="flex w-[54px] shrink-0 flex-col items-center gap-1 py-2" style={{ borderRight: '1px solid var(--pv-line)', background: 'var(--pv-surface-2)' }}>
+        <span className="mb-1 flex h-5 w-5 items-center justify-center rounded-full text-[7px] font-bold" style={{ background: 'var(--pv-primary)', color: 'var(--pv-on-primary)' }}>
+          U
+        </span>
+        {[
+          { icon: Home, active: true, label: m('首页', 'Home') },
+          { icon: Search, active: false, label: m('发现', 'Discover') },
+          { icon: Bell, active: false, label: m('消息', 'Inbox') },
+          { icon: User, active: false, label: m('我的', 'Me') },
+        ].map((item, index) => (
+          <span
+            key={index}
+            className="flex h-8 w-11 flex-col items-center justify-center gap-0.5"
+            style={{
+              background: item.active ? 'var(--pv-primary-soft)' : 'transparent',
+              color: item.active ? 'var(--pv-primary)' : 'var(--pv-muted)',
+              borderRadius: 999,
+            }}
+          >
+            <item.icon size={11} />
+            <span className="text-[5.5px]">{item.label}</span>
+          </span>
+        ))}
+      </div>
+      <div className="min-w-0 flex-1 p-2">
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-[8px] font-semibold">{m('组件概览', 'Overview')}</span>
+          <MoreHorizontal size={9} style={{ color: 'var(--pv-muted)' }} />
+        </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-10 p-1.5" style={{ background: 'var(--pv-surface-2)', borderRadius: 'var(--pv-radius-sm)' }}>
+              <div className="h-1.5 w-[70%] rounded" style={{ background: 'var(--pv-line)' }} />
+              <div className="mt-1 h-1 w-[45%] rounded" style={{ background: 'var(--pv-line)' }} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  ),
+
+  'card-bento': () => (
+    <div className="grid w-[226px] grid-cols-2 gap-1.5">
+      <div className="col-span-2 p-2" style={{ background: 'linear-gradient(135deg, var(--pv-primary), var(--pv-primary-soft))', borderRadius: 'var(--pv-radius)', minHeight: 56 }}>
+        <div className="text-[7px] font-medium" style={{ color: 'var(--pv-on-primary)', opacity: 0.8 }}>
+          {m('本月总览', 'This month')}
+        </div>
+        <div className="mt-0.5 text-[16px] font-bold leading-none" style={{ color: 'var(--pv-on-primary)' }}>
+          2,846
+        </div>
+        <div className="mt-1 flex items-center gap-1 text-[6.5px]" style={{ color: 'var(--pv-on-primary)', opacity: 0.8 }}>
+          <TrendingUp size={7} /> {m('较上月 +18.2%', '+18.2% MoM')}
+        </div>
+      </div>
+      {[
+        { title: m('待处理', 'Open'), value: '12', icon: ListChecks },
+        { title: m('已完成', 'Done'), value: '86%', icon: Check },
+        { title: m('新组件', 'New'), value: '7', icon: LayoutGrid },
+        { title: m('风格', 'Styles'), value: '17', icon: SlidersHorizontal },
+      ].map((item) => (
+        <div key={item.title} className="p-1.5" style={{ background: 'var(--pv-surface)', border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-sm)' }}>
+          <item.icon size={9} style={{ color: 'var(--pv-primary)' }} />
+          <div className="mt-1 text-[11px] font-semibold leading-none">{item.value}</div>
+          <div className="mt-0.5 text-[6.5px] pv-muted">{item.title}</div>
+        </div>
+      ))}
+    </div>
+  ),
+
+  'card-stat': () => (
+    <div className="pv-panel w-[214px] p-2.5" style={{ boxShadow: 'var(--pv-shadow)' }}>
+      <div className="flex items-start justify-between">
+        <div>
+          <div className="text-[7.5px] pv-muted">{m('本月成交额', 'Revenue this month')}</div>
+          <div className="mt-0.5 font-mono text-[22px] font-semibold leading-none" style={{ letterSpacing: '-0.03em' }}>
+            ¥128.4k
+          </div>
+        </div>
+        <span className="flex h-6 w-6 items-center justify-center rounded-full" style={{ background: 'var(--pv-primary-soft)' }}>
+          <TrendingUp size={11} style={{ color: 'var(--pv-primary)' }} />
+        </span>
+      </div>
+      <div className="mt-1.5 flex items-center gap-1 text-[8px]" style={{ color: '#16a34a' }}>
+        <span>▲ 12.8%</span>
+        <span className="pv-muted">{m('较上月', 'vs last month')}</span>
+      </div>
+      <div className="mt-2 flex h-8 items-end gap-1">
+        {[34, 52, 44, 66, 58, 84, 72, 92].map((height, index) => (
+          <span
+            key={index}
+            className="flex-1"
+            style={{
+              height: `${height}%`,
+              background: index > 5 ? 'var(--pv-primary)' : 'var(--pv-primary-soft)',
+              borderRadius: '2px 2px 0 0',
+            }}
+          />
+        ))}
+      </div>
+      <div className="mt-1 flex justify-between text-[6px] pv-muted">
+        <span>11-25</span>
+        <span>12-02</span>
+      </div>
+    </div>
+  ),
+
+  'table-inline-edit': () => (
+    <div className="w-[234px] overflow-hidden" style={{ border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-sm)' }}>
+      <div className="grid grid-cols-[1.2fr_1fr_0.7fr] px-2 py-1 text-[7px] font-semibold" style={{ background: 'var(--pv-surface-2)' }}>
+        <span>{m('组件', 'Component')}</span>
+        <span>{m('分类', 'Category')}</span>
+        <span>{m('状态', 'Status')}</span>
+      </div>
+      {[
+        { name: 'Button', cat: m('通用', 'General'), state: m('稳定', 'Stable') },
+        { name: 'Table', cat: m('数据', 'Data'), state: m('新增', 'New') },
+      ].map((row) => (
+        <div key={row.name} className="grid grid-cols-[1.2fr_1fr_0.7fr] px-2 py-1 text-[7.5px]" style={{ borderTop: '1px solid var(--pv-line)' }}>
+          <span>{row.name}</span>
+          <span className="pv-muted">{row.cat}</span>
+          <span className="pv-muted">{row.state}</span>
+        </div>
+      ))}
+      <div className="grid grid-cols-[1.2fr_1fr_0.7fr] items-center px-2 py-1 text-[7.5px]" style={{ borderTop: '1px solid var(--pv-line)', background: 'var(--pv-primary-soft)' }}>
+        <span className="flex items-center gap-1">
+          <span className="min-w-0 flex-1 border-b px-0.5 py-0.5 text-[7.5px]" style={{ borderColor: 'var(--pv-primary)', background: 'var(--pv-surface)' }}>
+            DatePicker
+            <span className="ml-0.5 inline-block h-2.5 w-px align-middle" style={{ background: 'var(--pv-primary)' }} />
+          </span>
+          <Check size={8} style={{ color: '#16a34a' }} />
+          <X size={8} style={{ color: 'var(--pv-muted)' }} />
+        </span>
+        <span style={{ color: 'var(--pv-primary)' }}>{m('表单', 'Form')}</span>
+        <span style={{ color: 'var(--pv-primary)' }}>{m('编辑中', 'Editing')}</span>
+      </div>
+      <div className="grid grid-cols-[1.2fr_1fr_0.7fr] px-2 py-1 text-[7.5px]" style={{ borderTop: '1px solid var(--pv-line)' }}>
+        <span>Modal</span>
+        <span className="pv-muted">{m('反馈', 'Feedback')}</span>
+        <span className="pv-muted">{m('稳定', 'Stable')}</span>
+      </div>
+      <div className="px-2 py-1 text-[6.5px] pv-muted" style={{ background: 'var(--pv-surface-2)', borderTop: '1px solid var(--pv-line)' }}>
+        {m('Enter 保存 · Esc 取消', 'Enter saves · Esc cancels')}
+      </div>
+    </div>
+  ),
+
+  'select-sheet': () => (
+    <div
+      className="relative w-[204px] overflow-hidden"
+      style={{ height: 152, background: 'var(--pv-surface)', border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-lg)' }}
+    >
+      <div className="space-y-1.5 p-2 opacity-50">
+        <div className="h-2 w-[42%] rounded" style={{ background: 'var(--pv-surface-2)' }} />
+        <div className="h-1.5 w-full rounded" style={{ background: 'var(--pv-surface-2)' }} />
+        <div className="h-1.5 w-[78%] rounded" style={{ background: 'var(--pv-surface-2)' }} />
+      </div>
+      <div className="absolute inset-0" style={{ background: 'rgba(15,18,26,.22)' }} />
+      <div className="absolute inset-x-0 bottom-0 p-2" style={{ background: 'var(--pv-surface)', borderTopLeftRadius: 'var(--pv-radius-lg)', borderTopRightRadius: 'var(--pv-radius-lg)' }}>
+        <div className="mx-auto mb-1.5 h-1 w-8 rounded-full" style={{ background: 'var(--pv-line)' }} />
+        <div className="flex items-center justify-between">
+          <span className="text-[8px] font-semibold">{m('选择部门', 'Choose a team')}</span>
+          <span className="text-[7.5px] font-semibold" style={{ color: 'var(--pv-primary)' }}>{m('完成', 'Done')}</span>
+        </div>
+        <div className="mt-1.5 flex items-center gap-1 px-1.5 py-1" style={{ background: 'var(--pv-surface-2)', borderRadius: 'var(--pv-radius-sm)' }}>
+          <Search size={8} style={{ color: 'var(--pv-muted)' }} />
+          <span className="text-[7px] pv-muted">{m('搜索部门', 'Search teams')}</span>
+        </div>
+        <div className="mt-1">
+          {[m('产品设计部', 'Product Design'), m('研发中心', 'Engineering'), m('市场部', 'Marketing')].map((item, index) => (
+            <div
+              key={item}
+              className="flex items-center justify-between px-1.5 py-1 text-[7.5px]"
+              style={{
+                background: index === 0 ? 'var(--pv-primary-soft)' : undefined,
+                color: index === 0 ? 'var(--pv-primary)' : 'var(--pv-fg)',
+                borderRadius: 'var(--pv-radius-sm)',
+              }}
+            >
+              {item}
+              {index === 0 && <Check size={8} />}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  ),
+
+  'message-action': () => (
+    <div className="w-[218px] space-y-2">
+      <div className="overflow-hidden" style={{ background: 'var(--pv-fg)', borderRadius: 'var(--pv-radius)' }}>
+        <div className="flex items-center gap-2 px-2.5 py-2">
+          <Trash2 size={10} style={{ color: 'rgba(255,255,255,.72)' }} />
+          <span className="flex-1 text-[8px] text-white">{m('已移出 3 个组件', '3 components removed')}</span>
+          <span className="flex items-center gap-1 text-[8px] font-semibold" style={{ color: 'var(--pv-primary-soft)' }}>
+            <Undo2 size={8} /> {m('撤销', 'Undo')}
+          </span>
+        </div>
+        <div className="h-0.5 w-full" style={{ background: 'rgba(255,255,255,.18)' }}>
+          <div className="h-full w-[62%]" style={{ background: 'var(--pv-primary-soft)' }} />
+        </div>
+      </div>
+      <div className="text-center text-[7px] pv-muted">{m('悬停暂停倒计时 · 点击动作立即执行', 'Hover pauses · the action runs immediately')}</div>
+    </div>
+  ),
+
+  'list-settings': () => (
+    <div className="w-[218px] overflow-hidden" style={{ border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius)' }}>
+      <div className="px-2 py-1 text-[6.5px] font-semibold uppercase pv-muted" style={{ background: 'var(--pv-surface-2)' }}>
+        {m('通用', 'General')}
+      </div>
+      {[
+        { label: m('消息通知', 'Notifications'), value: 'switch', on: true },
+        { label: m('语言', 'Language'), value: m('简体中文', 'English'), chevron: true },
+        { label: m('缓存', 'Cache'), value: '24.8 MB', chevron: true },
+      ].map((row, index) => (
+        <div key={row.label} className="flex items-center gap-2 px-2 py-1.5 text-[7.5px]" style={{ borderTop: index === 0 ? 'none' : '1px solid var(--pv-line)' }}>
+          <span className="flex-1">{row.label}</span>
+          {row.value === 'switch' ? (
+            <span className="relative h-3.5 w-6 rounded-full" style={{ background: row.on ? 'var(--pv-primary)' : 'var(--pv-line)' }}>
+              <span className="absolute top-0.5 h-2.5 w-2.5 rounded-full bg-white" style={{ right: row.on ? 2 : undefined, left: row.on ? undefined : 2 }} />
+            </span>
+          ) : (
+            <>
+              <span className="text-[7px] pv-muted">{row.value}</span>
+              <ChevronRight size={8} style={{ color: 'var(--pv-muted)' }} />
+            </>
+          )}
+        </div>
+      ))}
+      <div className="px-2 py-1 text-[6.5px] font-semibold uppercase" style={{ background: 'var(--pv-surface-2)', color: '#dc2626', borderTop: '1px solid var(--pv-line)' }}>
+        {m('危险操作', 'Danger zone')}
+      </div>
+      <div className="px-2 py-1.5 text-center text-[7.5px] font-medium" style={{ color: '#dc2626' }}>
+        {m('退出登录', 'Sign out')}
       </div>
     </div>
   ),

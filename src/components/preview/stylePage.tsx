@@ -1,4 +1,5 @@
 import type { PreviewDevice } from './device'
+import { m } from '@/i18n/mockCopy'
 
 /**
  * 风格整页预览：一个「工作台」页面的迷你版，把配色、圆角、字阶、阴影、密度一次性摊开。
@@ -31,11 +32,11 @@ const StatusChip = ({ text, tone = 'soft' }: { text: string; tone?: 'soft' | 'pr
 
 /** 桌面：左侧导航 + 主区，三张指标卡 + 一张表格 */
 function DesktopPage() {
-  const nav = ['工作台', '项目', '审批', '成员', '设置']
+  const nav = [m('工作台', 'Workspace'), m('项目', 'Projects'), m('审批', 'Approvals'), m('成员', 'Members'), m('设置', 'Settings')]
   const rows: Array<[string, string, string]> = [
-    ['设计系统升级', '进行中', '11/12'],
-    ['移动端改版', '待审核', '11/13'],
-    ['官网升级', '已完成', '11/14'],
+    [m('设计系统升级', 'Design system upgrade'), m('进行中', 'In progress'), '11/12'],
+    [m('移动端改版', 'Mobile redesign'), m('待审核', 'In review'), '11/13'],
+    [m('官网升级', 'Website refresh'), m('已完成', 'Done'), '11/14'],
   ]
 
   return (
@@ -52,9 +53,9 @@ function DesktopPage() {
           UM Studio
         </span>
         <div className="pv-field ml-auto" style={{ padding: '1px 6px', fontSize: 6.5, boxShadow: 'none' }}>
-          搜索项目
+          {m('搜索项目', 'Search projects')}
         </div>
-        <span className="pv-avatar h-[14px] w-[14px] text-[5px]">林</span>
+        <span className="pv-avatar h-[14px] w-[14px] text-[5px]">{m('林', 'L')}</span>
       </div>
 
       <div className="flex">
@@ -82,17 +83,17 @@ function DesktopPage() {
         <div className="min-w-0 flex-1 p-2">
           <div className="flex items-center justify-between">
             <span className="text-[9px] font-semibold" style={{ fontFamily: 'var(--pv-font-head)' }}>
-              本周概览
+              {m('本周概览', 'This week')}
             </span>
             <span className="pv-btn" style={{ padding: '2px 7px', fontSize: 6.5 }}>
-              新建
+              {m('新建', 'New')}
             </span>
           </div>
 
           <div className="mt-1.5 flex gap-1.5">
-            {stat('24', '进行中')}
-            {stat('8', '待审核')}
-            {stat('96%', '按期率')}
+            {stat('24', m('进行中', 'In progress'))}
+            {stat('8', m('待审核', 'In review'))}
+            {stat('96%', m('按期率', 'On time'))}
           </div>
 
           <div className="mt-1.5 overflow-hidden" style={{ border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-sm)' }}>
@@ -104,7 +105,7 @@ function DesktopPage() {
               >
                 <span className="text-[6.5px]">{name}</span>
                 <span className="ml-auto">
-                  <StatusChip text={status} tone={status === '进行中' ? 'primary' : 'soft'} />
+                  <StatusChip text={status} tone={index === 0 ? 'primary' : 'soft'} />
                 </span>
                 <span className="w-6 text-right text-[5.5px] pv-muted">{date}</span>
               </div>
@@ -126,11 +127,11 @@ function DesktopPage() {
 /** 移动端：AppBar + 指标卡 + 列表 + 底部标签栏 */
 function MobilePage() {
   const rows: Array<[string, string]> = [
-    ['设计系统升级', '进行中'],
-    ['移动端改版', '待审核'],
-    ['官网升级', '已完成'],
+    [m('设计系统升级', 'Design system upgrade'), m('进行中', 'In progress')],
+    [m('移动端改版', 'Mobile redesign'), m('待审核', 'In review')],
+    [m('官网升级', 'Website refresh'), m('已完成', 'Done')],
   ]
-  const tabs = ['工作台', '项目', '审批', '我的']
+  const tabs = [m('工作台', 'Home'), m('项目', 'Projects'), m('审批', 'Approvals'), m('我的', 'Me')]
 
   return (
     <div
@@ -140,26 +141,26 @@ function MobilePage() {
       <div className="flex items-center gap-1.5 px-3 pb-1.5 pt-3">
         <div className="min-w-0 flex-1">
           <p className="text-[10px] font-semibold" style={{ fontFamily: 'var(--pv-font-head)' }}>
-            工作台
+            {m('工作台', 'Workspace')}
           </p>
-          <p className="text-[6px] pv-muted">林一 · 产品设计部</p>
+          <p className="text-[6px] pv-muted">{m('林一 · 产品设计部', 'Lin · Product Design')}</p>
         </div>
-        <span className="pv-avatar h-[18px] w-[18px] text-[6px]">林</span>
+        <span className="pv-avatar h-[18px] w-[18px] text-[6px]">{m('林', 'L')}</span>
       </div>
 
       <div className="px-3">
         <div className="pv-field" style={{ padding: '3px 7px', fontSize: 7 }}>
-          搜索项目
+          {m('搜索项目', 'Search projects')}
         </div>
       </div>
 
       <div className="flex-1 px-3 pt-2">
         <div className="flex gap-1.5">
-          {stat('24', '进行中')}
-          {stat('8', '待审核')}
+          {stat('24', m('进行中', 'In progress'))}
+          {stat('8', m('待审核', 'In review'))}
         </div>
 
-        <p className="mt-2.5 text-[7px] font-semibold">最近更新</p>
+        <p className="mt-2.5 text-[7px] font-semibold">{m('最近更新', 'Recently updated')}</p>
         <div className="mt-1 overflow-hidden" style={{ border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-sm)' }}>
           {rows.map(([name, status], index) => (
             <div
@@ -170,7 +171,7 @@ function MobilePage() {
               <span className="h-3.5 w-3.5 rounded-[3px]" style={{ background: 'var(--pv-primary-soft)' }} />
               <span className="text-[6.5px]">{name}</span>
               <span className="ml-auto">
-                <StatusChip text={status} tone={status === '进行中' ? 'primary' : 'soft'} />
+                <StatusChip text={status} tone={index === 0 ? 'primary' : 'soft'} />
               </span>
             </div>
           ))}
@@ -178,7 +179,7 @@ function MobilePage() {
 
         <div className="mt-2 rounded px-2 py-1.5" style={{ background: 'var(--pv-primary-soft)' }}>
           <p className="text-[6.5px] font-semibold" style={{ color: 'var(--pv-primary)' }}>
-            本周按期率 96%
+            {m('本周按期率 96%', '96% on time this week')}
           </p>
           <div className="pv-track mt-1 h-[3px]" style={{ background: 'color-mix(in srgb, var(--pv-primary) 18%, transparent)' }}>
             <div className="h-full rounded-full" style={{ width: '96%', background: 'var(--pv-primary)' }} />

@@ -203,4 +203,58 @@ export const optionsEn: Record<string, OptionTextEn> = {
     promptLine:
       'Support back swipe: a right swipe starting within 20px of the left edge goes back with a finger-tracking animation, matching the back button.',
   },
+  'button-loading': {
+    summary: 'Enters a loading state after submit, keeps the original width, blocks double submits and announces busy.',
+    features: ['Width preserved', 'Spinner', 'Double submit blocked', 'aria-busy'],
+    promptLine:
+      'Support a loading button: keep the original width, show a 14px spinner next to the label, set disabled and aria-busy="true" while pending, then restore.',
+  },
+  'input-error': {
+    summary: 'On validation failure the field turns to an error border and shows a specific fix, not just "invalid".',
+    features: ['Red border', 'Specific message', 'aria-invalid', 'Clears when fixed'],
+    promptLine:
+      'Support an input error state: border and label turn #dc2626, a specific message appears below, set aria-invalid="true" and link it with aria-describedby; clear on correction.',
+  },
+  'table-empty': {
+    summary: 'With no data the header and column widths stay, replaced by a reason and one recovery action.',
+    features: ['Header kept', 'No-data vs no-results', 'One recovery'],
+    promptLine:
+      'Support an empty table: keep the header and column widths, show an empty icon, reason and one recovery action in the body; use different copy for “no data” and “no results”.',
+  },
+  'button-compact': {
+    summary: 'Height drops to 28–32px with tighter padding for toolbars, table rows and filter bars.',
+    features: ['28–32px height', '12–13px type', 'Toolbar and table rows'],
+    promptLine:
+      'Support a compact button: 28–32px height, 8–12px horizontal padding, 12–13px type and 12px icons, while keeping a 44px hit area or enough row spacing.',
+  },
+  'input-compact': {
+    summary: 'Input height drops to 30–32px for filter bars and dense edit forms without shrinking text below 12px.',
+    features: ['30–32px height', '6–8px padding', '12px minimum type'],
+    promptLine:
+      'Support a compact input: 30–32px height, 6–8px padding, type no smaller than 12px, and readable spacing for label and helper text.',
+  },
+  'card-compact': {
+    summary: 'Tighter padding and smaller headings fit more cards per screen while keeping boundaries and hierarchy.',
+    features: ['10–12px padding', 'Smaller heading', 'Image ratio kept'],
+    promptLine:
+      'Support compact cards: reduce padding from 16px to 10–12px, drop the title to 13–14px, keep helper text at 11–12px and preserve image ratios.',
+  },
+  'button-focus-ring': {
+    summary: 'A 2px ring with 2px offset appears for keyboard focus only, not on mouse click.',
+    features: [':focus-visible', '2px ring', '2px offset'],
+    promptLine:
+      'Support a visible focus ring: use :focus-visible to show a 2px accent ring with a 2px offset, hide it for pointer clicks, and keep it clear of adjacent elements.',
+  },
+  'tabs-focus-ring': {
+    summary: 'Roving tabindex with arrow-key switching, Home/End jumps and a focus ring that follows the selected tab.',
+    features: ['Roving tabindex', 'Arrow keys', 'Home / End', 'Focus follows'],
+    promptLine:
+      'Support full keyboard tabs: only the active tab has tabindex="0", arrow keys move between tabs, Home/End jump to the ends, a 2px focus ring is visible and focus follows selection.',
+  },
+  'icon-touch-target': {
+    summary: 'The icon stays 16–20px while the hit area grows to at least 44×44px.',
+    features: ['44×44px hit area', 'Visual size kept', 'Transparent padding'],
+    promptLine:
+      'Support icon touch targets: keep the glyph at 16–20px, expand the clickable area to at least 44×44px with transparent padding, and do not change icon spacing or alignment.',
+  },
 }
