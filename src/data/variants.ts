@@ -78,7 +78,7 @@ export const designVariants: DesignVariant[] = [
     behaviors: ['点击进入独立搜索页', '输入时实时出建议', '结果页保留关键词'],
     tags: ['搜索优先', '工具型'],
     platforms: ['ios', 'android'],
-    family: 'density',
+    family: 'content',
   },
   {
     id: 'navbar-tabs',
@@ -188,7 +188,7 @@ export const designVariants: DesignVariant[] = [
     behaviors: ['左右滑动带吸附', '点击进入详情', '滑到底部显示「查看全部」'],
     tags: ['横滑', '首页模块'],
     platforms: ['ios', 'android', 'web'],
-    family: 'density',
+    family: 'content',
     animated: true,
   },
   {
@@ -201,7 +201,7 @@ export const designVariants: DesignVariant[] = [
     behaviors: ['整卡点击进详情', '保留筛选与分页'],
     tags: ['移动端适配', '响应式'],
     platforms: ['ios', 'android'],
-    family: 'density',
+    family: 'content',
   },
   {
     id: 'select-wheel',
@@ -237,7 +237,7 @@ export const designVariants: DesignVariant[] = [
     behaviors: ['输入自动跳格', '退格回上一格', '粘贴自动分配'],
     tags: ['验证码', '登录'],
     platforms: ['ios', 'android', 'web'],
-    family: 'density',
+    family: 'content',
   },
   {
     id: 'input-floating-label',
@@ -249,7 +249,7 @@ export const designVariants: DesignVariant[] = [
     behaviors: ['聚焦或已有值时常驻上方', '失焦为空则回落'],
     tags: ['表单', '省空间'],
     platforms: ['web', 'ios', 'android'],
-    family: 'density',
+    family: 'content',
   },
   {
     id: 'modal-sheet',
@@ -386,7 +386,7 @@ export const designVariants: DesignVariant[] = [
     behaviors: ['窄屏自动降为单列', '错误提示占满所处列', 'Tab 顺序按列优先'],
     tags: ['后台', '高密度'],
     platforms: ['web'],
-    family: 'density',
+    family: 'content',
   },
   {
     id: 'upload-drag',
@@ -483,7 +483,7 @@ export const designVariants: DesignVariant[] = [
     behaviors: ['滑动不足回弹', '点按钮执行并收起', '同时只展开一行'],
     tags: ['消息列表', '批量治理'],
     platforms: ['ios', 'android'],
-    family: 'density',
+    family: 'content',
   },
   {
     id: 'fab-radial',
@@ -533,7 +533,7 @@ export const designVariants: DesignVariant[] = [
     behaviors: ['点击切换', '选中图标变为实心', '支持左右滑动切换'],
     tags: ['识别', '移动端'],
     platforms: ['ios', 'android', 'web'],
-    family: 'density',
+    family: 'content',
   },
   {
     id: 'tabs-boxed',
@@ -594,7 +594,7 @@ export const designVariants: DesignVariant[] = [
     behaviors: ['点击追加下一页', '到底改为「没有更多了」', '失败可重试'],
     tags: ['可控加载', '桌面优先'],
     platforms: ['web', 'ios', 'android'],
-    family: 'density',
+    family: 'content',
   },
   {
     id: 'drawer-push',
@@ -618,7 +618,7 @@ export const designVariants: DesignVariant[] = [
     behaviors: ['首屏立即显示对应骨架', '数据返回后原位替换', '长列表按屏补齐占位'],
     tags: ['感知性能', '防抖动', '内容布局'],
     platforms: ['web', 'ios', 'android'],
-    family: 'density',
+    family: 'content',
     animated: true,
   },
   {
@@ -667,7 +667,7 @@ export const designVariants: DesignVariant[] = [
     behaviors: ['数值加载时保留占位宽度', '涨跌颜色不单独承担语义，同时给箭头与文案', '点击进入对应明细'],
     tags: ['KPI', '数据看板', '指标'],
     platforms: ['web', 'ios', 'android'],
-    family: 'density',
+    family: 'content',
   },
   {
     id: 'select-sheet',

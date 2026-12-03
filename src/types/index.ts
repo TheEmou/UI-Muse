@@ -276,8 +276,12 @@ export interface DesignStyle {
   fontPairing?: { head: string; body: string }
 }
 
-/** 变体家族：按「变的是什么」分类，避免把配色差异也算成变体 */
-export type VariantFamily = 'shape' | 'container' | 'density' | 'motion' | 'context'
+/**
+ * 变体家族：按「变的是什么」分类，避免把配色差异也算成变体。
+ * 注意 `content` 指的是「一屏装多少信息」，与控件尺寸的 `DensityLevel` 是两条轴，
+ * 所以不叫 density —— 那个词只留给尺寸刻度。
+ */
+export type VariantFamily = 'shape' | 'container' | 'content' | 'motion' | 'context'
 
 /** 形态变体：同一组件在交互与形态上的不同做法（区别于配色/圆角这类风格差异） */
 export interface DesignVariant {
@@ -299,6 +303,42 @@ export interface DesignVariant {
 
 /** 可选项分类：按「这个可选项在改什么」划分——外观形态 / 瞬时状态 / 新增能力 */
 export type OptionCategory = 'appearance' | 'state' | 'capability'
+
+/**
+ * 可选项的适用前提：满足才建议开启，否则是给不需要的场景加负担。
+ * 只放能被一句话判定的事实，不放「体验更好」这类主观条件。
+ */
+export type OptionRequirement =
+  | 'overflow-x'
+  | 'scrollable-page'
+  | 'async-data'
+  | 'remote-options'
+  | 'multi-value'
+  | 'nested-flow'
+  | 'detail-content'
+  | 'hero-media'
+  | 'deep-hierarchy'
+  | 'groupable-data'
+  | 'editable-fields'
+  | 'draft-storage'
+
+/** 控件密度刻度：全站只有这一套，sm / md / lg 三档 */
+export type DensityLevel = 'compact' | 'standard' | 'comfortable'
+
+export interface DensitySpec {
+  level: DensityLevel
+  name: string
+  nameEn: string
+  desc: string
+  /** 列表行高 */
+  rowHeight: string
+  /** 控件高度（按钮 / 输入框） */
+  controlHeight: string
+  /** 正文字号 */
+  fontSize: string
+  /** 同组元素间距 */
+  gap: string
+}
 
 /**
  * 可选项：正交的能力开关。
@@ -323,6 +363,10 @@ export interface ComponentOption {
   excludesVariantIds?: string[]
   /** 与同组件其他可选项冲突 */
   conflictsWith?: string[]
+  /** 适用前提：不满足时开启只是负担 */
+  requires?: OptionRequirement[]
+  /** 该可选项把控件密度定到哪一档；同一组件最多一项 */
+  density?: DensityLevel
 }
 
 export const variantFamilyLabels: Record<VariantFamily, { name: string; nameEn: string; desc: string }> = {
@@ -337,9 +381,9 @@ export const variantFamilyLabels: Record<VariantFamily, { name: string; nameEn: 
     nameEn: 'Container',
     desc: '列表、宫格、半屏、全屏 —— 改变内容被装在什么样的容器里。',
   },
-  density: {
-    name: '信息密度',
-    nameEn: 'Density',
+  content: {
+    name: '信息承载',
+    nameEn: 'Content Load',
     desc: '卡片化、双行、分组、展开 —— 改变一屏能看到多少信息。',
   },
   motion: {

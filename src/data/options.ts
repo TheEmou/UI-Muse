@@ -17,6 +17,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '底栏支持滚动隐藏：向下滚动收起、向上滚动或停止 300ms 后恢复，动画 220ms，不改变底栏形态与当前选中态。',
     features: ['向下滚动收起', '向上回滚出现', '保留选中态'],
+    requires: ['scrollable-page'],
     category: 'capability',
     platforms: ['web', 'ios', 'android'],
     tags: ['滚动', '省空间'],
@@ -44,6 +45,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '导航栏初始透明叠在头图之上，滚动超过 88px 后渐入背景与分隔线（200ms），状态栏图标随底色自动切换明暗。',
     features: ['透明叠头图', '滚动补背景', '明暗自适应'],
+    requires: ['hero-media'],
     category: 'appearance',
     platforms: ['web', 'ios', 'android'],
     tags: ['沉浸', '官网'],
@@ -70,6 +72,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '卡片支持卡内展开：默认显示摘要，点击标题区展开详情，展开高度动画 260ms，同一列表同时只展开一张。',
     features: ['默认摘要', '卡内展开', '同时只展开一张'],
+    requires: ['detail-content'],
     category: 'capability',
     platforms: ['web', 'ios', 'android'],
     tags: ['就地展开', '减少跳转'],
@@ -82,6 +85,7 @@ export const componentOptions: ComponentOption[] = [
     summary: '按类型或首字母分组，组标题滚动吸顶，长列表也能保持方向感。',
     promptLine: '列表支持分组：组标题 32px 并在滚动时吸顶，右侧提供字母索引，点击索引跳到对应分组。',
     features: ['分组标题', '滚动吸顶', '字母索引'],
+    requires: ['groupable-data'],
     category: 'appearance',
     platforms: ['ios', 'android'],
     tags: ['通讯录', '长列表'],
@@ -95,6 +99,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '标签栏支持横向滚动：标签不定宽、两侧渐隐，切换后自动 scrollIntoView 居中，隐藏滚动条。',
     features: ['不定宽', '两侧渐隐', '选中居中'],
+    requires: ['overflow-x'],
     category: 'appearance',
     platforms: ['web', 'ios', 'android'],
     tags: ['多分类', '内容站'],
@@ -108,6 +113,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '表格支持行内展开：首列放展开箭头，展开区占满整行，同一时间只展开一行，展开后滚动到可视区。',
     features: ['展开箭头', '占满整行', '只展开一行'],
+    requires: ['detail-content'],
     category: 'capability',
     platforms: ['web'],
     tags: ['主从数据', '后台'],
@@ -120,6 +126,7 @@ export const componentOptions: ComponentOption[] = [
     summary: '横向滚动时首列固定，右侧列滚动，宽表也能知道自己在看哪一行。',
     promptLine: '表格首列固定：横向滚动时首列与表头保持吸顶，滚动到边缘出现分层投影，列宽可拖拽。',
     features: ['首列 sticky', '表头吸顶', '边缘投影'],
+    requires: ['overflow-x'],
     category: 'appearance',
     platforms: ['web'],
     tags: ['宽表', '后台'],
@@ -134,6 +141,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '表格使用紧凑密度：行高 36px、字号 12px、单元格内边距 8px，排序与筛选控件保持同密度。',
     features: ['行高 36px', '字号 12px', '高密度'],
+    density: 'compact',
     category: 'appearance',
     platforms: ['web'],
     tags: ['高密度', '盯盘'],
@@ -162,6 +170,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '选择器支持多选并以标签回显：选中项堆叠在输入框内、可单个删除、提供「清空全部」，超出换行。',
     features: ['标签回显', '单个删除', '清空全部'],
+    requires: ['multi-value'],
     category: 'capability',
     platforms: ['web', 'ios', 'android'],
     tags: ['多选', '标签'],
@@ -176,6 +185,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '选择器支持远程搜索：输入停顿 250ms 后请求，加载中不重复发起，无结果时给出清除关键词的入口。',
     features: ['输入即搜', '防重复请求', '空结果可清词'],
+    requires: ['remote-options'],
     category: 'capability',
     platforms: ['web', 'ios', 'android'],
     tags: ['远程数据', '大数据量'],
@@ -214,6 +224,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '弹窗支持层叠：打开子级时父级保留并后退 8px、缩放 0.96，点击遮罩只关闭最上层，关闭后焦点回到父级。',
     features: ['逐层收窄', '只关最上层', '焦点回父级'],
+    requires: ['nested-flow'],
     category: 'capability',
     platforms: ['web', 'ios', 'android'],
     tags: ['嵌套流程', '上下文保留'],
@@ -254,6 +265,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '表单自动保存草稿：停止输入 800ms 后保存，顶部显示「已保存 · 时间」，失败保留内容并可手动重试。',
     features: ['800ms 防抖', '保存时间戳', '失败可重试'],
+    requires: ['draft-storage'],
     category: 'capability',
     platforms: ['web', 'ios', 'android'],
     tags: ['草稿', '长表单'],
@@ -267,6 +279,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '面包屑支持折叠：层级超过 4 级时中间收进省略号，点击省略号展开全部层级且不再折叠，当前页保持高亮。',
     features: ['首 + 省略 + 尾', '可展开', '当前页高亮'],
+    requires: ['deep-hierarchy'],
     category: 'appearance',
     platforms: ['web'],
     tags: ['深层级', '省空间'],
@@ -280,6 +293,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '通知支持同类归组：同来源的连续通知合并显示来源与条数，默认折叠，展开后逐条显示已读状态。',
     features: ['来源 + 条数', '默认折叠', '逐条已读'],
+    requires: ['groupable-data'],
     category: 'capability',
     platforms: ['web', 'ios', 'android'],
     tags: ['消息中心', '降噪'],
@@ -402,6 +416,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '表格支持行内编辑：点击单元格进入编辑态，Enter 或失焦保存、Esc 还原，保存中锁定当前格，失败时保留输入并标红。',
     features: ['单元格聚焦即编辑', 'Enter 保存 / Esc 取消', '失败保留输入'],
+    requires: ['editable-fields'],
     category: 'capability',
     platforms: ['web'],
     tags: ['数据编辑', '高密度', '表格'],
@@ -441,6 +456,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '上传支持多文件：一次选择多个文件，列表逐项显示进度、失败重试与单独移除，支持整体取消。',
     features: ['多选文件', '逐项进度', '单独重试'],
+    requires: ['multi-value'],
     category: 'capability',
     platforms: ['web', 'ios', 'android'],
     tags: ['批量导入', '效率'],
@@ -495,6 +511,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '表格支持空状态：保留表头与列宽，表体显示空态图标、原因说明和一个恢复动作；筛选无结果与真正无数据使用不同文案。',
     features: ['保留表头', '区分无数据/无结果', '一个恢复动作'],
+    requires: ['async-data'],
     category: 'state',
     platforms: ['web'],
     tags: ['空态', '表格', '恢复'],
@@ -508,6 +525,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '按钮支持紧凑尺寸：高度 28–32px，水平内边距 8–12px，字号 12–13px，图标 12px，仍保留 44px 的可点击热区或足够的行内间距。',
     features: ['28–32px 高度', '12–13px 字号', '工具栏/表格行适用'],
+    density: 'compact',
     category: 'appearance',
     platforms: ['web', 'ios', 'android'],
     tags: ['紧凑', '工具栏', '高密度'],
@@ -521,6 +539,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '输入框支持紧凑尺寸：高度 30–32px，内边距 6–8px，字号不低于 12px，标签与帮助文本仍保持可读间距。',
     features: ['30–32px 高度', '6–8px 内边距', '字号不低于 12px'],
+    density: 'compact',
     category: 'appearance',
     platforms: ['web', 'ios', 'android'],
     tags: ['紧凑', '筛选条', '表单'],
@@ -534,6 +553,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '卡片支持紧凑尺寸：内边距从 16px 收到 10–12px，标题字号降到 13–14px，辅助信息保持 11–12px，图片比例不变。',
     features: ['10–12px 内边距', '更小标题字号', '保留图片比例'],
+    density: 'compact',
     category: 'appearance',
     platforms: ['web', 'ios', 'android'],
     tags: ['紧凑', '列表', '卡片'],
@@ -612,6 +632,7 @@ export const componentOptions: ComponentOption[] = [
     promptLine:
       '表格支持加载骨架：保留表头与列宽，渲染 5 行灰块占位（行高与真实行一致），加载完成后原位替换，不使用整块 spinner 覆盖表格。',
     features: ['保留表头', '骨架行占位', '高度不跳动'],
+    requires: ['async-data'],
     category: 'state',
     platforms: ['web'],
     tags: ['加载', '骨架屏', '后台'],

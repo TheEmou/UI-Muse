@@ -131,7 +131,9 @@ export function VariantsPage() {
   const [params, setParams] = useSearchParams()
   const paramScope = params.get('scope')
   const scope: PlatformScope = paramScope === 'web' || paramScope === 'app' ? paramScope : 'all'
-  const paramFamily = params.get('family') as VariantFamily | null
+  // 旧链接里的 family=density 是「信息承载」改名前的写法，重定向到新值
+  const rawFamily = params.get('family') === 'density' ? 'content' : params.get('family')
+  const paramFamily = rawFamily as VariantFamily | null
   const family = paramFamily && Object.prototype.hasOwnProperty.call(variantFamilyLabels, paramFamily) ? paramFamily : 'all'
   const componentFilter = params.get('component') ?? ''
   const targetVariant = params.get('variant') ?? ''

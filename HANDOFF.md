@@ -180,10 +180,12 @@ npm run check      # 类型检查 + 内容校验 + 构建
 
 ### 新增可选项
 
-1. 在 `src/data/options.ts` 追加数据，`category` 选 `input / density / data / motion / content`。
+1. 在 `src/data/options.ts` 追加数据，`category` 只能选 `appearance / state / capability`。
 2. 补英文覆盖到 `src/data/en/options.ts`。
 3. 需要排除某些变体时填 `excludesVariantIds`，与同组件其它可选项互斥时填 `conflictsWith`（双向都可声明）。
-4. 可选项没有独立预览，组件详情页会按所属组件自动列出；运行 `npm run check` 校验引用。
+4. 有前置条件就填 `requires`，取值必须在 `OptionRequirement` 词表里（`overflow-x`、`async-data`、`detail-content` 等）；不满足时只是给场景加负担，不要写进必选项。
+5. 改控件尺寸的必须挂 `density: 'compact' | 'standard' | 'comfortable'`，尺寸数值取 `src/data/density.ts`，不要自造第四档或另起「紧凑 XX」概念；同一组件最多一个密度项。
+6. 可选项没有独立预览，组件详情页会按所属组件自动列出；运行 `npm run check` 校验引用、前提词表与密度唯一性。
 
 ### 新增交互
 

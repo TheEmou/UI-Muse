@@ -4,6 +4,8 @@ import { componentMap } from '@/data/components'
 import { getPalette, getStyle, styleMap } from '@/data/styles'
 import { variantMap } from '@/data/variants'
 import { optionMap, optionsOf } from '@/data/options'
+import { densityPromptLine } from '@/data/density'
+import { labelsFor } from '@/i18n/labels'
 import { interactionMap } from '@/data/interactions'
 import { categoryMap, platformLabels } from '@/data/categories'
 import { pagePatternMap } from '@/data/patterns'
@@ -162,17 +164,22 @@ const pageSection = (pages: PageSelection[], optionIds: string[] = [], sectionNo
 
 const optionSection = (ids: string[], sectionNo: number) => {
   if (!ids.length) return ''
+  const requirementNames = labelsFor('zh').optionRequirement
   const blocks = ids
     .map((id) => optionMap[id])
     .filter(Boolean)
     .map((option, index) => {
       const component = componentMap[option.componentId]
-      return [
+      const lines = [
         `### ${index + 1}. ${component?.name ?? option.componentId} · ${option.name}（${option.nameEn}）`,
         `- 要求：${option.promptLine}`,
         `- 特征：${option.features.join('；')}`,
-        '',
-      ].join('\n')
+        option.requires?.length
+          ? `- 适用前提：${option.requires.map((id) => requirementNames[id]).join('、')}（不满足就不要默认开启）`
+          : undefined,
+        option.density ? `- ${densityPromptLine(option.density)}` : undefined,
+      ].filter((line): line is string => Boolean(line))
+      return [...lines, ''].join('\n')
     })
   return [
     `## ${sectionNo}. 可选项`,
@@ -321,7 +328,18 @@ export const buildComponentPrompt = (componentId: string): string => {
       : []),
     `- 实现要求：组件命名使用 \`${component.name}\`，结构与用途与上文一致。`,
     ...(options.length
-      ? ['', '### 可选能力（按需叠加，不改变骨架）', '', ...options.map((option) => `- **${option.name}**：${option.promptLine}`)]
+      ? [
+          '',
+          '### 可选能力（按需叠加，不改变骨架）',
+          '',
+          ...options.map((option) => {
+            const req = option.requires?.length
+              ? `（前提：${option.requires.map((id) => labelsFor('zh').optionRequirement[id]).join('、')}）`
+              : ''
+            const den = option.density ? `（${densityPromptLine(option.density)}）` : ''
+            return `- **${option.name}**：${option.promptLine}${req}${den}`
+          }),
+        ]
       : []),
   ].join('\n')
 }
@@ -331,14 +349,19 @@ export const buildOptionPrompt = (optionId: string): string => {
   const option = optionMap[optionId]
   if (!option) return ''
   const component = componentMap[option.componentId]
+  const requirementNames = labelsFor('zh').optionRequirement
   return [
     `## 可选项：${component?.name ?? option.componentId} · ${option.name}（${option.nameEn}）`,
     '',
     `- 能力：${option.summary}`,
     `- 要求：${option.promptLine}`,
     `- 特征：${option.features.join('；')}`,
+    option.requires?.length ? `- 适用前提：${option.requires.map((id) => requirementNames[id]).join('、')}` : '',
+    option.density ? `- ${densityPromptLine(option.density)}` : '',
     `- 实现要求：这是叠加在变体之上的能力开关，不改变组件骨架、位置与所属变体的形态。`,
-  ].join('\n')
+  ]
+    .filter(Boolean)
+    .join('\n')
 }
 
 /** 单个风格的可复制说明 */

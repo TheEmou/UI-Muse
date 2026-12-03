@@ -108,7 +108,16 @@ export function WizardPage() {
       // 新选中的项与已选项若互相冲突，先移出旧的，保证任一时刻不共存
       const conflicts = new Set(option.conflictsWith ?? [])
       const kept = prev.filter(
-        (x) => !conflicts.has(x) && !(optionMap[x]?.conflictsWith ?? []).includes(id),
+        (x) =>
+          !conflicts.has(x) &&
+          !(optionMap[x]?.conflictsWith ?? []).includes(id) &&
+          // 密度只能有一档：同一组件换档时替换旧的那一项
+          !(
+            option.density &&
+            optionMap[x]?.componentId === componentId &&
+            optionMap[x]?.density &&
+            optionMap[x].density !== option.density
+          ),
       )
       return [...kept, id]
     })

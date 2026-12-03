@@ -12,6 +12,7 @@ import { CardActions } from '@/components/ui/CardActions'
 import { componentMap, getComponent, namingOf, relatedOf } from '@/data/components'
 import { variantsOf } from '@/data/variants'
 import { optionsOf } from '@/data/options'
+import { densityLevels } from '@/data/density'
 import { guidelines } from '@/data/guidelines'
 import { semanticsOf } from '@/data/componentSemantics'
 import { interactionsForComponent } from '@/data/interactions'
@@ -310,6 +311,34 @@ export function ComponentDetailPage() {
                 <span className="text-[11px] text-faint">{t('componentStep.optionsHint')}</span>
               </div>
               <p className="px-4 pt-3 text-[11.5px] leading-5 text-muted">{t('detail.optionsDesc')}</p>
+              {options.some((option) => option.density) && (
+                <div className="mx-4 mt-3 rounded-xl border border-line bg-canvas px-3 py-2.5">
+                  <p className="text-[10.5px] font-medium text-ink/75">{t('detail.densityTitle')}</p>
+                  <div className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1 text-[10px] sm:grid-cols-4">
+                    {densityLevels.map((level) => {
+                      const active = options.some((option) => option.density === level.level)
+                      return (
+                        <div
+                          key={level.level}
+                          className={cn(
+                            'rounded-md px-1.5 py-1',
+                            active ? 'bg-accent-soft/60 text-accent' : 'text-muted',
+                          )}
+                        >
+                          <span className="font-medium">{labels.density[level.level]}</span>
+                          <span className="ml-1 text-[9px] text-faint">
+                            {t('detail.densitySizes', { row: level.rowHeight, control: level.controlHeight })}
+                          </span>
+                          <p className="mt-0.5 text-[9px] leading-3.5 text-faint">
+                            {t('detail.densityCell', { font: level.fontSize, gap: level.gap })}
+                          </p>
+                        </div>
+                      )
+                    })}
+                  </div>
+                  <p className="mt-1.5 text-[9.5px] leading-4 text-faint">{t('detail.densityNote')}</p>
+                </div>
+              )}
               <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
                 {options.map((option) => (
                   <article
@@ -332,6 +361,20 @@ export function ComponentDetailPage() {
                         )}
                       </div>
                       <p className="mt-0.5 text-[9.5px] text-faint">{labels.optionCategory[option.category]}</p>
+                      {option.requires?.length ? (
+                        <p className="mt-1 text-[9.5px] leading-4 text-faint">
+                          <span className="text-muted">{t('detail.optionsRequires')}</span>
+                          {' · '}
+                          {option.requires.map((id) => labels.optionRequirement[id]).join(' / ')}
+                        </p>
+                      ) : null}
+                      {option.density ? (
+                        <p className="mt-0.5 text-[9.5px] leading-4 text-faint">
+                          <span className="text-muted">{t('detail.optionsDensity')}</span>
+                          {' · '}
+                          {labels.density[option.density]}
+                        </p>
+                      ) : null}
                       <p className="mt-1.5 line-clamp-2 min-h-[40px] text-[10.5px] leading-5 text-muted">
                         {option.summary}
                       </p>

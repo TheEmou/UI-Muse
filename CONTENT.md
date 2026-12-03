@@ -270,9 +270,11 @@
 | 盒式标签 / `tabs-boxed` | `tabs` | Boxed Tabs | 每个标签是一枚独立按钮，选中项用底色与描边凸显，适合并列关系强的设置页。 | Web / iOS / Android | — |
 | 上浮标签 / `tabs-lift` | `tabs` | Lifted Tabs | 选中标签向上抬起并与内容面板连成一体，像文件夹标签，适合内容为主的详情页。 | Web | — |
 
-### density · 信息密度（11）
+### content · 信息承载（11）
 
-> Density
+> Content Load
+
+> 这一族改的是「一屏装多少信息」，与控件尺寸无关；尺寸刻度统一由可选项的 `density` 字段表达（见第四节）。
 
 | 变体 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 关联交互 |
 | --- | --- | --- | --- | --- | --- |
@@ -319,9 +321,32 @@
 
 > 分类按「改的是什么」分三轴：形态 18 / 状态 7 / 能力 21。
 
+> 两个后置字段：`requires`（适用前提，17 条有）与 `density`（密度档位，4 条有）。前提只写能被一句话判定的事实，向导会在已选列表下方汇总提示；密度全站只有紧凑 / 标准 / 宽松三档，同一组件最多一个可选项改密度，提示词输出「密度：紧凑（行高 36px / 控件 32px / 字号 12px / 间距 6px）」。
+
+| 密度档位 | 行高 | 控件高 | 字号 | 间距 |
+| --- | ---: | ---: | ---: | ---: |
+| 紧凑 `compact` | 36px | 32px | 12px | 6px |
+| 标准 `standard` | 44px | 40px | 13px | 8px |
+| 宽松 `comfortable` | 56px | 48px | 14px | 12px |
+
+| 适用前提 | 命中可选项 |
+| --- | --- |
+| `overflow-x` 内容宽度超出视口 | `tabs-scrollable`、`table-sticky-column` |
+| `scrollable-page` 页面可滚动 | `tabbar-auto-hide` |
+| `async-data` 数据来自接口 | `table-empty`、`table-loading` |
+| `remote-options` 候选来自远端 | `select-async-search` |
+| `multi-value` 允许多个值 | `select-multi`、`upload-multi` |
+| `nested-flow` 有二级确认 | `modal-stacked` |
+| `detail-content` 条目背后有详情 | `card-expandable`、`table-expandable` |
+| `hero-media` 顶部有大图 | `navbar-immersive` |
+| `deep-hierarchy` 层级 ≥ 4 | `breadcrumb-collapsed` |
+| `groupable-data` 有可分组维度 | `list-grouped`、`notification-grouped` |
+| `editable-fields` 字段可编辑且有权限 | `table-inline-edit` |
+| `draft-storage` 跨会话保留草稿 | `form-autosave` |
+
 ### appearance · 形态（18）
 
-> 只改外观、几何、密度与排布，不新增行为路径。
+> 只改外观、几何与排布，不新增行为路径；尺寸密度统一由 `density` 字段表达，不再单独造「紧凑 XX」概念。
 
 | 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
 | --- | --- | --- | --- | --- | --- |

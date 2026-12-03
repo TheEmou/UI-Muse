@@ -236,6 +236,10 @@ function OptionPicker({
   const labels = labelsFor(lang)
   if (!options.length) return null
 
+  const selectedWithRequires = options.filter(
+    (option) => selectedIds.includes(option.id) && option.requires?.length,
+  )
+
   return (
     <div className="mt-3">
       <div className="flex items-center justify-between gap-2">
@@ -258,8 +262,17 @@ function OptionPicker({
             : blockedByOption
               ? t('componentStep.optionBlockedConflict')
               : undefined
+          const requirementText = option.requires?.length
+            ? option.requires.map((id) => labels.optionRequirement[id]).join(lang === 'en' ? ', ' : '、')
+            : ''
           return (
-            <div key={option.id} className="shrink-0" title={reason ?? option.summary}>
+            <div
+              key={option.id}
+              className="shrink-0"
+              title={[reason ?? option.summary, requirementText && `${t('detail.optionsRequires')}：${requirementText}`]
+                .filter(Boolean)
+                .join('\n')}
+            >
               <OptionTile
                 size="m"
                 device={device}
@@ -271,12 +284,22 @@ function OptionPicker({
                 title={lang === 'en' ? option.nameEn : option.name}
                 subtitle={reason ?? option.summary}
                 badge={labels.optionCategory[option.category]}
-                ariaLabel={`${lang === 'en' ? option.nameEn : option.name}${reason ? ` · ${reason}` : ''}`}
+                ariaLabel={`${lang === 'en' ? option.nameEn : option.name}${reason ? ` · ${reason}` : ''}${
+                  requirementText ? ` · ${t('detail.optionsRequires')} ${requirementText}` : ''
+                }`}
               />
             </div>
           )
         })}
       </div>
+      {selectedWithRequires.length > 0 && (
+        <p className="mt-1 text-[10px] leading-4 text-faint">
+          {t('componentStep.optionRequires')}
+          {selectedWithRequires
+            .map((option) => `${option.name}（${option.requires!.map((id) => labels.optionRequirement[id]).join(' / ')}）`)
+            .join(' · ')}
+        </p>
+      )}
     </div>
   )
 }

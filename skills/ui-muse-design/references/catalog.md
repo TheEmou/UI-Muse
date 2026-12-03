@@ -158,14 +158,14 @@
 
 - `card-floating` — **悬浮卡片 / Elevated Card** — Web / iOS / Android — family: shape — 用投影与 12px 圆角把卡片从背景中抬起，适合可点击的信息聚合。；特征：投影 elevation 2; 圆角 12px; 无描边；行为：按下时投影降低 2px; 整卡可点击。[示例](https://theemou.github.io/UI-Muse/variants?variant=card-floating)
 - `card-media-overlay` — **图文叠层 / Media Overlay** — Web / iOS / Android — family: shape — 文字压在图片上，用底部渐变蒙层保证可读性，一屏能放更多内容。；特征：图片铺满; 底部 60% 渐变; 白字 + 单行标题；行为：整卡可点击; 内边距 12px; Hover 时图片轻微放大。[示例](https://theemou.github.io/UI-Muse/variants?variant=card-media-overlay)
-- `card-horizontal` — **横向滑动 / Horizontal Rail** — iOS / Android / Web — family: density — 卡片横向排布，露出下一张的边缘暗示可滑，纵向空间占用只有一行。；特征：snap 滚动; 露出 1/4 下一张; 卡片宽 68vw；行为：左右滑动带吸附; 点击进入详情; 滑到底部显示「查看全部」。[示例](https://theemou.github.io/UI-Muse/variants?variant=card-horizontal)
+- `card-horizontal` — **横向滑动 / Horizontal Rail** — iOS / Android / Web — family: content — 卡片横向排布，露出下一张的边缘暗示可滑，纵向空间占用只有一行。；特征：snap 滚动; 露出 1/4 下一张; 卡片宽 68vw；行为：左右滑动带吸附; 点击进入详情; 滑到底部显示「查看全部」。[示例](https://theemou.github.io/UI-Muse/variants?variant=card-horizontal)
 - `card-bento` — **Bento 便当格 / Bento Grid** — Web / iOS / Android — family: container — 用 2×2、3×2 等不等宽格网拼合多张卡片，重点卡占两格，形成有节奏的仪表盘首页。；特征：不等宽格网; 主卡跨 2 列或 2 行; 统一 12–16px 间距; 移动端回流为单列；行为：主卡优先加载与放大; 窄屏按重要性顺序堆叠; 卡片内容变化不改变网格基线。[示例](https://theemou.github.io/UI-Muse/variants?variant=card-bento)
-- `card-stat` — **指标卡 / Stat Card** — Web / iOS / Android — family: density — 大数字占据视觉中心，上方放指标名、下方放同比与辅助说明，让一张卡只回答一个问题。；特征：28–36px 等宽数字; 涨跌色与箭头; 一行辅助说明; 可选迷你趋势线；行为：数值加载时保留占位宽度; 涨跌颜色不单独承担语义，同时给箭头与文案; 点击进入对应明细。[示例](https://theemou.github.io/UI-Muse/variants?variant=card-stat)
+- `card-stat` — **指标卡 / Stat Card** — Web / iOS / Android — family: content — 大数字占据视觉中心，上方放指标名、下方放同比与辅助说明，让一张卡只回答一个问题。；特征：28–36px 等宽数字; 涨跌色与箭头; 一行辅助说明; 可选迷你趋势线；行为：数值加载时保留占位宽度; 涨跌颜色不单独承担语义，同时给箭头与文案; 点击进入对应明细。[示例](https://theemou.github.io/UI-Muse/variants?variant=card-stat)
 
 ### Input / 输入框
 
-- `input-otp` — **分段验证码 / OTP Input** — iOS / Android / Web — family: density — 把验证码拆成固定格数，逐格输入、自动跳转，粘贴可一次填满。；特征：4–6 格; 自动聚焦下一格; 错误整组抖动；行为：输入自动跳格; 退格回上一格; 粘贴自动分配。[示例](https://theemou.github.io/UI-Muse/variants?variant=input-otp)
-- `input-floating-label` — **浮动标签 / Floating Label** — Web / iOS / Android — family: density — 标签在聚焦时缩到输入框上方，既省空间又不丢字段名。；特征：聚焦上浮标签; 边框主色高亮; 错误态整体变红；行为：聚焦或已有值时常驻上方; 失焦为空则回落。[示例](https://theemou.github.io/UI-Muse/variants?variant=input-floating-label)
+- `input-otp` — **分段验证码 / OTP Input** — iOS / Android / Web — family: content — 把验证码拆成固定格数，逐格输入、自动跳转，粘贴可一次填满。；特征：4–6 格; 自动聚焦下一格; 错误整组抖动；行为：输入自动跳格; 退格回上一格; 粘贴自动分配。[示例](https://theemou.github.io/UI-Muse/variants?variant=input-otp)
+- `input-floating-label` — **浮动标签 / Floating Label** — Web / iOS / Android — family: content — 标签在聚焦时缩到输入框上方，既省空间又不丢字段名。；特征：聚焦上浮标签; 边框主色高亮; 错误态整体变红；行为：聚焦或已有值时常驻上方; 失焦为空则回落。[示例](https://theemou.github.io/UI-Muse/variants?variant=input-floating-label)
 
 ### Select / 选择器
 
@@ -183,11 +183,11 @@
 
 ### Form / 表单
 
-- `form-two-column` — **两栏表单 / Two Column Form** — Web — family: density — 把短字段两两并排、长字段整行，桌面端一屏能填完的字段量翻倍。；特征：字段两列; 长字段整行; 标签左对齐；行为：窄屏自动降为单列; 错误提示占满所处列; Tab 顺序按列优先。[示例](https://theemou.github.io/UI-Muse/variants?variant=form-two-column&scope=web)
+- `form-two-column` — **两栏表单 / Two Column Form** — Web — family: content — 把短字段两两并排、长字段整行，桌面端一屏能填完的字段量翻倍。；特征：字段两列; 长字段整行; 标签左对齐；行为：窄屏自动降为单列; 错误提示占满所处列; Tab 顺序按列优先。[示例](https://theemou.github.io/UI-Muse/variants?variant=form-two-column&scope=web)
 
 ### Table / 表格
 
-- `table-cardlist` — **表格转卡片 / Card List** — iOS / Android — family: density — 移动端把表格的每一行拆成一张卡片，列名变成键值对，避免横向滚动。；特征：一屏 3–4 张; 键值对布局; 主字段加粗；行为：整卡点击进详情; 保留筛选与分页。[示例](https://theemou.github.io/UI-Muse/variants?variant=table-cardlist&scope=app)
+- `table-cardlist` — **表格转卡片 / Card List** — iOS / Android — family: content — 移动端把表格的每一行拆成一张卡片，列名变成键值对，避免横向滚动。；特征：一屏 3–4 张; 键值对布局; 主字段加粗；行为：整卡点击进详情; 保留筛选与分页。[示例](https://theemou.github.io/UI-Muse/variants?variant=table-cardlist&scope=app)
 
 ### List / 列表
 
@@ -200,7 +200,7 @@
 
 ### Skeleton / 骨架屏
 
-- `skeleton-content-match` — **内容结构占位 / Content-matched Skeleton** — Web / iOS / Android — family: density — 占位块精确复刻真实内容的头像、图文比例与按钮位置，加载完成时几乎不产生布局跳动。；特征：复用真实布局尺寸; 头像与文本分组; 内容区无固定总高度；行为：首屏立即显示对应骨架; 数据返回后原位替换; 长列表按屏补齐占位。[示例](https://theemou.github.io/UI-Muse/variants?variant=skeleton-content-match)
+- `skeleton-content-match` — **内容结构占位 / Content-matched Skeleton** — Web / iOS / Android — family: content — 占位块精确复刻真实内容的头像、图文比例与按钮位置，加载完成时几乎不产生布局跳动。；特征：复用真实布局尺寸; 头像与文本分组; 内容区无固定总高度；行为：首屏立即显示对应骨架; 数据返回后原位替换; 长列表按屏补齐占位。[示例](https://theemou.github.io/UI-Muse/variants?variant=skeleton-content-match)
 
 ### Menu / 导航菜单
 
@@ -209,14 +209,14 @@
 
 ### Tabs / 标签页
 
-- `tabs-icon` — **图文标签 / Icon Tabs** — iOS / Android / Web — family: density — 图标在上、文字在下，用图形加速识别，适合 3–5 个并列视图。；特征：图标 + 文字; 选中态填充; 等宽分布；行为：点击切换; 选中图标变为实心; 支持左右滑动切换。[示例](https://theemou.github.io/UI-Muse/variants?variant=tabs-icon)
+- `tabs-icon` — **图文标签 / Icon Tabs** — iOS / Android / Web — family: content — 图标在上、文字在下，用图形加速识别，适合 3–5 个并列视图。；特征：图标 + 文字; 选中态填充; 等宽分布；行为：点击切换; 选中图标变为实心; 支持左右滑动切换。[示例](https://theemou.github.io/UI-Muse/variants?variant=tabs-icon)
 - `tabs-boxed` — **盒式标签 / Boxed Tabs** — Web / iOS / Android — family: container — 每个标签是一枚独立按钮，选中项用底色与描边凸显，适合并列关系强、需要逐项点击的设置页。；特征：独立按钮; 选中填充; 组内留 4px 间隙；行为：点击切换; 全组共用 8px 圆角; 标签过多时横向滚动。[示例](https://theemou.github.io/UI-Muse/variants?variant=tabs-boxed)
 - `tabs-lift` — **上浮标签 / Lifted Tabs** — Web — family: container — 选中标签向上抬起并与内容面板连成一体，像文件夹标签，适合内容为主的详情页。；特征：选中上浮 4px; 与面板无缝相接; 未选置底；行为：点击切换; 切换时高度过渡 160ms; 面板顶边随选中项对齐。[示例](https://theemou.github.io/UI-Muse/variants?variant=tabs-lift&scope=web)
 
 ### Pagination / 分页
 
 - `pagination-infinite` — **上拉加载更多 / Infinite Scroll** — iOS / Android / Web — family: motion — 用滚到底部自动加载替代页码，移动端几乎不再出现分页器。；特征：底部加载指示; 结束文案「没有更多了」; 失败重试行；行为：距底部 200px 触发预加载; 加载中不重复触发。[示例](https://theemou.github.io/UI-Muse/variants?variant=pagination-infinite)
-- `pagination-load-more` — **加载更多按钮 / Load More** — Web / iOS / Android — family: density — 列表底部放一个显式按钮，把「要不要继续看」的决定权交回用户。；特征：居中按钮; 显示剩余数量; 加载中禁用；行为：点击追加下一页; 到底改为「没有更多了」; 失败可重试。[示例](https://theemou.github.io/UI-Muse/variants?variant=pagination-load-more)
+- `pagination-load-more` — **加载更多按钮 / Load More** — Web / iOS / Android — family: content — 列表底部放一个显式按钮，把「要不要继续看」的决定权交回用户。；特征：居中按钮; 显示剩余数量; 加载中禁用；行为：点击追加下一页; 到底改为「没有更多了」; 失败可重试。[示例](https://theemou.github.io/UI-Muse/variants?variant=pagination-load-more)
 
 ### Steps / 步骤条
 
@@ -259,7 +259,7 @@
 
 - `navbar-standard` — **标准标题栏 / Standard Bar** — iOS / Android — family: shape — 固定高度 44pt，左侧返回、居中标题、右侧操作，最稳妥的做法。；特征：高度 44pt; 标题居中; 分割线随滚动出现；行为：始终可见; 返回手势与按钮并存。[示例](https://theemou.github.io/UI-Muse/variants?variant=navbar-standard&scope=app)
 - `navbar-large-title` — **大标题折叠 / Collapsing Large Title** — iOS — family: motion — 首页用大标题，向下滚动时收缩为小标题并吸顶。；特征：大标题 34pt; 滚动折叠; 背景随滚动变实；行为：滚动 > 52px 后折叠为 17pt 标题; 下拉回顶时展开。[示例](https://theemou.github.io/UI-Muse/variants?variant=navbar-large-title&scope=app)
-- `navbar-search` — **融合搜索栏 / Search-in-Nav** — iOS / Android — family: density — 标题位置直接放搜索框，把「去哪找」变成第一屏唯一的行动。；特征：44px 圆角搜索框; 左侧返回; 右侧扫码/语音；行为：点击进入独立搜索页; 输入时实时出建议; 结果页保留关键词。[示例](https://theemou.github.io/UI-Muse/variants?variant=navbar-search&scope=app)
+- `navbar-search` — **融合搜索栏 / Search-in-Nav** — iOS / Android — family: content — 标题位置直接放搜索框，把「去哪找」变成第一屏唯一的行动。；特征：44px 圆角搜索框; 左侧返回; 右侧扫码/语音；行为：点击进入独立搜索页; 输入时实时出建议; 结果页保留关键词。[示例](https://theemou.github.io/UI-Muse/variants?variant=navbar-search&scope=app)
 - `navbar-tabs` — **双行吸顶 / Sticky Tabs** — iOS / Android — family: container — 第一行标题，第二行频道标签，滚动时整块吸顶，切换频道不跳页。；特征：标题 + 频道双行; 吸顶; 下划线指示；行为：滚动后整块固定; 横向滑动切换频道; 切换时内容左右滑动。[示例](https://theemou.github.io/UI-Muse/variants?variant=navbar-tabs&scope=app)
 
 ### SegmentedControl / 分段控件
@@ -283,7 +283,7 @@
 
 ### SwipeCell / 滑动单元格
 
-- `swipecell-double` — **左滑双操作 / Two Actions** — iOS / Android — family: density — 左滑露出两个操作按钮，把「已读 / 删除」这类组合一次给全。；特征：两枚按钮各 64px; 危险项最右; 滑动吸附；行为：滑动不足回弹; 点按钮执行并收起; 同时只展开一行。[示例](https://theemou.github.io/UI-Muse/variants?variant=swipecell-double&scope=app)
+- `swipecell-double` — **左滑双操作 / Two Actions** — iOS / Android — family: content — 左滑露出两个操作按钮，把「已读 / 删除」这类组合一次给全。；特征：两枚按钮各 64px; 危险项最右; 滑动吸附；行为：滑动不足回弹; 点按钮执行并收起; 同时只展开一行。[示例](https://theemou.github.io/UI-Muse/variants?variant=swipecell-double&scope=app)
 
 ### NoticeBar / 通告栏
 

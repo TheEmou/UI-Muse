@@ -44,7 +44,7 @@ try {
     assert.equal(archiveEntries[path], content, `Skill ZIP 内容与源码不同步：${path}`)
   }
 
-  const [{ components, namingOf }, { designVariants }, { componentOptions }, { interactions }, { designStyles }, { categories }, { componentStates }, { pagePatterns }, { guidelines }, { componentSemantics }, { styleCodeFormats, buildStyleCode }] = await Promise.all([
+  const [{ components, namingOf }, { designVariants }, { componentOptions }, { interactions }, { designStyles }, { categories }, { componentStates }, { pagePatterns }, { guidelines }, { componentSemantics }, { styleCodeFormats, buildStyleCode }, { densityLevelIds }, { buildOptionPrompt }] = await Promise.all([
     load('data/components.ts'),
     load('data/variants.ts'),
     load('data/options.ts'),
@@ -56,6 +56,8 @@ try {
     load('data/guidelines.ts'),
     load('data/componentSemantics.ts'),
     load('lib/styleCode.ts'),
+    load('data/density.ts'),
+    load('lib/prompt.ts'),
   ])
 
   const [{ generalPreviews }, { dataPreviews }, { feedbackPreviews }, { mobilePreviews }, { variantPreviews }, { optionPreviews }, { interactionPreviews }, { statePreviews }, { patternPreviews }] = await Promise.all([
@@ -97,6 +99,21 @@ try {
   const patternIds = new Set(pagePatterns.map((item) => item.id))
   const guidelineIds = new Set(guidelines.map((item) => item.id))
   const categoryIds = new Set(categories.map((item) => item.id))
+  const optionRequirementIds = [
+    'overflow-x',
+    'scrollable-page',
+    'async-data',
+    'remote-options',
+    'multi-value',
+    'nested-flow',
+    'detail-content',
+    'hero-media',
+    'deep-hierarchy',
+    'groupable-data',
+    'editable-fields',
+    'draft-storage',
+  ]
+  const densityIds = densityLevelIds
   const platforms = new Set(['web', 'ios', 'android'])
 
   const referenceUrls = [...catalog.matchAll(/https:\/\/theemou\.github\.io\/UI-Muse\/[^\s`)]+/g)].map((match) => match[0])
@@ -171,7 +188,42 @@ try {
       ['appearance', 'state', 'capability'].includes(option.category),
       `${option.id} 可选项分类无效：${option.category}`,
     )
+    for (const requirement of option.requires ?? []) {
+      assert.ok(
+        optionRequirementIds.includes(requirement),
+        `${option.id} 的适用前提 ${requirement} 不在词表里`,
+      )
+    }
+    assert.equal(
+      new Set(option.requires ?? []).size,
+      (option.requires ?? []).length,
+      `${option.id} 的适用前提有重复`,
+    )
+    if (option.density) {
+      assert.ok(densityIds.includes(option.density), `${option.id} 的密度档位无效：${option.density}`)
+    }
   }
+
+  // 密度只能有一把尺子：同一组件最多一个可选项改密度，且必须来自同一刻度表
+  const densityByComponent = new Map()
+  for (const option of componentOptions.filter((item) => item.density)) {
+    const previous = densityByComponent.get(option.componentId)
+    assert.ok(
+      !previous,
+      `${option.componentId} 同时有 ${previous?.id} 与 ${option.id} 两个密度项，只应保留一个`,
+    )
+    densityByComponent.set(option.componentId, option)
+  }
+  assert.ok(
+    componentOptions.filter((item) => item.requires?.length).length >= 10,
+    '带适用前提的可选项少于 10 条',
+  )
+
+  // 提示词必须把前提和密度带出去，否则页面上写了、AI 读不到
+  const stickyPrompt = buildOptionPrompt('table-sticky-column')
+  assert.ok(stickyPrompt.includes('适用前提'), '带前提的可选项提示词缺少「适用前提」')
+  const compactPrompt = buildOptionPrompt('table-compact')
+  assert.ok(compactPrompt.includes('密度：紧凑'), '带密度的可选项提示词缺少密度行')
 
   for (const interaction of interactions) {
     assert.ok(interaction.platforms.every((platform) => platforms.has(platform)), `${interaction.id} 平台无效`)
