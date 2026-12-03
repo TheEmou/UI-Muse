@@ -1,4 +1,5 @@
 import type { DesignStyle, StyleTokens } from '@/types'
+import { semanticCssVariables, semanticTailwindColors } from '@/lib/semanticColor'
 
 /** 预览与代码导出共享的唯一一套令牌映射。 */
 export const styleCssVariableMap = {
@@ -31,9 +32,11 @@ export const styleCssVariableMap = {
 } as const satisfies Record<keyof StyleTokens, string>
 
 export function getStyleCssVariables(tokens: StyleTokens): Record<string, string> {
-  return Object.fromEntries(
+  const base = Object.fromEntries(
     (Object.keys(styleCssVariableMap) as (keyof StyleTokens)[]).map((key) => [styleCssVariableMap[key], tokens[key]]),
   )
+  // 语义色的 hover / active / soft / border 不单独存数据，统一由基准色现算
+  return { ...base, ...semanticCssVariables(tokens) }
 }
 
 /** 不额外维护第二套颜色：辅助色使用主色的浅色容器，背景使用次级表面。 */
@@ -73,10 +76,7 @@ export function buildTailwindConfig(style: DesignStyle): string {
             primary: tokens.primary,
             primarySoft: tokens.primarySoft,
             onPrimary: tokens.onPrimary,
-            success: tokens.success,
-            warning: tokens.warning,
-            danger: tokens.danger,
-            info: tokens.info,
+            ...semanticTailwindColors(tokens),
             button: {
               DEFAULT: tokens.buttonBg,
               fg: tokens.buttonFg,

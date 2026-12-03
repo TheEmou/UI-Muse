@@ -88,8 +88,11 @@ export const feedbackPreviews: Record<string, () => JSX.Element> = {
         <Info size={12} style={{ color: 'var(--pv-primary)' }} />
         <span className="text-[10px]">组件名称已复制</span>
       </div>
-      <div className="pv-pop flex w-[196px] items-center gap-2 px-2.5 py-2">
-        <X size={12} style={{ color: 'var(--pv-danger, #dc2626)' }} />
+      <div
+        className="pv-pop flex w-[196px] items-center gap-2 px-2.5 py-2"
+        style={{ background: 'var(--pv-danger-soft)', borderColor: 'var(--pv-danger-border)' }}
+      >
+        <X size={12} style={{ color: 'var(--pv-danger)' }} />
         <span className="text-[10px]">网络异常，请重试</span>
       </div>
     </div>
@@ -244,16 +247,16 @@ export const feedbackPreviews: Record<string, () => JSX.Element> = {
       <div
         className="flex items-start gap-2 p-2.5"
         style={{
-          background: 'var(--pv-primary-soft)',
-          border: '1px solid var(--pv-line)',
+          background: 'var(--pv-info-soft)',
+          border: '1px solid var(--pv-info-border)',
           borderRadius: 'var(--pv-radius)',
         }}
       >
-        <Info size={13} style={{ color: 'var(--pv-primary)' }} />
+        <Info size={13} style={{ color: 'var(--pv-info)' }} />
         <div className="min-w-0 flex-1">
-          <div className="text-[9.5px] font-semibold" style={{ color: 'var(--pv-primary)' }}>发现新版本</div>
+          <div className="text-[9.5px] font-semibold" style={{ color: 'var(--pv-info)' }}>发现新版本</div>
           <p className="mt-0.5 text-[8.5px] leading-3.5 pv-muted">组件库已更新，刷新后可查看新增变体。</p>
-          <div className="mt-1.5 flex items-center gap-2 text-[8px] font-semibold" style={{ color: 'var(--pv-primary)' }}>
+          <div className="mt-1.5 flex items-center gap-2 text-[8px] font-semibold" style={{ color: 'var(--pv-info)' }}>
             查看更新 <ArrowRight size={8} />
           </div>
         </div>
@@ -262,12 +265,12 @@ export const feedbackPreviews: Record<string, () => JSX.Element> = {
       <div
         className="flex items-start gap-2 p-2.5"
         style={{
-          background: 'var(--pv-surface)',
-          border: '1px solid var(--pv-line)',
+          background: 'var(--pv-warning-soft)',
+          border: '1px solid var(--pv-warning-border)',
           borderRadius: 'var(--pv-radius)',
         }}
       >
-        <AlertTriangle size={13} style={{ color: 'var(--pv-primary)' }} />
+        <AlertTriangle size={13} style={{ color: 'var(--pv-warning)' }} />
         <div className="min-w-0 flex-1">
           <div className="text-[9.5px] font-semibold">当前配置尚未发布</div>
           <p className="mt-0.5 text-[8.5px] leading-3.5 pv-muted">配置已自动保存，发布后才会对协作者生效。</p>

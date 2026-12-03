@@ -44,7 +44,7 @@ try {
     assert.equal(archiveEntries[path], content, `Skill ZIP 内容与源码不同步：${path}`)
   }
 
-  const [{ components, namingOf }, { designVariants }, { componentOptions }, { interactions }, { designStyles }, { categories }, { componentStates }, { pagePatterns }, { guidelines }, { componentSemantics }, { styleCodeFormats, buildStyleCode }, { densityLevelIds }, { buildOptionPrompt }] = await Promise.all([
+  const [{ components, namingOf }, { designVariants }, { componentOptions }, { interactions }, { designStyles }, { categories }, { componentStates }, { pagePatterns }, { guidelines }, { componentSemantics }, { styleCodeFormats, buildStyleCode, getStyleCssVariables }, { densityLevelIds }, { buildOptionPrompt }, { isDarkSurface, semanticKeys }] = await Promise.all([
     load('data/components.ts'),
     load('data/variants.ts'),
     load('data/options.ts'),
@@ -58,6 +58,7 @@ try {
     load('lib/styleCode.ts'),
     load('data/density.ts'),
     load('lib/prompt.ts'),
+    load('lib/semanticColor.ts'),
   ])
 
   const [{ generalPreviews }, { dataPreviews }, { feedbackPreviews }, { mobilePreviews }, { variantPreviews }, { optionPreviews }, { interactionPreviews }, { statePreviews }, { patternPreviews }] = await Promise.all([
@@ -270,6 +271,22 @@ try {
       const ratio = contrastOn(style.tokens[semantic], style.tokens.surface)
       assert.ok(ratio >= 3, `${style.id} 的 ${semantic} 与表面色对比度 ${ratio.toFixed(2)} < 3`)
     }
+    // 派生色：不存数据，只验方向对（浅底压黑、深底提白）且导出里带上
+    const dark = isDarkSurface(style.tokens)
+    const vars = getStyleCssVariables(style.tokens)
+    for (const key of semanticKeys) {
+      for (const tone of ['hover', 'active', 'soft', 'border']) {
+        assert.ok(vars[`--pv-${key}-${tone}`]?.startsWith('color-mix'), `${style.id} 缺少派生色 --pv-${key}-${tone}`)
+      }
+      assert.ok(
+        vars[`--pv-${key}-hover`].includes(dark ? '#ffffff' : '#000000'),
+        `${style.id} 的 ${key} hover 方向反了（表面${dark ? '偏暗应提白' : '偏亮应压黑'}）`,
+      )
+      assert.ok(vars[`--pv-${key}-soft`].includes('var(--pv-surface)'), `${style.id} 的 ${key} 浅底没有混入表面色`)
+    }
+    const tw = buildStyleCode('tailwind', style)
+    assert.ok(tw.includes('"soft"') && tw.includes('"hover"'), `${style.id} Tailwind 导出缺少派生态`)
+    assert.ok(buildStyleCode('css', style).includes('--pv-danger-soft'), `${style.id} CSS 导出缺少语义派生变量`)
     assert.equal(style.colorPalette.primary, style.tokens.primary, `${style.id} 主色数据漂移`)
     assert.equal(style.colorPalette.surface, style.tokens.surface, `${style.id} 表面色数据漂移`)
     assert.equal(style.colorPalette.text, style.tokens.fg, `${style.id} 文字色数据漂移`)

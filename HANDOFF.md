@@ -33,10 +33,10 @@ UI Muse 是面向前端开发者与设计师的**组件可视化参考站**，�
 | 维度 | 数量 | 说明 |
 | --- | ---: | --- |
 | 组件 | 85 | 覆盖 8 大分类与 Web / iOS / Android |
-| 形态变体 | 57 | 互斥整体形态，覆盖形态、承载、密度、动态、语境 5 个家族 |
+| 形态变体 | 57 | 互斥整体形态，覆盖形态、承载、信息承载、动态、语境 5 个家族 |
 | 可选项 | 46 | 可与兼容变体叠加的能力开关，按形态 18、状态 7、能力 21 三轴分类 |
 | 交互模式 | 21 | 包含触发、反馈、结构化时序（duration / easing / threshold）、取消、键盘替代与减弱动效 |
-| 设计风格 | 17 | 区分设计体系、视觉美学与产品调性 |
+| 设计风格 | 20 | 区分设计体系、视觉美学与产品调性 |
 | 组件状态 | 9 | 默认、悬停、聚焦、按下、禁用、加载、错误、空、选中 |
 | 页面范式 | 9 | 登录、列表、详情、设置、审批、搜索、通知、引导、权限异常 |
 | 避坑指南 | 15 | 无障碍、错误用法与平台边界 |
@@ -111,10 +111,17 @@ scripts/
 
 新增风格时不要单独在 CSS 中复制一套核心颜色和圆角。
 
+### 6.3.0 语义色与派生态
+
+- 每个风格只在 `tokens` 里给 `success / warning / danger / info` 四个基准色，**不写 hover / active / soft / border**。
+- `src/lib/semanticColor.ts` 用 `color-mix` 现算四个派生态：表面亮度低于 0.42（`isDarkSurface`）时 hover / active 往白提，否则往黑压；`soft` = 12% 基准色 + `var(--pv-surface)`，`border` = 32% 基准色 + `var(--pv-line)`。
+- `getStyleCssVariables` 把派生结果并进 `--pv-<语义>-hover` 等变量，`PreviewFrame` 注入后预览可直接用；`semanticTailwindColors` 让 Tailwind 导出得到 `colors.style.success.{hover,active,soft,border}`。
+- 在 `PreviewFrame` 之外用这些变量（例如风格详情页的配色卡）要先把 `--pv-surface` / `--pv-line` 挂到容器上，否则 `color-mix` 没有基准。校验会断言派生值以 `color-mix` 开头且方向与表面亮度一致。
+
 ### 6.3.1 配色组
 
 - `StylePalette`（`src/types/index.ts`）只覆盖 `primary / primarySoft / onPrimary / buttonBg` 四个强调色，圆角、描边、投影、字阶仍由风格决定。
-- `src/data/stylePalettes.ts` 为 15 个风格各写 2–4 组配色，导出 `stylePalettes` 与 `palettesOf(styleId)`。
+- `src/data/stylePalettes.ts` 为 17 个风格各写 2–4 组配色（`dark-neutral` / `high-contrast` / `m3-expressive` 暂无配色组），导出 `stylePalettes` 与 `palettesOf(styleId)`。
 - 定风格可以跳过：不选风格也能继续，组件预览按 `business` 兜底，提示词省略风格节并把后续小节连续前移（`src/lib/prompt.ts` 按存在的块动态编号）。
 - `getStyle(id, paletteId?)` 命中配色时合并令牌并重算 `colorPalette`；`getPalette(styleId, paletteId)` 取名称与说明。
 - `src/components/preview/palette.tsx` 的 `PaletteProvider` / `usePaletteId` 用 context 下发选择，`PreviewThumb`、`InteractionDemo` 自动兜底读取，新预览组件不必逐层传 `paletteId`。

@@ -192,7 +192,18 @@
 | Bauhaus 包豪斯 / `bauhaus` | 视觉美学 | 三原色、几何形与黑描边的构成 | `#d92b2b` | Web | WCAG AA | 极简 | 展览与文化活动；设计工作室站点；教育与出版内容 | 需要柔和层级的企业后台、以暗色与影像为主的媒体界面。 |
 | Terminal 终端风 / `terminal` | 产品调性 | 黑底荧光、等宽字体与光标节奏 | `#57e389` | Web | 需对比度复核 | 极简 | 开发者工具与 CLI 产品；日志与监控界面；极简工具站 | 消费级电商、依赖图像与高饱和品牌色的页面。 |
 
-> 每个风格另带 2–4 组配色（`src/data/stylePalettes.ts`），只替换强调色，圆角 / 描边 / 投影 / 字阶不变。向导第 3 步单选一种风格后，在卡片内底部选配色组。
+> 17 个风格另带 2–4 组配色（`src/data/stylePalettes.ts`），只替换强调色，圆角 / 描边 / 投影 / 字阶不变。向导第 3 步单选一种风格后，在卡片内底部选配色组。
+
+每个风格还含 4 个语义色（成功 / 警告 / 危险 / 信息），但只存基准色；悬停、按下、浅底、描边四个派生态由 `src/lib/semanticColor.ts` 用 `color-mix` 现算，不落到数据里：
+
+| 派生态 | 公式 | 用途 |
+| --- | --- | --- |
+| `hover` | `color-mix(in srgb, 基准色 88%, #000000)`，深底风格改 84% + `#ffffff` | 悬停底 |
+| `active` | 同上，浅底 76% / 深底 72% | 按下底 |
+| `soft` | `color-mix(in srgb, 基准色 12%, var(--pv-surface))` | 提示条底色 |
+| `border` | `color-mix(in srgb, 基准色 32%, var(--pv-line))` | 提示条描边 |
+
+方向由表面色亮度判定（`isDarkSurface`，阈值 0.42）：浅底压黑、深底提白，避免暗色风格悬停反而变暗。派生结果同时出现在 `CSS Variables` 导出（`--pv-success-hover` 等）与 `Tailwind` 导出的 `colors.style.success.{hover,soft,border}` 里。
 
 | 风格 | 配色组（主色） |
 | --- | --- |

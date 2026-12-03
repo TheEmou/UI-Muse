@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Code2, Download, Gauge, Layers, ListChecks, TriangleAlert, Type } from 'lucide-react'
 import { designStyles, getStyle } from '@/data/styles'
@@ -7,6 +7,7 @@ import { ComponentCard } from '@/components/ui/ComponentCard'
 import { ComponentPreview } from '@/components/preview'
 import { CopyButton } from '@/components/ui/CopyButton'
 import { buildStyleCode, styleCodeFormats, type StyleCodeFormatId } from '@/lib/styleCode'
+import { semanticColorSet, semanticKeys } from '@/lib/semanticColor'
 import { useI18n } from '@/i18n'
 import { labelsFor, pickName } from '@/i18n/labels'
 import { downloadFile } from '@/lib/utils'
@@ -42,6 +43,13 @@ export function StyleDetailPage() {
   }
 
   const showcase = ['button', 'input', 'table', 'card']
+  const semantics = semanticColorSet(style.tokens)
+  const semanticLabels = {
+    success: t('styleDetail.colorSuccess'),
+    warning: t('styleDetail.colorWarning'),
+    danger: t('styleDetail.colorDanger'),
+    info: t('styleDetail.colorInfo'),
+  }
   const currentIndex = designStyles.findIndex((s) => s.id === style.id)
   const nextStyle = designStyles[(currentIndex + 1) % designStyles.length]
   const activeFormat = styleCodeFormats.find((format) => format.id === exportFormat) ?? styleCodeFormats[0]
@@ -147,32 +155,51 @@ export function StyleDetailPage() {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-line bg-surface p-5">
+          <section
+            className="rounded-2xl border border-line bg-surface p-5"
+            style={
+              {
+                // 派生色要在页面里也能算：把当前风格的表面与描边挂成变量，color-mix 才有基准
+                '--pv-surface': style.tokens.surface,
+                '--pv-line': style.tokens.line,
+              } as CSSProperties
+            }
+          >
             <p className="flex items-center gap-2 text-[13px] font-semibold text-ink">
               <Layers size={14} className="text-accent" /> {t('styleDetail.palette')}
             </p>
             <div className="mt-3 space-y-2">
-              {[
-                [t('styleDetail.colorPrimary'), style.colorPalette.primary],
-                [t('styleDetail.colorSecondary'), style.colorPalette.secondary],
-                [t('styleDetail.colorBackground'), style.colorPalette.background],
-                [t('styleDetail.colorSurface'), style.colorPalette.surface],
-                [t('styleDetail.colorText'), style.colorPalette.text],
-                [t('styleDetail.colorSuccess'), style.tokens.success],
-                [t('styleDetail.colorWarning'), style.tokens.warning],
-                [t('styleDetail.colorDanger'), style.tokens.danger],
-                [t('styleDetail.colorInfo'), style.tokens.info],
-              ].map(([label, color]) => (
-                <div key={label} className="flex items-center gap-2.5">
-                  <span
-                    className="h-5 w-5 shrink-0 rounded border border-black/10"
-                    style={{ background: color }}
-                  />
-                  <span className="flex-1 text-[11.5px] text-muted">{label}</span>
-                  <code className="font-mono text-[10.5px] text-faint">{color}</code>
+              {(
+                [
+                  { label: t('styleDetail.colorPrimary'), color: style.colorPalette.primary, tones: [style.colorPalette.primary] },
+                  { label: t('styleDetail.colorSecondary'), color: style.colorPalette.secondary, tones: [style.colorPalette.secondary] },
+                  { label: t('styleDetail.colorBackground'), color: style.colorPalette.background, tones: [style.colorPalette.background] },
+                  { label: t('styleDetail.colorSurface'), color: style.colorPalette.surface, tones: [style.colorPalette.surface] },
+                  { label: t('styleDetail.colorText'), color: style.colorPalette.text, tones: [style.colorPalette.text] },
+                  ...semanticKeys.map((key) => ({
+                    label: semanticLabels[key],
+                    color: semantics[key].base,
+                    tones: [semantics[key].base, semantics[key].hover, semantics[key].soft],
+                  })),
+                ] as { label: string; color: string; tones: string[] }[]
+              ).map((item) => (
+                <div key={item.label} className="flex items-center gap-2.5">
+                  <span className="flex w-11 shrink-0 items-center gap-1">
+                    {item.tones.map((tone: string, index: number) => (
+                      <span
+                        key={tone + index}
+                        title={tone}
+                        className="h-3.5 w-3 rounded-[3px] border border-black/10"
+                        style={{ background: tone }}
+                      />
+                    ))}
+                  </span>
+                  <span className="flex-1 text-[11.5px] text-muted">{item.label}</span>
+                  <code className="truncate font-mono text-[10.5px] text-faint">{item.color}</code>
                 </div>
               ))}
             </div>
+            <p className="mt-2.5 text-[10px] leading-4 text-faint">{t('styleDetail.semanticDerived')}</p>
           </section>
 
           <section className="rounded-2xl border border-line bg-surface p-5">
