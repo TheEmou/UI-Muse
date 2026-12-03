@@ -117,10 +117,10 @@ export const dataPreviews: Record<string, () => JSX.Element> = {
       </div>
       <div className="flex flex-wrap gap-1.5">
         {[
-          { label: '已完成', color: '#16a34a' },
-          { label: '进行中', color: '#d97706' },
+          { label: '已完成', color: 'var(--pv-success, #16a34a)' },
+          { label: '进行中', color: 'var(--pv-warning, #d97706)' },
           { label: '已归档', color: '#64748b' },
-          { label: '风险', color: '#dc2626' },
+          { label: '风险', color: 'var(--pv-danger, #dc2626)' },
         ].map((t) => (
           <span
             key={t.label}
@@ -310,7 +310,7 @@ export const dataPreviews: Record<string, () => JSX.Element> = {
         <span className="text-[26px] font-semibold leading-none">12,480</span>
         <span className="text-[9px] pv-muted">次</span>
       </div>
-      <div className="flex items-center gap-1 text-[9px]" style={{ color: '#16a34a' }}>
+      <div className="flex items-center gap-1 text-[9px]" style={{ color: 'var(--pv-success, #16a34a)' }}>
         <TrendingUp size={10} /> 18.6%
         <span className="pv-muted">较上月</span>
       </div>
@@ -541,7 +541,7 @@ export const dataPreviews: Record<string, () => JSX.Element> = {
             key={item}
             className="px-1.5 py-1 text-[9px]"
             style={{
-              color: i === 3 ? '#dc2626' : 'var(--pv-fg)',
+              color: i === 3 ? 'var(--pv-danger, #dc2626)' : 'var(--pv-fg)',
               background: i === 1 ? 'var(--pv-primary-soft)' : undefined,
               borderRadius: 'var(--pv-radius-sm)',
             }}
@@ -724,7 +724,7 @@ export const dataPreviews: Record<string, () => JSX.Element> = {
           {m('导出', 'Export')}
         </span>
         <span className="pv-chip" style={{ fontSize: 7.5 }}>{m('移动', 'Move')}</span>
-        <span className="pv-chip" style={{ fontSize: 7.5, color: '#dc2626' }}>{m('删除', 'Delete')}</span>
+        <span className="pv-chip" style={{ fontSize: 7.5, color: 'var(--pv-danger, #dc2626)' }}>{m('删除', 'Delete')}</span>
         <span className="ml-auto text-[7px] pv-muted">3 / 24</span>
       </div>
     </div>

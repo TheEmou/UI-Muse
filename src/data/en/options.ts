@@ -263,4 +263,22 @@ export const optionsEn: Record<string, OptionTextEn> = {
     promptLine:
       'Support icon touch targets: keep the glyph at 16–20px, expand the clickable area to at least 44×44px with transparent padding, and do not change icon spacing or alignment.',
   },
+  'button-block': {
+    summary: 'The button fills its container so the primary action is easier to hit on mobile forms and login screens.',
+    features: ['100% width', 'Centered label', '44px tall on mobile'],
+    promptLine:
+      'Support a block button: width 100%, label centered, at least 44px tall on mobile, 12px spacing to neighbours, and unchanged radius and colors.',
+  },
+  'input-block': {
+    summary: 'The field fills its container and aligns with label and helper text — right for mobile forms and single-column settings.',
+    features: ['100% width', 'Label aligned', 'Helper wraps'],
+    promptLine:
+      'Support a block input: width 100%, aligned left with label and helper text, no fixed width, long values not clipped, and error text wrapping to the field width.',
+  },
+  'table-loading': {
+    summary: 'Header and column widths stay put while skeleton rows stand in, so refreshing never jumps or flashes an empty state.',
+    features: ['Header kept', 'Skeleton rows', 'No height jump'],
+    promptLine:
+      'Support table loading rows: keep the header and column widths, render five skeleton rows at the real row height, swap them in place when data arrives, and never cover the table with a full spinner.',
+  },
 }

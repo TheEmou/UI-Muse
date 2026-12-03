@@ -56,16 +56,74 @@ export interface PagePattern {
   avoid: string
 }
 
-export type GuidelineCategory = 'accessibility' | 'mistake' | 'platform'
+/**
+ * 指南分类按「管的是哪一段」划分，不再有笼统的「避坑」：
+ * 无障碍是底线，表单/反馈/导航/布局/动效是具体界面段，平台是端差异。
+ */
+export type GuidelineCategory =
+  | 'accessibility'
+  | 'form'
+  | 'feedback'
+  | 'navigation'
+  | 'layout'
+  | 'motion'
+  | 'platform'
+
+/** 指南的适用端；all 表示两端都要管 */
+export type GuidelinePlatform = 'all' | 'web' | 'app'
 
 export interface Guideline {
   id: string
   title: string
   category: GuidelineCategory
+  platform: GuidelinePlatform
+  severity: 'critical' | 'high' | 'medium' | 'low'
+  /** 主归属组件：指南挂在这个组件的详情页「避坑」里 */
+  componentId: string
+  /** 只在某个形态下才成立时标注，避免把所有变体一起判罪 */
+  variantIds?: string[]
+  /** 只在开启某个能力时才成立 */
+  optionIds?: string[]
   summary: string
+  /** 一句话原则，用于卡片和提示词 */
   recommendation: string
+  /** 应该怎么做，每条可直接落到实现 */
+  do: string[]
+  /** 常见错误做法 */
+  dont: string[]
+  /** 好/坏实现对照，尽量给属性或 CSS 而非整段代码 */
+  example?: { good: string; bad: string }
   relatedComponentIds: string[]
-  severity: 'high' | 'medium' | 'low'
+}
+
+/** 风格对实现的硬性要求，按能力而非按组件描述 */
+export type RequirementId =
+  | 'contrast'
+  | 'focus'
+  | 'keyboard'
+  | 'reduced-motion'
+  | 'fallback'
+  | 'touch'
+  | 'measure'
+  | 'no-color-only'
+
+/** 风格的实现成本：blur、多层投影、大范围渐变都算高成本 */
+export type StyleCost = 'low' | 'medium' | 'high'
+
+/** 风格的可用性风险：low 可直接上生产，conditional 需要逐项验收，high 只适合展示 */
+export type StyleRisk = 'low' | 'conditional' | 'high'
+
+/** 风格除令牌之外的可执行元数据 */
+export interface StyleMeta {
+  a11yRisk: StyleRisk
+  requires: RequirementId[]
+  cost: StyleCost
+  /** 实现检查单，可直接作为提示词尾部的验收项 */
+  checklist: string[]
+  /** 该风格最常见的 2–3 个误用 */
+  antiPatterns: string[]
+  /** 标题与正文的字体搭配，只作可复制建议，不在站点加载字体 */
+  fontPairing?: { head: string; body: string }
 }
 
 export interface UIComponent {
@@ -85,6 +143,39 @@ export interface UIComponent {
   naming?: Partial<Record<SystemId, string>>
   /** 详情页展示的该组件要点 */
   anatomy?: string[]
+}
+
+/** 部件：anatomy 的升级版，带角色与职责；未提供时沿用 anatomy 的纯名字 */
+export interface ComponentPart {
+  name: string
+  /** 对应的 HTML 元素或 ARIA 角色，如 button、role="tabpanel" */
+  role?: string
+  /** 该部件承担什么，一句话 */
+  desc?: string
+}
+
+/** 一条按键行为：keys 用 + 连接组合键 */
+export interface ComponentKeyRow {
+  keys: string
+  action: string
+}
+
+export interface ComponentAriaState {
+  attr: string
+  note: string
+}
+
+/** 组件级的键盘与语义，只给有明确交互语义的组件补 */
+export interface ComponentSemantics {
+  /** 根元素的元素名或角色，如 <button>、role="dialog" */
+  role: string
+  /** 根角色的补充说明 */
+  roleNote?: string
+  /** 焦点如何进入、停留与归还 */
+  focus: string
+  keyboard: ComponentKeyRow[]
+  aria: ComponentAriaState[]
+  parts?: ComponentPart[]
 }
 
 export interface CategoryChild {
@@ -114,6 +205,11 @@ export interface StyleTokens {
   primary: string
   primarySoft: string
   onPrimary: string
+  /** 语义色：成功、警告、危险、信息。由风格给值，预览里通过 --pv-* 使用，不在组件里硬编码。 */
+  success: string
+  warning: string
+  danger: string
+  info: string
   shadow: string
   shadowLg: string
   buttonBg: string
@@ -172,6 +268,12 @@ export interface DesignStyle {
   fontHint: string
   /** 预览画布的渐变底 */
   stage: string
+  a11yRisk: StyleRisk
+  requires: RequirementId[]
+  cost: StyleCost
+  checklist: string[]
+  antiPatterns: string[]
+  fontPairing?: { head: string; body: string }
 }
 
 /** 变体家族：按「变的是什么」分类，避免把配色差异也算成变体 */
@@ -195,8 +297,8 @@ export interface DesignVariant {
   interactionId?: string
 }
 
-/** 可选项分类：按「开的是哪一类能力」划分 */
-export type OptionCategory = 'input' | 'density' | 'data' | 'motion' | 'content' | 'state' | 'size' | 'accessibility'
+/** 可选项分类：按「这个可选项在改什么」划分——外观形态 / 瞬时状态 / 新增能力 */
+export type OptionCategory = 'appearance' | 'state' | 'capability'
 
 /**
  * 可选项：正交的能力开关。
@@ -254,6 +356,16 @@ export const variantFamilyLabels: Record<VariantFamily, { name: string; nameEn: 
 
 export type InteractionCategory = 'scroll' | 'gesture' | 'transition' | 'feedback'
 
+/** 交互时序：能机器读取的时长、曲线与阈值；不适用的字段留空 */
+export interface InteractionTiming {
+  /** 动画或停留时长，如 '220ms'、'1.5s' */
+  duration?: string
+  /** 缓动曲线，如 'cubic-bezier(.22,1,.36,1)'、'ease-out' */
+  easing?: string
+  /** 触发或吸附阈值，如 '64px'、'400ms' */
+  threshold?: string
+}
+
 /** 交互模式：触发条件 → 状态变化 → 参数，用案例代替描述 */
 export interface InteractionPattern {
   id: string
@@ -264,6 +376,8 @@ export interface InteractionPattern {
   trigger: string
   behavior: string
   params: string
+  /** 时序参数：能直接读出多快、什么曲线、阈值多少；不适用于纯布局类交互时可只留阈值 */
+  timing?: InteractionTiming
   bestFor: string[]
   avoid: string
   cancellation: string

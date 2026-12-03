@@ -7,6 +7,7 @@ import { optionMap, optionsOf } from '@/data/options'
 import { interactionMap } from '@/data/interactions'
 import { categoryMap, platformLabels } from '@/data/categories'
 import { pagePatternMap } from '@/data/patterns'
+import { semanticsOf } from '@/data/componentSemantics'
 
 const scopeText: Record<PlatformScope, string> = {
   all: 'Web + App（响应式适配 Web / iOS / Android）',
@@ -39,7 +40,11 @@ const styleSection = (styleId?: string | null, paletteId?: string | null) => {
     `- 字体建议：${style.fontHint}`,
     `- 动效与无障碍：${style.motion} / ${style.accessibility}`,
     `- 适合：${style.bestFor.join('、')}；避免：${style.avoid}`,
+    `- 常见误用：${style.antiPatterns.join('；')}`,
     `- 参考产品：${style.representatives.join('、')}`,
+    '',
+    '> 交付前逐项验收：',
+    ...style.checklist.map((item) => `> - [ ] ${item}`),
     '',
   ].join('\n')
 
@@ -189,6 +194,17 @@ const interactionSection = (ids: string[], sectionNo: number) => {
         `- 触发：${item.trigger}`,
         `- 反馈：${item.behavior}`,
         `- 参数：${item.params}`,
+        ...(item.timing
+          ? [
+              `- 时序：${[
+                item.timing.duration ? `时长 ${item.timing.duration}` : '',
+                item.timing.easing ? `曲线 ${item.timing.easing}` : '',
+                item.timing.threshold ? `阈值 ${item.timing.threshold}` : '',
+              ]
+                .filter(Boolean)
+                .join('；')}`,
+            ]
+          : []),
         `- 适用：${item.bestFor.join('；')}`,
         `- 避免：${item.avoid}`,
         `- 取消方式：${item.cancellation}`,
@@ -285,6 +301,7 @@ export const buildComponentPrompt = (componentId: string): string => {
   if (!component) return ''
   const category = categoryMap[component.category]?.name ?? component.category
   const options = optionsOf(componentId)
+  const semantics = semanticsOf(componentId)
   return [
     `## 组件：${component.name}（${component.nameCn}）`,
     '',
@@ -294,6 +311,14 @@ export const buildComponentPrompt = (componentId: string): string => {
     `- 用途：${component.description}`,
     `- 场景：${component.useCases.join('；')}`,
     `- 结构：${component.anatomy?.join(' / ') ?? '—'}`,
+    ...(semantics
+      ? [
+          `- 语义角色：${semantics.role}`,
+          `- 焦点：${semantics.focus}`,
+          `- 键盘：${semantics.keyboard.map((row) => `${row.keys} → ${row.action}`).join('；')}`,
+          `- ARIA：${semantics.aria.map((item) => `${item.attr}（${item.note}）`).join('；')}`,
+        ]
+      : []),
     `- 实现要求：组件命名使用 \`${component.name}\`，结构与用途与上文一致。`,
     ...(options.length
       ? ['', '### 可选能力（按需叠加，不改变骨架）', '', ...options.map((option) => `- **${option.name}**：${option.promptLine}`)]
@@ -332,8 +357,12 @@ export const buildStylePrompt = (styleId: string): string => {
     `- 字体建议：${style.fontHint}`,
     `- 动效与无障碍：${style.motion} / ${style.accessibility}`,
     `- 适合：${style.bestFor.join('、')}；避免：${style.avoid}`,
+    `- 常见误用：${style.antiPatterns.join('；')}`,
     `- 参考产品：${style.representatives.join('、')}`,
     '- 实现要求：全站统一使用这套风格令牌，不要混入其他风格的圆角、描边或投影；换配色时只替换强调色，不改骨架。',
+    '',
+    '### 交付前逐项验收',
+    ...style.checklist.map((item) => `- [ ] ${item}`),
   ].join('\n')
 }
 
@@ -364,6 +393,17 @@ export const buildInteractionPrompt = (interactionId: string): string => {
     `- 触发：${item.trigger}`,
     `- 反馈：${item.behavior}`,
     `- 参数：${item.params}`,
+    ...(item.timing
+      ? [
+          `- 时序：${[
+            item.timing.duration ? `时长 ${item.timing.duration}` : '',
+            item.timing.easing ? `曲线 ${item.timing.easing}` : '',
+            item.timing.threshold ? `阈值 ${item.timing.threshold}` : '',
+          ]
+            .filter(Boolean)
+            .join('；')}`,
+        ]
+      : []),
     `- 适用：${item.bestFor.join('；')}`,
     `- 避免：${item.avoid}`,
     `- 取消方式：${item.cancellation}`,

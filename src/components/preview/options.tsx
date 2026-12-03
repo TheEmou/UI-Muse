@@ -520,7 +520,7 @@ export const optionPreviews: Record<string, () => JSX.Element> = {
   'message-stack': () => (
     <div className="relative w-[190px] space-y-1.5">
       <div className="pv-pop flex items-center gap-1.5 px-2 py-1.5" style={{ opacity: 0.45 }}>
-        <Check size={9} style={{ color: '#16a34a' }} />
+        <Check size={9} style={{ color: 'var(--pv-success, #16a34a)' }} />
         <span className="text-[8px]">已收藏 3 个变体</span>
       </div>
       <div className="pv-pop flex items-center gap-1.5 px-2 py-1.5" style={{ opacity: 0.75 }}>
@@ -528,7 +528,7 @@ export const optionPreviews: Record<string, () => JSX.Element> = {
         <span className="text-[8px]">提示词已复制</span>
       </div>
       <div className="pv-demo-stack pv-pop flex items-center gap-1.5 px-2 py-1.5">
-        <X size={9} style={{ color: '#dc2626' }} />
+        <X size={9} style={{ color: 'var(--pv-danger, #dc2626)' }} />
         <span className="text-[8px]">有 1 个变体同步失败</span>
         <span className="ml-auto text-[7.5px]" style={{ color: 'var(--pv-primary)' }}>
           重试
@@ -885,7 +885,7 @@ export const optionPreviews: Record<string, () => JSX.Element> = {
             DatePicker
             <span className="ml-0.5 inline-block h-2.5 w-px align-middle" style={{ background: 'var(--pv-primary)' }} />
           </span>
-          <Check size={8} style={{ color: '#16a34a' }} />
+          <Check size={8} style={{ color: 'var(--pv-success, #16a34a)' }} />
           <X size={8} style={{ color: 'var(--pv-muted)' }} />
         </span>
         <span style={{ color: 'var(--pv-primary)' }}>{m('表单', 'Form')}</span>
@@ -1021,17 +1021,17 @@ export const optionPreviews: Record<string, () => JSX.Element> = {
 
   'input-error': () => (
     <div className="w-[210px]">
-      <div className="mb-1 flex items-center gap-1 text-[8px] font-medium" style={{ color: '#dc2626' }}>
+      <div className="mb-1 flex items-center gap-1 text-[8px] font-medium" style={{ color: 'var(--pv-danger, #dc2626)' }}>
         {m('邮箱地址', 'Email address')} <span>*</span>
       </div>
       <div
         className="pv-field justify-between"
-        style={{ borderColor: '#dc2626', boxShadow: '0 0 0 3px rgba(220,38,38,.12)' }}
+        style={{ borderColor: 'var(--pv-danger, #dc2626)', boxShadow: '0 0 0 3px rgba(220,38,38,.12)' }}
       >
         <span className="text-[8.5px]" style={{ color: 'var(--pv-fg)' }}>name@company</span>
-        <AlertCircle size={10} style={{ color: '#dc2626' }} />
+        <AlertCircle size={10} style={{ color: 'var(--pv-danger, #dc2626)' }} />
       </div>
-      <div className="mt-1 flex items-start gap-1 text-[7px]" style={{ color: '#dc2626' }}>
+      <div className="mt-1 flex items-start gap-1 text-[7px]" style={{ color: 'var(--pv-danger, #dc2626)' }}>
         <AlertCircle size={8} className="mt-px shrink-0" />
         {m('请输入完整的邮箱地址，例如 name@company.com', 'Enter a full email, e.g. name@company.com')}
       </div>
@@ -1155,6 +1155,55 @@ export const optionPreviews: Record<string, () => JSX.Element> = {
         </span>
       </div>
       <div className="text-center text-[6.5px] pv-muted">{m('视觉 16–20px · 热区 ≥ 44×44px', 'Icon 16–20px · target ≥ 44×44px')}</div>
+    </div>
+  ),
+
+  'button-block': () => (
+    <div className="w-[214px] space-y-2">
+      <div className="text-[6.5px] pv-muted">{m('默认按内容宽', 'Hug content by default')}</div>
+      <div className="flex gap-1.5">
+        <span className="pv-btn" style={{ padding: '0 12px', height: 30, fontSize: 8.5 }}>{m('提交', 'Submit')}</span>
+        <span className="pv-btn pv-btn--ghost" style={{ padding: '0 10px', height: 30, fontSize: 8.5 }}>{m('取消', 'Cancel')}</span>
+      </div>
+      <div className="text-[6.5px] pv-muted">{m('全宽后', 'Block')}</div>
+      <span className="pv-btn flex w-full items-center justify-center" style={{ height: 34, fontSize: 8.5 }}>
+        {m('提交审核', 'Submit for review')}
+      </span>
+    </div>
+  ),
+
+  'input-block': () => (
+    <div className="w-[214px] space-y-2">
+      <div>
+        <div className="mb-1 text-[6.5px] pv-muted">{m('固定 180px', 'Fixed 180px')}</div>
+        <div className="pv-field" style={{ width: 180, height: 30, fontSize: 8 }}>{m('项目名称', 'Project name')}</div>
+      </div>
+      <div>
+        <div className="mb-1 text-[6.5px] pv-muted">{m('全宽 · 与标签对齐', 'Block · aligned with label')}</div>
+        <div className="mb-0.5 text-[6.5px]">{m('项目名称', 'Project name')}</div>
+        <div className="pv-field w-full" style={{ height: 30, fontSize: 8 }}>{m('输入项目名称', 'Enter a project name')}</div>
+      </div>
+    </div>
+  ),
+
+  'table-loading': () => (
+    <div className="w-[220px] overflow-hidden" style={{ border: '1px solid var(--pv-line)', borderRadius: 'var(--pv-radius-sm)' }}>
+      <div className="grid grid-cols-[1.3fr_0.9fr_0.6fr] px-2 py-1 text-[7px] font-semibold" style={{ background: 'var(--pv-surface-2)' }}>
+        <span>{m('组件', 'Component')}</span>
+        <span>{m('分类', 'Category')}</span>
+        <span>{m('变体', 'Variants')}</span>
+      </div>
+      {Array.from({ length: 4 }).map((_, row) => (
+        <div key={row} className="grid grid-cols-[1.3fr_0.9fr_0.6fr] items-center gap-2 px-2 py-1.5" style={{ borderTop: '1px solid var(--pv-line)' }}>
+          <span className="pv-skel" style={{ height: 6, width: `${64 - row * 6}%`, background: 'var(--pv-line)', opacity: 0.75 }} />
+          <span className="pv-skel" style={{ height: 6, width: '70%', background: 'var(--pv-line)', opacity: 0.75 }} />
+          <span className="pv-skel" style={{ height: 6, width: '50%', background: 'var(--pv-line)', opacity: 0.75 }} />
+        </div>
+      ))}
+      <div className="flex items-center justify-center gap-1 py-1 text-[6.5px] pv-muted" style={{ borderTop: '1px solid var(--pv-line)' }}>
+        <span className="pv-spin h-2 w-2 rounded-full border" style={{ borderColor: 'var(--pv-line)', borderTopColor: 'var(--pv-primary)' }} />
+        {m('加载中 · 保留表头与列宽', 'Loading · header and widths kept')}
+      </div>
     </div>
   ),
 }

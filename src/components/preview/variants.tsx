@@ -478,39 +478,51 @@ export const variantPreviews: Record<string, () => JSX.Element> = {
     </div>
   ),
 
-  'tabbar-center-fab': () => (
-    <div className="w-[224px]">
-      <div className="space-y-1.5 px-1 opacity-60">{lines(2)}</div>
-      <div
-        className="relative mt-2 flex items-end justify-around px-2 py-2"
-        style={{
-          background: 'var(--pv-surface)',
-          border: '1px solid var(--pv-line)',
-          borderRadius: 'var(--pv-radius)',
-        }}
-      >
-        {[Home, Search, Bell, User].map((Icon, i) => (
-          <div key={i} className={`flex flex-col items-center gap-0.5 ${i === 2 ? 'mr-7' : ''}`}>
-            <Icon size={12} style={{ color: i === 0 ? 'var(--pv-primary)' : 'var(--pv-muted)' }} />
-            <span className="text-[7px]" style={{ color: i === 0 ? 'var(--pv-primary)' : 'var(--pv-muted)' }}>
-              {['首页', '发现', '消息', '我的'][i]}
-            </span>
-          </div>
-        ))}
-        <span
-          className="absolute -top-3 left-1/2 flex h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full"
+  'tabbar-center-fab': () => {
+    const tabs = [Home, Search, Bell, User]
+    const labels = ['首页', '发现', '消息', '我的']
+    const item = (i: number) => {
+      const Icon = tabs[i]
+      return (
+        <div key={i} className="flex flex-col items-center gap-0.5">
+          <Icon size={12} style={{ color: i === 0 ? 'var(--pv-primary)' : 'var(--pv-muted)' }} />
+          <span className="text-[7px]" style={{ color: i === 0 ? 'var(--pv-primary)' : 'var(--pv-muted)' }}>
+            {labels[i]}
+          </span>
+        </div>
+      )
+    }
+    return (
+      <div className="w-[224px]">
+        <div className="space-y-1.5 px-1 opacity-60">{lines(2)}</div>
+        <div
+          className="relative mt-2 flex items-end justify-around px-2 py-2"
           style={{
-            background: 'var(--pv-primary)',
-            boxShadow: 'var(--pv-shadow-lg)',
-            border: '3px solid var(--pv-surface)',
+            background: 'var(--pv-surface)',
+            border: '1px solid var(--pv-line)',
+            borderRadius: 'var(--pv-radius)',
           }}
         >
-          <Plus size={14} style={{ color: 'var(--pv-on-primary)' }} />
-        </span>
+          {item(0)}
+          {item(1)}
+          <span aria-hidden className="w-9 shrink-0" />
+          {item(2)}
+          {item(3)}
+          <span
+            className="absolute -top-3 left-1/2 flex h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full"
+            style={{
+              background: 'var(--pv-primary)',
+              boxShadow: 'var(--pv-shadow-lg)',
+              border: '3px solid var(--pv-surface)',
+            }}
+          >
+            <Plus size={14} style={{ color: 'var(--pv-on-primary)' }} />
+          </span>
+        </div>
+        <p className="mt-1.5 text-center text-[8px] pv-muted">center action · raised 12px</p>
       </div>
-      <p className="mt-1.5 text-center text-[8px] pv-muted">center action · raised 12px</p>
-    </div>
-  ),
+    )
+  },
 
   'navbar-search': () => (
     <div className="w-[216px] space-y-2">
@@ -1064,7 +1076,7 @@ export const variantPreviews: Record<string, () => JSX.Element> = {
           <div
             key={item.label}
             className="flex items-center gap-1.5 px-1.5 py-[3px] text-[8px]"
-            style={{ color: item.danger ? '#dc2626' : 'var(--pv-fg)' }}
+            style={{ color: item.danger ? 'var(--pv-danger, #dc2626)' : 'var(--pv-fg)' }}
           >
             <item.icon size={8} />
             {item.label}
@@ -1267,6 +1279,58 @@ export const variantPreviews: Record<string, () => JSX.Element> = {
     </div>
   ),
 
+  'tabs-boxed': () => (
+    <div className="w-[204px]">
+      <div className="flex gap-1 rounded-lg p-1" style={{ background: 'var(--pv-surface-2)' }}>
+        {['全部', '组件', '变体'].map((label, i) => (
+          <span
+            key={label}
+            className="flex-1 rounded-md py-1 text-center text-[8px]"
+            style={{
+              background: i === 1 ? 'var(--pv-surface)' : 'transparent',
+              color: i === 1 ? 'var(--pv-primary)' : 'var(--pv-muted)',
+              fontWeight: i === 1 ? 700 : 400,
+              border: i === 1 ? '1px solid var(--pv-line)' : '1px solid transparent',
+            }}
+          >
+            {label}
+          </span>
+        ))}
+      </div>
+      <div className="mt-2 space-y-1.5">{lines(3)}</div>
+    </div>
+  ),
+
+  'tabs-lift': () => (
+    <div className="w-[204px]">
+      <div className="flex items-end gap-1 pl-1">
+        {['概览', '结构', '用法'].map((label, i) => (
+          <span
+            key={label}
+            className="rounded-t-md px-2.5 pb-1 text-[8px]"
+            style={{
+              background: i === 1 ? 'var(--pv-surface)' : 'var(--pv-surface-2)',
+              color: i === 1 ? 'var(--pv-fg)' : 'var(--pv-muted)',
+              fontWeight: i === 1 ? 700 : 400,
+              border: '1px solid var(--pv-line)',
+              borderBottom: i === 1 ? '1px solid var(--pv-surface)' : '1px solid var(--pv-line)',
+              paddingTop: i === 1 ? 5 : 2,
+              marginBottom: i === 1 ? -1 : 0,
+            }}
+          >
+            {label}
+          </span>
+        ))}
+      </div>
+      <div
+        className="space-y-1.5 rounded-b-md rounded-tr-md p-2"
+        style={{ background: 'var(--pv-surface)', border: '1px solid var(--pv-line)' }}
+      >
+        {lines(3)}
+      </div>
+    </div>
+  ),
+
   'modal-confirm': () => (
     <div
       className="pv-panel w-[196px] p-3 text-center"
@@ -1276,7 +1340,7 @@ export const variantPreviews: Record<string, () => JSX.Element> = {
         className="mx-auto flex h-8 w-8 items-center justify-center rounded-full"
         style={{ background: 'rgba(220,38,38,.12)' }}
       >
-        <Trash2 size={13} style={{ color: '#dc2626' }} />
+        <Trash2 size={13} style={{ color: 'var(--pv-danger, #dc2626)' }} />
       </span>
       <div className="mt-2 text-[10px] font-semibold">删除这个变体？</div>
       <p className="mt-1 text-[8px] leading-3.5 pv-muted">删除后引用该变体的配方会失效，且无法恢复。</p>
@@ -1284,7 +1348,7 @@ export const variantPreviews: Record<string, () => JSX.Element> = {
         <span className="pv-btn pv-btn--ghost flex-1" style={{ padding: '3px 0', fontSize: 8.5 }}>
           取消
         </span>
-        <span className="pv-btn flex-1" style={{ padding: '3px 0', fontSize: 8.5, background: '#dc2626' }}>
+        <span className="pv-btn flex-1" style={{ padding: '3px 0', fontSize: 8.5, background: 'var(--pv-danger, #dc2626)' }}>
           删除
         </span>
       </div>
@@ -1316,7 +1380,7 @@ export const variantPreviews: Record<string, () => JSX.Element> = {
           <span className="pv-btn pv-btn--ghost" style={{ padding: '2px 7px', fontSize: 7.5 }}>
             {m('取消', 'Cancel')}
           </span>
-          <span className="pv-btn" style={{ padding: '2px 7px', fontSize: 7.5, background: '#dc2626' }}>
+          <span className="pv-btn" style={{ padding: '2px 7px', fontSize: 7.5, background: 'var(--pv-danger, #dc2626)' }}>
             {m('删除', 'Delete')}
           </span>
         </div>
@@ -1512,7 +1576,7 @@ export const variantPreviews: Record<string, () => JSX.Element> = {
           <TrendingUp size={11} style={{ color: 'var(--pv-primary)' }} />
         </span>
       </div>
-      <div className="mt-1.5 flex items-center gap-1 text-[8px]" style={{ color: '#16a34a' }}>
+      <div className="mt-1.5 flex items-center gap-1 text-[8px]" style={{ color: 'var(--pv-success, #16a34a)' }}>
         <span>▲ 12.8%</span>
         <span className="pv-muted">{m('较上月', 'vs last month')}</span>
       </div>
@@ -1619,10 +1683,10 @@ export const variantPreviews: Record<string, () => JSX.Element> = {
           )}
         </div>
       ))}
-      <div className="px-2 py-1 text-[6.5px] font-semibold uppercase" style={{ background: 'var(--pv-surface-2)', color: '#dc2626', borderTop: '1px solid var(--pv-line)' }}>
+      <div className="px-2 py-1 text-[6.5px] font-semibold uppercase" style={{ background: 'var(--pv-surface-2)', color: 'var(--pv-danger, #dc2626)', borderTop: '1px solid var(--pv-line)' }}>
         {m('危险操作', 'Danger zone')}
       </div>
-      <div className="px-2 py-1.5 text-center text-[7.5px] font-medium" style={{ color: '#dc2626' }}>
+      <div className="px-2 py-1.5 text-center text-[7.5px] font-medium" style={{ color: 'var(--pv-danger, #dc2626)' }}>
         {m('退出登录', 'Sign out')}
       </div>
     </div>

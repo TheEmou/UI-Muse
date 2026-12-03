@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Copy, Layers, Palette, Shuffle, Sparkles, Wand2 } from 'lucide-react'
+import { ArrowRight, Copy, Download, Layers, Palette, Shuffle, Sparkles, Wand2 } from 'lucide-react'
 import { SearchBox } from '@/components/layout/SearchBox'
 import { ComponentCard } from '@/components/ui/ComponentCard'
 import { CountUp } from '@/components/ui/CountUp'
@@ -84,7 +84,15 @@ export function HomePage() {
               <Link to="/components" className="btn-ghost">
                 {t('home.ctaBrowse')} <ArrowRight size={14} />
               </Link>
+              <a
+                href={`${import.meta.env.BASE_URL}downloads/ui-muse-design-skill.zip`}
+                download="ui-muse-design-skill.zip"
+                className="btn-ghost"
+              >
+                <Download size={14} /> {t('home.ctaDownloadSkill')}
+              </a>
             </div>
+            <p className="mt-3 text-[11.5px] text-faint">{t('home.skillHint')}</p>
 
             <div className="mt-5 hidden max-w-xl sm:block">
               <SearchBox className="[&>div]:h-12 [&>div]:rounded-2xl [&>div]:px-4 [&_input]:text-[14px]" />

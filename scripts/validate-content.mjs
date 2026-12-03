@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
 import { createServer } from 'vite'
+import { readZipEntries } from './skill-archive.mjs'
 
 const server = await createServer({
   root: process.cwd(),
@@ -15,7 +17,34 @@ const unique = (items, label) => {
 }
 
 try {
-  const [{ components, namingOf }, { designVariants }, { componentOptions }, { interactions }, { designStyles }, { categories }, { componentStates }, { pagePatterns }, { guidelines }, { styleCodeFormats, buildStyleCode }] = await Promise.all([
+  const skillPath = 'skills/ui-muse-design/SKILL.md'
+  const catalogPath = 'skills/ui-muse-design/references/catalog.md'
+  const siteMapPath = 'skills/ui-muse-design/references/site-map.md'
+  const downloadPath = 'public/downloads/ui-muse-design-skill.zip'
+  const skill = readFileSync(skillPath, 'utf8')
+  const catalog = readFileSync(catalogPath, 'utf8')
+  const siteMap = readFileSync(siteMapPath, 'utf8')
+
+  assert.match(skill, /^---\nname: ui-muse-design\ndescription: .+\nagent_created: true\n---\n/, 'Skill 元数据不完整')
+  assert.ok(skill.includes('references/catalog.md'), 'Skill 未引用同步设计目录')
+  assert.ok(skill.includes('references/site-map.md'), 'Skill 未引用路由索引')
+  assert.ok(skill.includes('https://theemou.github.io/UI-Muse/'), 'Skill 缺少线上站点地址')
+  assert.ok(catalog.includes('无需先浏览网页'), '设计目录未声明可直接推荐')
+  assert.ok(siteMap.includes('/component/<component-id>'), '路由索引缺少组件深链规则')
+  assert.ok(existsSync(downloadPath), '缺少可下载的 Skill ZIP')
+
+  const archiveEntries = readZipEntries(readFileSync(downloadPath))
+  const expectedEntries = {
+    'ui-muse-design/SKILL.md': skill,
+    'ui-muse-design/references/catalog.md': catalog,
+    'ui-muse-design/references/site-map.md': siteMap,
+  }
+  assert.deepEqual(Object.keys(archiveEntries).sort(), Object.keys(expectedEntries).sort(), 'Skill ZIP 文件清单与源码不一致')
+  for (const [path, content] of Object.entries(expectedEntries)) {
+    assert.equal(archiveEntries[path], content, `Skill ZIP 内容与源码不同步：${path}`)
+  }
+
+  const [{ components, namingOf }, { designVariants }, { componentOptions }, { interactions }, { designStyles }, { categories }, { componentStates }, { pagePatterns }, { guidelines }, { componentSemantics }, { styleCodeFormats, buildStyleCode }] = await Promise.all([
     load('data/components.ts'),
     load('data/variants.ts'),
     load('data/options.ts'),
@@ -25,6 +54,7 @@ try {
     load('data/states.ts'),
     load('data/patterns.ts'),
     load('data/guidelines.ts'),
+    load('data/componentSemantics.ts'),
     load('lib/styleCode.ts'),
   ])
 
@@ -53,18 +83,42 @@ try {
   assert.ok(designVariants.length >= 55, '变体内容不足 55 条')
   assert.ok(componentOptions.length >= 43, '可选项不足 43 条')
   assert.ok(interactions.length >= 21, '交互内容不足 21 条')
-  assert.ok(designStyles.length >= 17, '风格内容不足 17 条')
+  assert.ok(designStyles.length >= 20, '风格内容不足 20 条')
   assert.equal(componentStates.length, 9, '状态矩阵应覆盖 9 种状态')
   assert.ok(pagePatterns.length >= 9, '页面范式不足 9 条')
-  assert.ok(guidelines.length >= 12, '指南内容不足 12 条')
+  assert.ok(guidelines.length >= 40, '指南内容不足 40 条')
 
   const componentIds = new Set(components.map((item) => item.id))
   const variantIds = new Set(designVariants.map((item) => item.id))
+  const optionIds = new Set(componentOptions.map((item) => item.id))
   const interactionIds = new Set(interactions.map((item) => item.id))
   const styleIds = new Set(designStyles.map((item) => item.id))
   const stateIds = new Set(componentStates.map((item) => item.id))
+  const patternIds = new Set(pagePatterns.map((item) => item.id))
+  const guidelineIds = new Set(guidelines.map((item) => item.id))
   const categoryIds = new Set(categories.map((item) => item.id))
   const platforms = new Set(['web', 'ios', 'android'])
+
+  const referenceUrls = [...catalog.matchAll(/https:\/\/theemou\.github\.io\/UI-Muse\/[^\s`)]+/g)].map((match) => match[0])
+  assert.ok(referenceUrls.length >= components.length + designStyles.length + designVariants.length + componentOptions.length + interactions.length + componentStates.length + pagePatterns.length + guidelines.length, '设计目录链接数量不足')
+  for (const url of referenceUrls) {
+    const componentId = url.match(/\/component\/([^?&#]+)/)?.[1]
+    const styleId = url.match(/\/styles\/([^?&#]+)/)?.[1]
+    const variantId = url.match(/[?&]variant=([^&#]+)/)?.[1]
+    const optionId = url.match(/#option-([^&#]+)/)?.[1]
+    const interactionId = url.match(/[?&]interaction=([^&#]+)/)?.[1]
+    const stateId = url.match(/[?&]state=([^&#]+)/)?.[1]
+    const patternId = url.match(/[?&]pattern=([^&#]+)/)?.[1]
+    const guidelineId = url.match(/[?&]guide=([^&#]+)/)?.[1]
+    if (componentId) assert.ok(componentIds.has(componentId), `设计目录引用了不存在的组件 ${componentId}`)
+    if (styleId) assert.ok(styleIds.has(styleId), `设计目录引用了不存在的风格 ${styleId}`)
+    if (variantId) assert.ok(variantIds.has(variantId), `设计目录引用了不存在的变体 ${variantId}`)
+    if (optionId) assert.ok(optionIds.has(optionId), `设计目录引用了不存在的可选项 ${optionId}`)
+    if (interactionId) assert.ok(interactionIds.has(interactionId), `设计目录引用了不存在的交互 ${interactionId}`)
+    if (stateId) assert.ok(stateIds.has(stateId), `设计目录引用了不存在的状态 ${stateId}`)
+    if (patternId) assert.ok(patternIds.has(patternId), `设计目录引用了不存在的页面 ${patternId}`)
+    if (guidelineId) assert.ok(guidelineIds.has(guidelineId), `设计目录引用了不存在的指南 ${guidelineId}`)
+  }
 
   for (const component of components) {
     assert.ok(categoryIds.has(component.category), `${component.id} 分类无效`)
@@ -89,7 +143,6 @@ try {
     if (variant.interactionId) assert.ok(interactionIds.has(variant.interactionId), `${variant.id} 关联交互不存在`)
   }
 
-  const optionIds = new Set(componentOptions.map((option) => option.id))
   for (const variantId of variantIds) {
     assert.ok(!optionIds.has(variantId), `${variantId} 同时出现在变体与可选项中，维度不清`)
   }
@@ -114,6 +167,10 @@ try {
         `${option.id} 与其它组件的可选项 ${conflict} 声明冲突`,
       )
     }
+    assert.ok(
+      ['appearance', 'state', 'capability'].includes(option.category),
+      `${option.id} 可选项分类无效：${option.category}`,
+    )
   }
 
   for (const interaction of interactions) {
@@ -121,16 +178,56 @@ try {
     for (const field of ['trigger', 'behavior', 'params', 'avoid', 'cancellation', 'keyboardAlternative', 'reducedMotion']) {
       assert.ok(interaction[field]?.trim(), `${interaction.id} 缺少 ${field}`)
     }
+    assert.ok(interaction.timing, `${interaction.id} 缺少结构化时序 timing`)
+    const timingEntries = Object.entries(interaction.timing ?? {}).filter(([, value]) => value)
+    assert.ok(timingEntries.length >= 1, `${interaction.id} 的 timing 为空`)
+    if (interaction.timing?.duration) {
+      assert.match(interaction.timing.duration, /^\d+(\.\d+)?(ms|s)/, `${interaction.id} 时长格式无效：${interaction.timing.duration}`)
+    }
+    if (interaction.timing?.easing) assert.ok(interaction.timing.easing.trim(), `${interaction.id} 曲线为空`)
+    if (interaction.timing?.threshold) assert.ok(interaction.timing.threshold.trim(), `${interaction.id} 阈值为空`)
     for (const related of interaction.relatedComponentIds) assert.ok(componentIds.has(related), `${interaction.id} 引用了不存在的组件 ${related}`)
   }
+  assert.ok(
+    interactions.filter((item) => item.timing?.duration).length >= 18,
+    '带时长的交互不足 18 条，时序覆盖回退',
+  )
 
-  const tokenKeys = ['radius', 'radiusSm', 'radiusLg', 'borderWidth', 'surface', 'surface2', 'line', 'fg', 'muted', 'primary', 'primarySoft', 'onPrimary', 'shadow', 'shadowLg', 'buttonBg', 'buttonFg', 'shadowButton', 'fieldShadow', 'blur', 'font', 'fontHead', 'letterSpacing']
+  const luminanceOf = (hex) => {
+    const match = hex.match(/^#([0-9a-f]{6})$/i)
+    if (!match) return null
+    const value = parseInt(match[1], 16)
+    const channels = [(value >> 16) & 255, (value >> 8) & 255, value & 255].map((channel) => {
+      const c = channel / 255
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+  }
+  const contrastOn = (foreground, background) => {
+    const surface = background.startsWith('#') ? background : '#ffffff'
+    const a = luminanceOf(foreground)
+    const b = luminanceOf(surface)
+    if (a == null || b == null) return 21
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+  }
+
+  const tokenKeys = ['radius', 'radiusSm', 'radiusLg', 'borderWidth', 'surface', 'surface2', 'line', 'fg', 'muted', 'primary', 'primarySoft', 'onPrimary', 'success', 'warning', 'danger', 'info', 'shadow', 'shadowLg', 'buttonBg', 'buttonFg', 'shadowButton', 'fieldShadow', 'blur', 'font', 'fontHead', 'letterSpacing']
   for (const style of designStyles) {
     for (const key of tokenKeys) assert.ok(typeof style.tokens[key] === 'string' && style.tokens[key], `${style.id} 缺少令牌 ${key}`)
+    for (const semantic of ['success', 'warning', 'danger', 'info']) {
+      const ratio = contrastOn(style.tokens[semantic], style.tokens.surface)
+      assert.ok(ratio >= 3, `${style.id} 的 ${semantic} 与表面色对比度 ${ratio.toFixed(2)} < 3`)
+    }
     assert.equal(style.colorPalette.primary, style.tokens.primary, `${style.id} 主色数据漂移`)
     assert.equal(style.colorPalette.surface, style.tokens.surface, `${style.id} 表面色数据漂移`)
     assert.equal(style.colorPalette.text, style.tokens.fg, `${style.id} 文字色数据漂移`)
     assert.ok(style.bestFor.length && style.avoid, `${style.id} 缺少适用边界`)
+    assert.ok(['low', 'conditional', 'high'].includes(style.a11yRisk), `${style.id} 可用性风险取值无效`)
+    assert.ok(['low', 'medium', 'high'].includes(style.cost), `${style.id} 渲染成本取值无效`)
+    assert.ok(style.requires?.length, `${style.id} 缺少硬性要求`)
+    assert.ok(style.checklist?.length >= 3, `${style.id} 实现检查单至少 3 条`)
+    assert.ok(style.antiPatterns?.length >= 2, `${style.id} 反模式至少 2 条`)
+    if (style.fontPairing) assert.ok(style.fontPairing.head && style.fontPairing.body, `${style.id} 字体搭配不完整`)
     assert.equal(styleCodeFormats.length, 5, `${style.id} 代码导出格式不足`)
     for (const format of styleCodeFormats) assert.ok(buildStyleCode(format.id, style).trim(), `${style.id} ${format.id} 导出为空`)
     assert.ok(buildStyleCode('react', style).includes(':focus-visible'), `${style.id} React 示例缺少焦点样式`)
@@ -140,8 +237,46 @@ try {
     for (const id of pattern.componentIds) assert.ok(componentIds.has(id), `${pattern.id} 引用了不存在的组件 ${id}`)
     for (const id of pattern.stateIds) assert.ok(stateIds.has(id), `${pattern.id} 引用了不存在的状态 ${id}`)
   }
+  const guidelineCategories = new Set(['accessibility', 'form', 'feedback', 'navigation', 'layout', 'motion', 'platform'])
   for (const guideline of guidelines) {
+    assert.ok(guidelineCategories.has(guideline.category), `${guideline.id} 指南分类无效`)
+    assert.ok(['all', 'web', 'app'].includes(guideline.platform), `${guideline.id} 指南平台无效`)
+    assert.ok(['critical', 'high', 'medium', 'low'].includes(guideline.severity), `${guideline.id} 严重级无效`)
+    assert.ok(componentIds.has(guideline.componentId), `${guideline.id} 主归属组件不存在`)
+    assert.ok(guideline.do?.length >= 2, `${guideline.id} 至少需要 2 条「该做」`)
+    assert.ok(guideline.dont?.length >= 2, `${guideline.id} 至少需要 2 条「别做」`)
+    assert.ok(guideline.recommendation?.trim(), `${guideline.id} 缺少一句话原则`)
     for (const id of guideline.relatedComponentIds) assert.ok(componentIds.has(id), `${guideline.id} 引用了不存在的组件 ${id}`)
+    assert.ok(guideline.relatedComponentIds.includes(guideline.componentId), `${guideline.id} 主归属组件不在关联列表里`)
+    for (const id of guideline.variantIds ?? []) {
+      const variant = designVariants.find((item) => item.id === id)
+      assert.ok(variant, `${guideline.id} 引用了不存在的变体 ${id}`)
+      assert.equal(variant.componentId, guideline.componentId, `${guideline.id} 引用了其它组件的变体 ${id}`)
+    }
+    for (const id of guideline.optionIds ?? []) {
+      const option = componentOptions.find((item) => item.id === id)
+      assert.ok(option, `${guideline.id} 引用了不存在的可选项 ${id}`)
+      assert.equal(option.componentId, guideline.componentId, `${guideline.id} 引用了其它组件的可选项 ${id}`)
+    }
+  }
+
+  for (const [componentId, semantics] of Object.entries(componentSemantics)) {
+    assert.ok(componentIds.has(componentId), `语义 ${componentId} 没有对应组件`)
+    assert.ok(semantics.role?.trim(), `${componentId} 语义缺少 role`)
+    assert.ok(semantics.focus?.trim(), `${componentId} 语义缺少焦点说明`)
+    assert.ok(semantics.keyboard?.length >= 2, `${componentId} 至少需要 2 条按键`)
+    for (const row of semantics.keyboard) {
+      assert.ok(row.keys?.trim(), `${componentId} 有按键条目缺少 keys`)
+      assert.ok(row.action?.trim(), `${componentId} 的 ${row.keys} 缺少行为说明`)
+    }
+    assert.ok(semantics.aria?.length >= 1, `${componentId} 至少需要 1 条 aria 状态`)
+    for (const item of semantics.aria) {
+      assert.ok(item.attr?.trim(), `${componentId} 有 aria 条目缺少属性`)
+      assert.ok(item.note?.trim(), `${componentId} 的 ${item.attr} 缺少说明`)
+    }
+    for (const part of semantics.parts ?? []) {
+      assert.ok(part.name?.trim(), `${componentId} 有部件缺少名称`)
+    }
   }
 
   const componentRegistry = { ...generalPreviews, ...dataPreviews, ...feedbackPreviews, ...mobilePreviews }

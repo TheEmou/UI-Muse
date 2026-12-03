@@ -12,6 +12,8 @@ import { CardActions } from '@/components/ui/CardActions'
 import { componentMap, getComponent, namingOf, relatedOf } from '@/data/components'
 import { variantsOf } from '@/data/variants'
 import { optionsOf } from '@/data/options'
+import { guidelines } from '@/data/guidelines'
+import { semanticsOf } from '@/data/componentSemantics'
 import { interactionsForComponent } from '@/data/interactions'
 import { buildComponentPrompt, buildInteractionPrompt, buildOptionPrompt, buildVariantPrompt } from '@/lib/prompt'
 import { categoryMap } from '@/data/categories'
@@ -44,6 +46,14 @@ export function ComponentDetailPage() {
     }
   }, [component, previewStyleId])
 
+  useEffect(() => {
+    if (!component || !window.location.hash.startsWith('#option-')) return
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [component])
+
   const namingRows = useMemo(() => (component ? namingOf(component) : []), [component])
 
   if (!component) {
@@ -64,10 +74,12 @@ export function ComponentDetailPage() {
   const category = categoryMap[component.category]
   const isFavorite = favorites.includes(component.id)
   const related = relatedOf(component)
+  const semantics = semanticsOf(component.id)
   const variants = variantsOf(component.id)
   const options = optionsOf(component.id)
   const currentVariant = variants.find((v) => v.id === activeVariantId) ?? variants[0]
   const interactions = interactionsForComponent(component.id)
+  const pitfalls = guidelines.filter((item) => item.componentId === component.id)
   const style = getStyle(activeStyle)
   const subCategory = category?.children.find((c) => c.id === component.subCategory)
 
@@ -302,7 +314,8 @@ export function ComponentDetailPage() {
                 {options.map((option) => (
                   <article
                     key={option.id}
-                    className="flex h-full flex-col overflow-hidden rounded-xl border border-line bg-canvas transition hover:border-accent/30 hover:shadow-card"
+                    id={`option-${option.id}`}
+                    className="flex h-full flex-col scroll-mt-24 overflow-hidden rounded-xl border border-line bg-canvas transition hover:border-accent/30 hover:shadow-card"
                   >
                     <div className="h-[128px] shrink-0 border-b border-line bg-surface/60">
                       <PreviewThumb kind="option" id={option.id} styleId={activeStyle} />
@@ -336,6 +349,59 @@ export function ComponentDetailPage() {
                         id={option.id}
                       />
                     </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* 避坑：以本组件为主归属的检查项 */}
+          {pitfalls.length > 0 && (
+            <section className="rounded-2xl border border-line bg-surface">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-[13px] font-semibold text-ink">{t('detail.pitfallsTitle')}</span>
+                  <span className="chip">{pitfalls.length}</span>
+                </div>
+                <Link to="/guidelines" className="flex items-center gap-1 text-[11px] text-muted hover:text-accent">
+                  {t('detail.pitfallsAll')} <ArrowUpRight size={11} />
+                </Link>
+              </div>
+              <p className="px-4 pt-3 text-[11.5px] leading-5 text-muted">{t('detail.pitfallsDesc')}</p>
+              <div className="grid gap-3 p-4 sm:grid-cols-2">
+                {pitfalls.map((item) => (
+                  <article key={item.id} className="flex flex-col rounded-xl border border-line bg-canvas p-3.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <Link
+                        to={`/guidelines?guide=${item.id}`}
+                        className="min-w-0 text-[12.5px] font-semibold leading-5 text-ink transition hover:text-accent"
+                      >
+                        {item.title}
+                      </Link>
+                      <span
+                        className={cn(
+                          'shrink-0 rounded border px-1 py-px text-[9px] font-medium',
+                          item.severity === 'critical'
+                            ? 'border-red-500/40 bg-red-500/15 text-red-600'
+                            : item.severity === 'high'
+                              ? 'border-red-500/25 bg-red-500/10 text-red-500'
+                              : item.severity === 'medium'
+                                ? 'border-amber-500/25 bg-amber-500/10 text-amber-600'
+                                : 'border-line bg-elevated text-muted',
+                        )}
+                      >
+                        {labels.severity[item.severity]}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-[11px] leading-5 text-muted">{item.recommendation}</p>
+                    <ul className="mt-2 space-y-1">
+                      {item.do.slice(0, 2).map((line) => (
+                        <li key={line} className="flex gap-1.5 text-[10.5px] leading-5 text-faint">
+                          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-emerald-500" />
+                          {line}
+                        </li>
+                      ))}
+                    </ul>
                   </article>
                 ))}
               </div>
@@ -437,16 +503,34 @@ export function ComponentDetailPage() {
             </ul>
           </section>
 
-          {component.anatomy && (
+          {(component.anatomy || semantics?.parts) && (
             <section className="rounded-2xl border border-line bg-surface p-4">
               <p className="label-xs">{t('detail.anatomy')}</p>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {component.anatomy.map((part) => (
-                  <span key={part} className="chip">
-                    {part}
-                  </span>
-                ))}
-              </div>
+              {semantics?.parts ? (
+                <ul className="mt-2.5 space-y-2">
+                  {semantics.parts.map((part) => (
+                    <li key={part.name} className="text-[11.5px] leading-5">
+                      <span className="flex flex-wrap items-baseline gap-1.5">
+                        <span className="font-medium text-ink">{part.name}</span>
+                        {part.role && (
+                          <code className="rounded border border-line bg-canvas px-1 py-0.5 font-mono text-[9.5px] text-faint">
+                            {part.role}
+                          </code>
+                        )}
+                      </span>
+                      {part.desc && <span className="mt-0.5 block text-faint">{part.desc}</span>}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {component.anatomy!.map((part) => (
+                    <span key={part} className="chip">
+                      {part}
+                    </span>
+                  ))}
+                </div>
+              )}
             </section>
           )}
 
@@ -506,6 +590,72 @@ export function ComponentDetailPage() {
         </section>
       )}
 
+      {semantics && (
+        <section className="mt-8">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="label-xs">Keyboard &amp; ARIA</p>
+              <h2 className="section-title mt-2">{t('detail.semanticsTitle')}</h2>
+              <p className="mt-1.5 max-w-2xl text-[12.5px] leading-6 text-muted">
+                {t('detail.semanticsDesc')}
+              </p>
+            </div>
+            <span className="rounded-md border border-line bg-surface px-2 py-1 font-mono text-[11px] text-muted">
+              {semantics.role}
+            </span>
+          </div>
+
+          <div className="mt-4 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+            <div className="self-start rounded-2xl border border-line bg-surface p-4">
+              <p className="label-xs">{t('detail.keyboardTitle')}</p>
+              <table className="mt-3 w-full border-collapse text-left text-[12px]">
+                <thead>
+                  <tr className="text-[10px] uppercase tracking-wider text-faint">
+                    <th className="w-[38%] border-b border-line pb-2 font-medium">{t('detail.keyboardKeys')}</th>
+                    <th className="border-b border-line pb-2 font-medium">{t('detail.keyboardAction')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {semantics.keyboard.map((row) => (
+                    <tr key={row.keys} className="align-top">
+                      <td className="border-b border-line/60 py-2 pr-3">
+                        <kbd className="rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-[10.5px] text-ink">
+                          {row.keys}
+                        </kbd>
+                      </td>
+                      <td className="border-b border-line/60 py-2 text-muted">{row.action}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-line bg-surface p-4">
+                <p className="label-xs">{t('detail.focusTitle')}</p>
+                <p className="mt-2 text-[12px] leading-6 text-muted">{semantics.focus}</p>
+                {semantics.roleNote && (
+                  <p className="mt-2 border-t border-line pt-2 text-[11px] leading-5 text-faint">
+                    {semantics.roleNote}
+                  </p>
+                )}
+              </div>
+              <div className="rounded-2xl border border-line bg-surface p-4">
+                <p className="label-xs">{t('detail.ariaTitle')}</p>
+                <ul className="mt-2 space-y-2">
+                  {semantics.aria.map((item) => (
+                    <li key={item.attr} className="text-[11.5px] leading-5">
+                      <code className="font-mono text-[10.5px] text-ink">{item.attr}</code>
+                      <span className="mt-0.5 block text-faint">{item.note}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {interactions.length > 0 && (
         <section className="mt-12">
           <div className="flex flex-wrap items-end justify-between gap-2">
@@ -532,6 +682,17 @@ export function ComponentDetailPage() {
                 <div className="flex flex-1 flex-col p-3.5">
                   <h3 className="text-[13px] font-semibold text-ink">{pickName(lang, item)}</h3>
                   <p className="mt-1 text-[11px] leading-5 text-muted">{item.trigger}</p>
+                  {item.timing && (
+                    <p className="mt-1 font-mono text-[10px] leading-4 text-faint">
+                      {[
+                        item.timing.duration,
+                        item.timing.easing,
+                        item.timing.threshold ? `${t('interactions.timingThreshold')} ${item.timing.threshold}` : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                  )}
                   <CardActions
                     className="mt-auto border-t border-line pt-2.5"
                     text={buildInteractionPrompt(item.id)}

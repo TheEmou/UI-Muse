@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, Code2, Download, Layers, TriangleAlert, Type } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Code2, Download, Gauge, Layers, ListChecks, TriangleAlert, Type } from 'lucide-react'
 import { designStyles, getStyle } from '@/data/styles'
 import { components } from '@/data/components'
 import { ComponentCard } from '@/components/ui/ComponentCard'
@@ -158,6 +158,10 @@ export function StyleDetailPage() {
                 [t('styleDetail.colorBackground'), style.colorPalette.background],
                 [t('styleDetail.colorSurface'), style.colorPalette.surface],
                 [t('styleDetail.colorText'), style.colorPalette.text],
+                [t('styleDetail.colorSuccess'), style.tokens.success],
+                [t('styleDetail.colorWarning'), style.tokens.warning],
+                [t('styleDetail.colorDanger'), style.tokens.danger],
+                [t('styleDetail.colorInfo'), style.tokens.info],
               ].map(([label, color]) => (
                 <div key={label} className="flex items-center gap-2.5">
                   <span
@@ -176,6 +180,22 @@ export function StyleDetailPage() {
               <Type size={14} className="text-accent" /> {t('styleDetail.fontHint')}
             </p>
             <p className="mt-3 text-[12.5px] leading-6 text-muted">{style.fontHint}</p>
+            {style.fontPairing && (
+              <>
+                <p className="label-xs mt-4">{t('styleDetail.fontPairing')}</p>
+                <div className="mt-2 grid gap-1.5">
+                  {[
+                    [t('styleDetail.fontPairingHead'), style.fontPairing.head],
+                    [t('styleDetail.fontPairingBody'), style.fontPairing.body],
+                  ].map(([label, value]) => (
+                    <div key={label} className="flex items-center justify-between gap-2 rounded-lg bg-canvas px-2.5 py-1.5">
+                      <span className="text-[10.5px] text-faint">{label}</span>
+                      <code className="truncate font-mono text-[10.5px] text-ink">{value}</code>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
             <p className="label-xs mt-4">{t('styleDetail.representatives')}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {style.representatives.map((item) => (
@@ -205,6 +225,61 @@ export function StyleDetailPage() {
               <TriangleAlert size={14} className="text-accent" /> {t('styleDetail.boundaries')}
             </p>
             <p className="mt-3 text-[12.5px] leading-6 text-muted">{style.avoid}</p>
+            <ul className="mt-3 space-y-1.5 border-t border-line pt-3">
+              {style.antiPatterns.map((item) => (
+                <li key={item} className="flex gap-2 text-[11.5px] leading-5 text-faint">
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-red-400" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <section className="rounded-2xl border border-line bg-surface p-5">
+            <p className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+              <ListChecks size={14} className="text-accent" /> {t('styleDetail.checklist')}
+            </p>
+            <p className="mt-1 text-[11px] text-faint">{t('styleDetail.checklistNote')}</p>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {style.checklist.map((item) => (
+                <li key={item} className="flex items-start gap-2 rounded-lg bg-canvas px-2.5 py-2 text-[11.5px] leading-5 text-muted">
+                  <Check size={12} className="mt-1 shrink-0 text-accent" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="rounded-2xl border border-line bg-surface p-5">
+            <p className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+              <Gauge size={14} className="text-accent" /> {t('styleDetail.a11yRisk')}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <span
+                className={`rounded-md border px-2 py-1 text-[11px] font-medium ${
+                  style.a11yRisk === 'low'
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600'
+                    : style.a11yRisk === 'conditional'
+                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-600'
+                      : 'border-red-500/30 bg-red-500/10 text-red-600'
+                }`}
+              >
+                {labels.risk[style.a11yRisk]}
+              </span>
+              <span className="rounded-md border border-line bg-canvas px-2 py-1 text-[11px] text-muted">
+                {labels.cost[style.cost]}
+              </span>
+            </div>
+            <p className="label-xs mt-4">{t('styleDetail.requires')}</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {style.requires.map((item) => (
+                <span key={item} className="chip">
+                  {labels.requirement[item]}
+                </span>
+              ))}
+            </div>
           </section>
         </div>
 

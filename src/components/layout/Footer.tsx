@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, Github } from 'lucide-react'
+import { ArrowUpRight, Download, Github } from 'lucide-react'
 import { components } from '@/data/components'
 import { designStyles } from '@/data/styles'
 import { categories } from '@/data/categories'
@@ -60,6 +60,15 @@ export function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <a
+                href={`${import.meta.env.BASE_URL}downloads/ui-muse-design-skill.zip`}
+                download="ui-muse-design-skill.zip"
+                className="inline-flex items-center gap-1.5 transition hover:text-accent"
+              >
+                <Download size={12} /> {t('footer.downloadSkill')}
+              </a>
+            </li>
           </ul>
         </div>
         <div>

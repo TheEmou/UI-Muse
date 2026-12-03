@@ -126,13 +126,13 @@ export const statePreviews: Record<ComponentStateId, () => JSX.Element> = {
     <div className={panel}>
       <div className="flex items-center justify-between">
         <span className="pv-chip" style={{ background: '#fee2e2', color: '#b91c1c' }}>ERROR</span>
-        <AlertCircle size={13} style={{ color: '#dc2626' }} />
+        <AlertCircle size={13} style={{ color: 'var(--pv-danger, #dc2626)' }} />
       </div>
       <div className="mt-3 space-y-1">
         <span className="text-[8px] font-medium">工作邮箱</span>
-        <div className="pv-field" style={{ borderColor: '#dc2626', color: 'var(--pv-fg)' }}>hello@</div>
+        <div className="pv-field" style={{ borderColor: 'var(--pv-danger, #dc2626)', color: 'var(--pv-fg)' }}>hello@</div>
       </div>
-      <p className="mt-1.5 flex items-center gap-1 text-[8px]" style={{ color: '#dc2626' }}>
+      <p className="mt-1.5 flex items-center gap-1 text-[8px]" style={{ color: 'var(--pv-danger, #dc2626)' }}>
         <AlertCircle size={9} /> 请输入完整的邮箱地址，例如 name@company.com
       </p>
       <div className="mt-3 flex justify-end gap-2">

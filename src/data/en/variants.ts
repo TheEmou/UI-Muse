@@ -224,6 +224,16 @@ export const variantsEn: Record<string, VariantTextEn> = {
     features: ['Icon + label', 'Filled when selected', 'Equal widths'],
     behaviors: ['Tap to switch', 'Selected icon becomes solid', 'Swipe to switch'],
   },
+  'tabs-boxed': {
+    summary: 'Each tab is a separate button; the selected one takes a fill and border — for settings pages with strongly parallel options.',
+    features: ['Separate buttons', 'Filled when selected', '4px gap in group'],
+    behaviors: ['Tap to switch', '8px radius shared by the group', 'Scrolls when there are many tabs'],
+  },
+  'tabs-lift': {
+    summary: 'The selected tab lifts and joins the panel like a folder tab — for content-led detail pages.',
+    features: ['Selected tab lifts 4px', 'Seamless with the panel', 'Unselected sits below'],
+    behaviors: ['Tap to switch', '160ms height transition', 'Panel edge aligns to the selected tab'],
+  },
   'modal-confirm': {
     summary: 'A narrow dialog with an icon and two buttons — the last guard before an irreversible delete.',
     features: ['360px wide', 'Destructive action in red', 'Focus defaults to cancel'],

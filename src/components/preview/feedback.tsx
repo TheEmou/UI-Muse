@@ -80,7 +80,7 @@ export const feedbackPreviews: Record<string, () => JSX.Element> = {
   message: () => (
     <div className="space-y-2">
       <div className="pv-pop flex w-[196px] items-center gap-2 px-2.5 py-2">
-        <Check size={12} style={{ color: '#16a34a' }} />
+        <Check size={12} style={{ color: 'var(--pv-success, #16a34a)' }} />
         <span className="text-[10px]">保存成功</span>
         <span className="ml-auto text-[8px] pv-muted">2s</span>
       </div>
@@ -89,7 +89,7 @@ export const feedbackPreviews: Record<string, () => JSX.Element> = {
         <span className="text-[10px]">组件名称已复制</span>
       </div>
       <div className="pv-pop flex w-[196px] items-center gap-2 px-2.5 py-2">
-        <X size={12} style={{ color: '#dc2626' }} />
+        <X size={12} style={{ color: 'var(--pv-danger, #dc2626)' }} />
         <span className="text-[10px]">网络异常，请重试</span>
       </div>
     </div>
@@ -441,7 +441,7 @@ export const feedbackPreviews: Record<string, () => JSX.Element> = {
       <div className="pv-surface-box p-1.5">
         <div className="mb-1 flex items-center justify-between text-[7.5px] pv-muted">
           <span>访问趋势</span>
-          <span style={{ color: '#16a34a' }}>+12%</span>
+          <span style={{ color: 'var(--pv-success, #16a34a)' }}>+12%</span>
         </div>
         <div className="flex h-9 items-end gap-1">
           {[40, 62, 48, 72, 56, 84, 66, 92].map((h, i) => (
@@ -633,7 +633,7 @@ export const feedbackPreviews: Record<string, () => JSX.Element> = {
           </div>
         ))}
       </div>
-      <div className="text-center text-[8px]" style={{ color: '#dc2626' }}>
+      <div className="text-center text-[8px]" style={{ color: 'var(--pv-danger, #dc2626)' }}>
         退出登录
       </div>
     </div>

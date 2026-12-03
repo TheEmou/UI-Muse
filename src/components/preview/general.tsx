@@ -740,7 +740,7 @@ export const generalPreviews: Record<string, () => JSX.Element> = {
       <div>
         <div className="mb-1 flex items-center gap-1 text-[9px] font-medium">
           {m('组件名称', 'Component name')}
-          <span style={{ color: '#dc2626' }}>*</span>
+          <span style={{ color: 'var(--pv-danger, #dc2626)' }}>*</span>
         </div>
         <div className="pv-field pv-field--focus justify-between">
           <span className="truncate" style={{ color: 'var(--pv-fg)' }}>

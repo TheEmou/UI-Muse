@@ -1,7 +1,7 @@
 # UI Muse 内容目录
 
-> 更新日期：2026-12-02
-> 数据基线：85 个组件、55 个变体、43 个可选项、21 个交互、17 种风格、46 组配色、9 种状态、9 个页面范式、15 条指南。
+> 更新日期：2026-12-03
+> 数据基线：85 个组件、57 个变体、46 个可选项、21 个交互、20 种风格、52 组配色、9 种状态、9 个页面范式、46 条指南。
 
 本文档用于快速了解当前已收录内容。完整字段、预览与复制能力以站点页面为准；内容扩展流程见 [HANDOFF.md](./HANDOFF.md)。
 
@@ -10,16 +10,19 @@
 | 维度 | 数量 |
 | --- | ---: |
 | 组件 | 85 |
-| 形态变体 | 55 |
-| 可选项 | 43 |
+| 形态变体 | 57 |
+| 可选项 | 46 |
 | 交互模式 | 21 |
-| 设计风格 | 17 |
-| 风格配色组 | 46 |
+| 设计风格 | 20 |
+| 风格配色组 | 52 |
 | 组件状态 | 9 |
 | 页面范式 | 9 |
-| 避坑指南 | 15 |
+| 避坑指南 | 46 |
+| 组件语义（键盘 / ARIA） | 16 |
 
 组件的风格预览由「组件 × 风格」自动组合，不计为独立内容条目。
+
+语义层只覆盖有明确交互模式的组件（按钮、表单控件、弹层、表格、日期选择等）；纯展示组件不编造键盘行为。字段定义与扩展方式见 [DEVELOPMENT-PLAN.md](./DEVELOPMENT-PLAN.md)。
 
 ## 一、组件
 
@@ -185,6 +188,9 @@
 | High Contrast / `high-contrast` | 产品调性 | 明确边界与高对比，不让任何状态靠猜 | `#000000` | Web / iOS / Android | WCAG AA | 极简 | 公共服务与政务；无障碍优先产品；老年及工业操作界面 | 低对比灰阶、装饰性渐变、仅靠颜色区分的状态。 |
 | M3 Expressive / `m3-expressive` | 设计体系 | 动态色、强调字阶与大胆形状，让界面有情绪 | `#6750a4` | Web / iOS / Android | WCAG AA | 表现力 | Android 与 Material 产品；需要表达活力的工具首页；内容与社交类 App | 极度克制的高密度后台、不能接受弹性动效的工业控制界面。 |
 | Editorial Serif / `editorial` | 视觉美学 | 暖纸底、衬线大标题与克制的编辑秩序 | `#1f3a5f` | Web | WCAG AA | 极简 | 杂志与专题报道；文化机构与出版品牌；长文阅读与品牌叙事 | 高密度数据后台、需要强动效与高饱和品牌色的活动页。 |
+| 黏土拟态风 / `claymorphism` | 视觉美学 | 像捏出来的软块，光从正面打来 | `#6f52e8` | Web / iOS / Android | WCAG AA | 细微 | 儿童与教育产品；轻量待办与习惯养成；需要亲和力的营销页 | 数据密集后台、需要锐利专业感的金融工具。 |
+| Bauhaus 包豪斯 / `bauhaus` | 视觉美学 | 三原色、几何形与黑描边的构成 | `#d92b2b` | Web | WCAG AA | 极简 | 展览与文化活动；设计工作室站点；教育与出版内容 | 需要柔和层级的企业后台、以暗色与影像为主的媒体界面。 |
+| Terminal 终端风 / `terminal` | 产品调性 | 黑底荧光、等宽字体与光标节奏 | `#57e389` | Web | 需对比度复核 | 极简 | 开发者工具与 CLI 产品；日志与监控界面；极简工具站 | 消费级电商、依赖图像与高饱和品牌色的页面。 |
 
 > 每个风格另带 2–4 组配色（`src/data/stylePalettes.ts`），只替换强调色，圆角 / 描边 / 投影 / 字阶不变。向导第 3 步单选一种风格后，在卡片内底部选配色组。
 
@@ -207,6 +213,9 @@
 | `high-contrast` | 黑蓝 · 黑品红 · 黑绿（主色同为 `#000000`，差异在浅底与按钮色） |
 | `m3-expressive` | 珊瑚 `#984061` · 青碧 `#00696d` |
 | `editorial` | 酒红 `#7f1d1d` · 松绿 `#2f5d50` |
+| `claymorphism` | 抹茶 `#4f7a3a` · 蜜桃 `#d9644a` |
+| `bauhaus` | 钴蓝 `#0057b8` · 赭黄 `#b06a00` |
+| `terminal` | 琥珀 `#f5a524` · 冰蓝 `#5cc8ff` |
 
 ## 三、形态变体
 
@@ -233,7 +242,7 @@
 | 胶囊步进器 / `stepper-pill` | `stepper` | Pill Stepper | 整体做成一个胶囊，加减在两端、数值居中，比方框更轻、更适合卡片内。 | iOS / Android / Web | — |
 | 侧边导航轨 / `tabbar-rail` | `bottomtabbar` | Navigation Rail | 平板和桌面上把底栏折成左侧窄轨，图标与选中指示纵向排列，窄屏再回到底部横条。 | Web / iOS | — |
 
-### container · 承载方式（19）
+### container · 承载方式（21）
 
 > Container
 
@@ -258,6 +267,8 @@
 | 侧滑推开页面 / `drawer-push` | `drawer` | Push Drawer | 抽屉从侧边推开主内容而非覆盖，保留原页面层级和空间连续感。 | Web / iOS / Android | — |
 | Bento 便当格 / `card-bento` | `card` | Bento Grid | 用 2×2、3×2 等不等宽格网拼合多张卡片，重点卡占两格，形成有节奏的仪表盘首页。 | Web / iOS / Android | — |
 | 底部选择面板 / `select-sheet` | `select` | Sheet Picker | 移动端点击选择器后从底部升起面板，选项多时仍可搜索，选中后即时回填。 | iOS / Android | — |
+| 盒式标签 / `tabs-boxed` | `tabs` | Boxed Tabs | 每个标签是一枚独立按钮，选中项用底色与描边凸显，适合并列关系强的设置页。 | Web / iOS / Android | — |
+| 上浮标签 / `tabs-lift` | `tabs` | Lifted Tabs | 选中标签向上抬起并与内容面板连成一体，像文件夹标签，适合内容为主的详情页。 | Web | — |
 
 ### density · 信息密度（11）
 
@@ -304,92 +315,80 @@
 
 ## 四、可选项
 
-> 可选项 = 叠加在变体之上的能力开关，只改「有没有这个能力」，不改组件骨架与位置；与变体互斥的组合在数据层用 `excludesVariantIds` 声明。
+> 可选项 = 叠加在变体之上的能力开关，只改「有没有这个能力」，不改组件骨架与位置；与变体互斥用 `excludesVariantIds`，选项之间互斥用 `conflictsWith`。
 
-### input · 输入与选择（9）
+> 分类按「改的是什么」分三轴：形态 18 / 状态 7 / 能力 21。
 
-| 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
-| --- | --- | --- | --- | --- | --- |
-| 单选即关闭 / `actionsheet-single` | `actionsheet` | Single Select | 每个选项前带勾选，点选即生效并关闭面板，适合一次只选一个值的场景。 | Web / iOS / Android | — |
-| 多选标签 / `select-multi` | `select` | Multi Tags | 选中的值以标签形式堆在输入框内，随时可删，适合 3–8 个的有限多选。 | Web / iOS / Android | — |
-| 预设快捷范围 / `datepicker-presets` | `datepicker` | Preset Ranges | 把「今天 / 近 7 天 / 近 30 天」放在日历前，先快捷选再微调。 | Web / iOS / Android | — |
-| 状态文字 / `switch-labeled` | `switch` | Labeled Switch | 轨道内直接写「开 / 关」，降低第一次使用时的理解成本。 | Web / iOS / Android | — |
-| 即时校验 / `form-inline-validation` | `form` | Inline Validation | 校验提示紧跟字段，失焦或修正后就地反馈，不靠提交时的错误汇总。 | Web / iOS / Android | 默认开启 |
-| 一键清空 / `input-clearable` | `input` | Clear Button | 有值时右侧出现清除按钮，点击清空并保持聚焦，空值时不占位。 | Web / iOS / Android | 默认开启 |
-| 字数计数 / `input-counter` | `input` | Character Counter | 右下角显示当前字数与上限，接近上限时变色提示。 | Web / iOS / Android | — |
-| 密码可见切换 / `input-password-toggle` | `input` | Password Toggle | 密码框右侧提供显示 / 隐藏切换，切换时保持光标位置。 | Web / iOS / Android | — |
-| 可清空 / `select-clearable` | `select` | Clearable Select | 有选中值时悬停显示清除入口，点击清空但不打开下拉。 | Web / iOS / Android | — |
+### appearance · 形态（18）
 
-### density · 密度与布局（6）
+> 只改外观、几何、密度与排布，不新增行为路径。
 
 | 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
 | --- | --- | --- | --- | --- | --- |
 | 纯图标 / `tabbar-icon-only` | `bottomtabbar` | Icons Only | 去掉文字只留图标，用选中圆点表达状态，可叠加在贴边、胶囊或凸起形态上。 | Web / iOS / Android | — |
+| 沉浸透明 / `navbar-immersive` | `navbar` | Immersive Header | 导航栏透明叠在头图上，滚过首屏后补背景，可与标准或大标题布局叠加。 | Web / iOS / Android | — |
+| 分组吸顶 / `list-grouped` | `list` | Grouped & Sticky | 按类型或首字母分组，组标题滚动吸顶，长列表也能保持方向感。 | iOS / Android | — |
 | 可滚动标签 / `tabs-scrollable` | `tabs` | Scrollable Tabs | 标签总宽超过一屏时横向滚动，选中项自动居中，不改变标签本身的样式。 | Web / iOS / Android | — |
 | 首列冻结 / `table-sticky-column` | `table` | Sticky Column | 横向滚动时首列固定，右侧列滚动，宽表也能知道自己在看哪一行。 | Web | — |
 | 紧凑密度 / `table-compact` | `table` | Compact Density | 行高压到 36px、字号 12px，一屏多放 40% 的行。 | Web | — |
 | 斑马纹 / `table-zebra` | `table` | Zebra Rows | 行与行交替底色，横向读长表格时不串行。 | Web | — |
+| 状态文字 / `switch-labeled` | `switch` | Labeled Switch | 轨道内直接写「开 / 关」，降低第一次使用时的理解成本。 | Web / iOS / Android | — |
 | 折叠路径 / `breadcrumb-collapsed` | `breadcrumb` | Collapsed Trail | 层级过深时把中间层收进省略号，只留首尾，避免撑破一行。 | Web | — |
+| 分组选项 / `select-grouped` | `select` | Grouped Options | 下拉里用分组标题组织选项，组标题吸顶，键盘可跨组移动。 | Web / iOS / Android | — |
+| 角标 / `tabs-badge` | `tabs` | Tab Badge | 标签右上角显示未读红点或数字，超过 99 显示 99+。 | Web / iOS / Android | — |
+| 角标 / `tabbar-badge` | `bottomtabbar` | Tab Bar Badge | 底栏图标右上角显示未读，最多 99+。 | Web / iOS / Android | — |
+| 紧凑尺寸 / `button-compact` | `button` | Compact Size | 高度压到 28–32px、水平内边距收窄，适合工具栏、表格行与筛选条。 | Web / iOS / Android | — |
+| 紧凑输入 / `input-compact` | `input` | Compact Input | 输入框高度压到 30–32px，用于筛选条和字段较多的编辑页，不改变字号可读性。 | Web / iOS / Android | — |
+| 紧凑卡片 / `card-compact` | `card` | Compact Card | 缩小内边距与标题字号，保留卡片边界与信息层级，让一屏容纳更多条目。 | Web / iOS / Android | — |
+| 触控热区 / `icon-touch-target` | `icon` | Touch Target | 图标视觉尺寸保持 16–20px，但可点击热区扩到至少 44×44px，移动端不必“点得准”。 | Web / iOS / Android | — |
+| 全宽按钮 / `button-block` | `button` | Block Button | 按钮撑满容器宽度，主操作在移动端更易点中，适合表单底部、登录页与底部操作栏。 | Web / iOS / Android | — |
+| 全宽输入 / `input-block` | `input` | Block Input | 输入框撑满容器宽度，与标签、帮助文本左对齐，适合移动端表单与单列设置页。 | Web / iOS / Android | — |
 
-### data · 数据能力（8）
+### state · 状态（7）
+
+> 描述某一时刻的表现：加载、错误、空、焦点、计数。
 
 | 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
 | --- | --- | --- | --- | --- | --- |
+| 字数计数 / `input-counter` | `input` | Character Counter | 右下角显示当前字数与上限，接近上限时变色提示。 | Web / iOS / Android | — |
+| 加载中 / `button-loading` | `button` | Loading | 提交后立即进入加载态，保留原按钮宽度与位置，防止重复点击并播报忙碌状态。 | Web / iOS / Android | — |
+| 错误态 / `input-error` | `input` | Error State | 校验失败时输入框转为错误边界，并在下方给出可执行的修正提示，而不是只说“输入有误”。 | Web / iOS / Android | — |
+| 空状态 / `table-empty` | `table` | Empty State | 没有数据时保留表头与列宽，用一句原因和一个恢复动作替代空白区域。 | Web | — |
+| 键盘焦点环 / `button-focus-ring` | `button` | Focus Ring | 只在键盘导航时显示 2px 焦点环与 2px 偏移，鼠标点击不出现，兼顾可见性与干净。 | Web | — |
+| 键盘标签导航 / `tabs-focus-ring` | `tabs` | Keyboard Tabs | 标签组使用 roving tabindex，左右方向键切换，Home/End 跳到首尾，焦点始终可见。 | Web | — |
+| 加载骨架 / `table-loading` | `table` | Loading Rows | 数据未回来时保留表头与列宽，用骨架行占位，刷新时不跳高度也不闪空态。 | Web | — |
+
+### capability · 能力（21）
+
+> 新增一条可执行的行为路径：搜索、多选、保存、展开、堆叠。
+
+| 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
+| --- | --- | --- | --- | --- | --- |
+| 滚动隐藏 / `tabbar-auto-hide` | `bottomtabbar` | Hide on Scroll | 向下滚动收起底栏、向上回滚重新出现，贴边、胶囊、凸起三种形态都能叠加。 | Web / iOS / Android | — |
+| 单选即关闭 / `actionsheet-single` | `actionsheet` | Single Select | 每个选项前带勾选，点选即生效并关闭面板，适合一次只选一个值的场景。 | Web / iOS / Android | — |
+| 卡内展开 / `card-expandable` | `card` | Expand in Place | 卡片默认只露摘要，点击在卡内展开详情，不跳页也不弹层。 | Web / iOS / Android | — |
+| 可展开行 / `table-expandable` | `table` | Expandable Rows | 行内展开详情，不跳页；可与表格的任何形态共存。 | Web | — |
+| 多选标签 / `select-multi` | `select` | Multi Tags | 选中的值以标签形式堆在输入框内，随时可删，适合 3–8 个的有限多选。 | Web / iOS / Android | — |
 | 远程搜索 / `select-async-search` | `select` | Async Search | 在选项内输入关键词异步拉取候选，替代一次展开全部选项。 | Web / iOS / Android | — |
+| 预设快捷范围 / `datepicker-presets` | `datepicker` | Preset Ranges | 把「今天 / 近 7 天 / 近 30 天」放在日历前，先快捷选再微调。 | Web / iOS / Android | — |
+| 层叠多级 / `modal-stacked` | `modal` | Stacked Modals | 新弹窗叠在前一层之上并逐层收窄，关闭后回到原来的确认上下文。 | Web / iOS / Android | — |
+| 多条堆叠 / `message-stack` | `message` | Stacked Toasts | 多条提示纵向堆叠，最新的在下方，最多 3 条后顶掉最旧。 | Web / iOS / Android | — |
+| 即时校验 / `form-inline-validation` | `form` | Inline Validation | 校验提示紧跟字段，失焦或修正后就地反馈，不靠提交时的错误汇总。 | Web / iOS / Android | 默认开启 |
 | 自动保存 / `form-autosave` | `form` | Autosave | 停止输入后自动保存草稿，用轻量状态代替显式提交。 | Web / iOS / Android | — |
-| 分组选项 / `select-grouped` | `select` | Grouped Options | 下拉里用分组标题组织选项，组标题吸顶，键盘可跨组移动。 | Web / iOS / Android | — |
+| 同类归组 / `notification-grouped` | `notification` | Grouped Notifications | 同一来源的连续通知合并成一条摘要，展开后才看逐条内容。 | Web / iOS / Android | — |
+| 一键清空 / `input-clearable` | `input` | Clear Button | 有值时右侧出现清除按钮，点击清空并保持聚焦，空值时不占位。 | Web / iOS / Android | 默认开启 |
+| 密码可见切换 / `input-password-toggle` | `input` | Password Toggle | 密码框右侧提供显示 / 隐藏切换，切换时保持光标位置。 | Web / iOS / Android | — |
+| 可清空 / `select-clearable` | `select` | Clearable Select | 有选中值时悬停显示清除入口，点击清空但不打开下拉。 | Web / iOS / Android | — |
 | 列排序 / `table-sortable` | `table` | Sortable Columns | 表头支持升序 / 降序 / 取消三态，排序时保持分页与筛选。 | Web | — |
 | 列筛选 / `table-filterable` | `table` | Column Filters | 表头提供筛选入口，条件以 chip 回显并可单独清除。 | Web | — |
 | 行勾选 / `table-selectable` | `table` | Row Selection | 首列复选框，表头支持全选与半选，选中行可批量操作。 | Web | — |
 | 行内编辑 / `table-inline-edit` | `table` | Inline Edit | 点击单元格就地进入编辑，Enter 保存、Esc 取消，不打开弹窗也不离开当前列表。 | Web | — |
 | 多文件 / `upload-multi` | `upload` | Multiple Files | 一次选择多个文件，列表逐项显示进度与重试。 | Web / iOS / Android | — |
-
-### motion · 动效与行为（3）
-
-| 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
-| --- | --- | --- | --- | --- | --- |
-| 滚动隐藏 / `tabbar-auto-hide` | `bottomtabbar` | Hide on Scroll | 向下滚动收起底栏、向上回滚重新出现，贴边、胶囊、凸起三种形态都能叠加。 | Web / iOS / Android | — |
-| 沉浸透明 / `navbar-immersive` | `navbar` | Immersive Header | 导航栏透明叠在头图上，滚过首屏后补背景，可与标准或大标题布局叠加。 | Web / iOS / Android | — |
 | 侧滑返回 / `navbar-back-gesture` | `navbar` | Back Swipe | 从左缘右滑触发返回，动画跟手，与返回按钮行为一致。 | iOS | — |
 
-### content · 内容组织（8）
-
-| 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
-| --- | --- | --- | --- | --- | --- |
-| 卡内展开 / `card-expandable` | `card` | Expand in Place | 卡片默认只露摘要，点击在卡内展开详情，不跳页也不弹层。 | Web / iOS / Android | — |
-| 分组吸顶 / `list-grouped` | `list` | Grouped & Sticky | 按类型或首字母分组，组标题滚动吸顶，长列表也能保持方向感。 | iOS / Android | — |
-| 可展开行 / `table-expandable` | `table` | Expandable Rows | 行内展开详情，不跳页；可与表格的任何形态共存。 | Web | — |
-| 层叠多级 / `modal-stacked` | `modal` | Stacked Modals | 新弹窗叠在前一层之上并逐层收窄，关闭后回到原来的确认上下文。 | Web / iOS / Android | — |
-| 多条堆叠 / `message-stack` | `message` | Stacked Toasts | 多条提示纵向堆叠，最新的在下方，最多 3 条后顶掉最旧。 | Web / iOS / Android | — |
-| 同类归组 / `notification-grouped` | `notification` | Grouped Notifications | 同一来源的连续通知合并成一条摘要，展开后才看逐条内容。 | Web / iOS / Android | — |
-| 角标 / `tabs-badge` | `tabs` | Tab Badge | 标签右上角显示未读红点或数字，超过 99 显示 99+。 | Web / iOS / Android | — |
-| 角标 / `tabbar-badge` | `bottomtabbar` | Tab Bar Badge | 底栏图标右上角显示未读，最多 99+。 | Web / iOS / Android | — |
-
-### state · 状态完整性（3）
-
-| 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
-| --- | --- | --- | --- | --- | --- |
-| 加载中 / `button-loading` | `button` | Loading | 提交后立即进入加载态，保留原按钮宽度与位置，防止重复点击并播报忙碌状态。 | Web / iOS / Android | — |
-| 错误态 / `input-error` | `input` | Error State | 校验失败时输入框转为错误边界，并在下方给出可执行的修正提示。 | Web / iOS / Android | — |
-| 空状态 / `table-empty` | `table` | Empty State | 没有数据时保留表头与列宽，用一句原因和一个恢复动作替代空白区域。 | Web | — |
-
-### size · 尺寸与密度（3）
-
-| 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
-| --- | --- | --- | --- | --- | --- |
-| 紧凑尺寸 / `button-compact` | `button` | Compact Size | 高度压到 28–32px、水平内边距收窄，适合工具栏、表格行与筛选条。 | Web / iOS / Android | — |
-| 紧凑输入 / `input-compact` | `input` | Compact Input | 输入框高度压到 30–32px，用于筛选条和字段较多的编辑页。 | Web / iOS / Android | — |
-| 紧凑卡片 / `card-compact` | `card` | Compact Card | 缩小内边距与标题字号，保留卡片边界与信息层级。 | Web / iOS / Android | — |
-
-### accessibility · 可访问性（3）
-
-| 可选项 / ID | 所属组件 | 英文名 | 摘要 | 平台 | 默认 |
-| --- | --- | --- | --- | --- | --- |
-| 键盘焦点环 / `button-focus-ring` | `button` | Focus Ring | 只在键盘导航时显示 2px 焦点环与 2px 偏移。 | Web | — |
-| 键盘标签导航 / `tabs-focus-ring` | `tabs` | Keyboard Tabs | 标签组使用 roving tabindex，左右方向键切换，Home/End 跳到首尾。 | Web | — |
-| 触控热区 / `icon-touch-target` | `icon` | Touch Target | 图标视觉尺寸保持 16–20px，但可点击热区扩到至少 44×44px。 | Web / iOS / Android | — |
-
 ## 五、交互模式
+
+> 每条交互除「参数」整句外，还有结构化的 `timing`：`duration`（时长）、`easing`（曲线）、`threshold`（阈值）。交互页以三枚标签展示，提示词输出「时序：时长 …；曲线 …；阈值 …」；`reducedMotion` 保持叙述字段，说明怎么降级而不是多久。
 
 | 交互 / ID | 分类 | 触发 | 反馈 | 参数 | 平台 |
 | --- | --- | --- | --- | --- | --- |
@@ -445,125 +444,503 @@
 
 ## 八、避坑与无障碍指南
 
+共 46 条，每条都挂在具体组件上（`componentId`），组件详情页会直接列出该组件的条目。字段含义：分类回答「管的是哪一段」，平台回答「哪个端必须管」，严重级别表示不遵守时对任务完成的阻碍程度（严重 > 高 > 中 > 低）。
+
+<!-- 无障碍 · 9 条 -->
+
 ### 正文与控件文字满足 AA 对比度
 
-- 分类：无障碍
-- 严重级别：高严重级别
-- 问题：低对比度的灰色文字、浅色边框和禁用样式会让关键信息在强光或低视力环境下消失。
-- 建议：普通文本对比度至少 4.5:1，大文本至少 3:1；控件边界与焦点指示尽量达到 3:1，并用实际背景色验证而非只看色板。
+- 分类：无障碍 ｜ 平台：全端 ｜ 严重级别：高
+- 主归属：`typography`
+- 问题：灰色正文、浅色描边和降低透明度的禁用态，在强光或低视力环境下会直接消失。
+- 建议：普通文本至少 4.5:1，大文本与控件边界至少 3:1，并按真实背景色实测，不要只看色板。
+- 该做：正文与背景实测对比 ≥ 4.5:1，大标题 ≥ 3:1；控件边界、开关轨道、图表网格 ≥ 3:1；禁用态保留可读性，不低于 3:1 并配文字说明
+- 别做：用 #9CA3AF 做正文，放白底上只有 2.5:1；只核对主色与白色，忽略浅色表面上的次要文字
+- 最小对照：✓ `color: #475467; /* on #FFFFFF → 7.6:1 */` ／ ✗ `color: #9CA3AF; /* on #FFFFFF → 2.5:1 */`
 - 关联组件：`typography`、`button`、`input`、`tag`
 
-### 键盘焦点始终清晰可见
+### 键盘焦点始终可见
 
-- 分类：无障碍
-- 严重级别：高严重级别
-- 问题：移除 outline、焦点环被 overflow 裁切或与边框同色，都会让键盘用户失去当前位置。
-- 建议：为所有可交互元素提供高对比焦点环，使用 :focus-visible 增强键盘反馈；弹层打开后管理焦点，关闭后把焦点还给触发控件。
+- 分类：无障碍 ｜ 平台：全端 ｜ 严重级别：严重
+- 主归属：`button`
+- 问题：移除 outline、焦点环被 overflow 裁切，或鼠标点击也留焦点环，都会让键盘用户失去位置感。
+- 建议：所有可交互元素保留高对比焦点环，用 :focus-visible 区分键盘与鼠标，弹层关闭后把焦点还给触发元素。
+- 该做：焦点环 2px、偏移 2px，与背景对比 ≥ 3:1；用 :focus-visible 只在键盘操作时显示；弹层关闭后把焦点还给触发按钮
+- 别做：全局 outline: none 却没有替代焦点样式；把焦点环画在 overflow: hidden 的容器里，被裁掉一半
+- 最小对照：✓ `.btn:focus-visible { outline: 2px solid #0f6cbd; outline-offset: 2px; }` ／ ✗ `*:focus { outline: none; }`
 - 关联组件：`button`、`input`、`modal`、`drawer`
 
 ### 触控目标足够大且留出间距
 
-- 分类：无障碍
-- 严重级别：高严重级别
-- 问题：过小的图标按钮和相邻过密的选择控件容易误触，也会增加运动障碍用户的操作难度。
-- 建议：触控目标建议至少 44×44pt，Android 至少 48×48dp；视觉图标可以更小，但点击热区应扩大并保留间隔。
-- 关联组件：`button`、`icon`、`checkbox`、`radio`、`fab`
+- 分类：无障碍 ｜ 平台：App ｜ 严重级别：高
+- 主归属：`button`
+- 问题：24px 的图标按钮和相邻过密的选择项，在移动端会持续误触，也会挡住运动障碍用户。
+- 建议：视觉尺寸可以小，热区至少 44×44pt（Android 48×48dp），相邻热区之间留 8px。
+- 该做：图标按钮用 padding 撑到 44×44pt；列表行内操作之间留 8px 以上间距；热区重叠时只保留一个可点区域
+- 别做：把 18px 的图标本身当点击区；在一行里并排三个 24px 的图标按钮
+- 最小对照：✓ `.icon-btn { width: 44px; height: 44px; } .icon-btn svg { width: 18px; }` ／ ✗ `<button style="width:24px;height:24px"><svg width="24" /></button>`
+- 关联组件：`button`、`icon`、`checkbox`、`fab`
 
-### 异步状态变化应被辅助技术感知
+### 异步状态变化能被辅助技术感知
 
-- 分类：无障碍
-- 严重级别：中严重级别
-- 问题：只在视觉上出现 loading、成功或错误提示时，屏幕阅读器用户可能不知道任务已经完成。
-- 建议：为加载区域设置 aria-busy；用礼貌的 live region 宣告结果，错误信息与对应字段通过 aria-describedby 关联。
+- 分类：无障碍 ｜ 平台：全端 ｜ 严重级别：高
+- 主归属：`loading`
+- 问题：加载、成功、失败只发生在视觉层时，读屏用户不知道任务是否结束。
+- 建议：加载区域加 aria-busy，结果用 aria-live="polite" 宣告，错误与字段通过 aria-describedby 关联。
+- 该做：加载容器 aria-busy="true"，结束后改回 false；结果提示放在 role="status" 的 live region 里；错误信息用 id 关联到对应输入框
+- 别做：只把按钮文案从「保存」换成「保存中」；把所有变化都塞进 aria-live="assertive"
+- 最小对照：✓ `<div role="status" aria-live="polite">已保存</div>` ／ ✗ `<div class="toast">已保存</div>`
 - 关联组件：`loading`、`message`、`form`、`skeleton`
+
+### 状态不能只靠颜色区分
+
+- 分类：无障碍 ｜ 平台：全端 ｜ 严重级别：高
+- 主归属：`tag`
+- 问题：只用红绿、深浅或透明度表达错误、选中与禁用，会同时误导色觉障碍用户和快速浏览者。
+- 建议：每种状态至少两条线索：颜色加图标、文字、勾选或线型；选中态要显示当前值。
+- 该做：错误态用颜色加图标加文字说明；选中项加勾选标记或字重变化；禁用态保留标签，不用透明度猜
+- 别做：表格行只靠底色标出选中；红绿两个圆点表示在线与离线
+- 最小对照：✓ `<span class="err"><Icon name="alert" /> 金额格式不正确</span>` ／ ✗ `<span style="color:red">金额格式不正确</span>`
+- 关联组件：`tag`、`checkbox`、`radio`、`table`
+
+### 深色界面用描边而非投影分层
+
+- 分类：无障碍 ｜ 平台：全端 ｜ 严重级别：中
+- 主归属：`card`
+- 问题：深色界面的阴影几乎不可见，只靠投影分层会让卡片、表格和弹层糊成一片。
+- 建议：深色下用 1px 提亮描边或表面色差建立层级，投影只作辅助；同一层级只用一种手法。
+- 该做：卡片用 border: 1px solid 提亮色；弹层用更亮的表面色加描边；表格行分隔线保持可见，不低于 1px
+- 别做：深色下继续照搬浅色的 0 8px 24px 阴影；同一张卡片既加深描边又加投影再加模糊
+- 最小对照：✓ `background: #18181b; border: 1px solid #3f3f46;` ／ ✗ `background: #18181b; box-shadow: 0 8px 24px rgba(0,0,0,.4);`
+- 关联组件：`card`、`divider`、`list`、`table`
+
+### 标题层级连续且只用一个 h1
+
+- 分类：无障碍 ｜ 平台：Web ｜ 严重级别：中
+- 主归属：`typography`
+- 问题：跳过层级或用 div 模拟标题，会让读屏的标题导航失效，页面结构也无法被索引。
+- 建议：每页一个 h1，层级不跳级；视觉大小交给样式，不要用标签层级换字号。
+- 该做：h1 → h2 → h3 逐级使用；区块标题用 h2，卡片标题用 h3；同一页面只出现一个 h1
+- 别做：用 div class="h2" 当区块标题；为了字小一点就把 h2 写成 h4
+- 最小对照：✓ `<h2>筛选</h2><h3>时间范围</h3>` ／ ✗ `<div class="text-xl">筛选</div>`
+- 关联组件：`typography`、`detailpage`、`listpage`
+
+### 图标按钮要有可读名称
+
+- 分类：无障碍 ｜ 平台：全端 ｜ 严重级别：高
+- 主归属：`icon`
+- 问题：只有图形的按钮在无障碍树里是空的，读屏只会念「按钮」，用户不知道会发生什么。
+- 建议：图标按钮给 aria-label；纯装饰图标加 aria-hidden；图标与文字并存时隐藏图标。
+- 该做：用 aria-label 描述动作而不是图形；装饰图标 aria-hidden="true"；图标加文字时只保留文字可读
+- 别做：用 title 属性代替 aria-label；把图标 SVG 直接塞进 button 不给名称
+- 最小对照：✓ `<button aria-label="关闭"><X aria-hidden="true" /></button>` ／ ✗ `<button><X /></button>`
+- 关联组件：`icon`、`button`、`fab`
+
+### 聚焦元素不被吸顶或吸底遮挡
+
+- 分类：无障碍 ｜ 平台：Web ｜ 严重级别：高
+- 主归属：`navbar`
+- 问题：吸顶导航、吸底操作条和浮窗会盖住刚获得焦点的字段，用户看不见自己在输入什么。
+- 建议：用 scroll-margin-top 预留吸顶高度，聚焦元素必须完整落在可视区；浮层不要让主内容区永久变窄。
+- 该做：锚点与表单字段加 scroll-margin-top；聚焦时把字段滚动到吸顶条下方；吸底操作条不覆盖最后一行内容
+- 别做：只用 scroll-behavior: smooth 处理锚点；吸顶导航高度改了但偏移量没改
+- 最小对照：✓ `[id] { scroll-margin-top: 88px; }` ／ ✗ `html { scroll-behavior: smooth; } /* 无偏移 */`
+- 关联组件：`navbar`、`modal`、`drawer`、`form`
+
+<!-- 表单 · 8 条 -->
 
 ### 表单错误定位到字段并保留输入
 
-- 分类：无障碍
-- 严重级别：高严重级别
-- 问题：只弹出「提交失败」或把错误集中到顶部，迫使用户反复寻找问题并重新填写。
-- 建议：在字段旁说明错误原因与修正方法，设置 aria-invalid；提交失败后聚焦错误摘要或首个错误字段，保留其他有效输入。
-- 关联组件：`form`、`input`、`select`、`message`
+- 分类：表单 ｜ 平台：全端 ｜ 严重级别：严重
+- 主归属：`field`
+- 问题：只弹一句「提交失败」或把错误集中到顶部，会让用户反复寻找问题并重填。
+- 建议：在字段旁说明原因与修正方式，设置 aria-invalid；失败后聚焦首个错误字段，保留其他有效输入。
+- 该做：错误文案写清原因与修正方式；字段加 aria-invalid 与 aria-describedby；提交失败后聚焦错误摘要或首个错误
+- 别做：只在页顶显示「提交失败」；把错误做成 tooltip，移开就消失
+- 最小对照：✓ `<input aria-invalid="true" aria-describedby="err-1" /><p id="err-1">邮箱缺少 @ 符号</p>` ／ ✗ `<input class="border-red" />`
+- 关联组件：`field`、`form`、`input`、`message`
 
-### 禁用操作要说明原因
+### 标签常驻，placeholder 只做示例
 
-- 分类：错误用法
-- 严重级别：中严重级别
-- 问题：灰色按钮能表达不可点击，却无法解释缺少权限、未保存还是尚未满足前置条件。
-- 建议：在操作附近用短文案说明缺失条件，并提供解决入口；只读说明需要可聚焦或可被辅助技术读取。
-- 关联组件：`button`、`formpage`、`tooltip`
+- 分类：表单 ｜ 平台：全端 ｜ 严重级别：高
+- 主归属：`field`
+- 问题：用 placeholder 当标签，一开始输入就消失，用户无法回看这个字段要填什么。
+- 建议：每个字段有常驻 label，placeholder 只放格式示例；必填用文字或符号说明，并在提交前校验。
+- 该做：label 与输入框用 for/id 关联；必填项在 label 后标「必填」或星号并说明；placeholder 只写示例值
+- 别做：placeholder="请输入手机号" 且没有 label；必填只靠红色星号，没有文字说明
+- 最小对照：✓ `<label for="email">邮箱</label><input id="email" placeholder="name@company.com" />` ／ ✗ `<input placeholder="邮箱" />`
+- 关联组件：`field`、`input`、`select`、`textarea`
+
+### 首次校验放在失焦或提交之后
+
+- 分类：表单 ｜ 平台：全端 ｜ 严重级别：高
+- 主归属：`form`
+- 问题：刚输入第一个字符就报格式错误，或在输入过程中反复清空错误，都会让表单显得在跟人吵架。
+- 建议：首次校验在失焦或提交后触发；已有错误的字段在输入时实时更新，但不新增错误。
+- 该做：失焦时校验该字段；已有错误随输入实时更新；提交时聚焦第一个错误字段
+- 别做：每次按键都校验并立刻标红；错误出现后不再随输入更新，直到再次提交
+- 最小对照：✓ `input.addEventListener('blur', validate)` ／ ✗ `input.addEventListener('input', validate)`
+- 关联组件：`form`、`field`、`input`
+
+### 失败时保留已填内容
+
+- 分类：表单 ｜ 平台：全端 ｜ 严重级别：高
+- 主归属：`form`
+- 问题：提交失败后清空表单或重置选择，等于让用户从头再填一遍。
+- 建议：失败时保留所有有效输入，只标出问题字段；不要把整个表单状态回滚到初始值。
+- 该做：保留未出错字段的值；保留已上传成功的文件；只在用户确认放弃时清空
+- 别做：失败后 form.reset()；用整页刷新处理提交失败
+- 关联组件：`form`、`field`、`message`
+
+### 按语义设置键盘与自动填充
+
+- 分类：表单 ｜ 平台：App ｜ 严重级别：中
+- 主归属：`input`
+- 问题：手机上填手机号、验证码、金额时弹出全键盘，输入效率和多步流程完成率都会下降。
+- 建议：按语义设置 inputmode、autocomplete 与 enterkeyhint，让键盘和系统自动填充配合字段。
+- 该做：手机号用 type="tel" 与 autocomplete="tel"；验证码用 autocomplete="one-time-code"；金额用 inputmode="decimal"
+- 别做：所有输入都用 type="text"；验证码框阻止粘贴
+- 最小对照：✓ `<input inputmode="numeric" autocomplete="one-time-code" />` ／ ✗ `<input type="text" />`
+- 关联组件：`input`、`autocomplete`、`inputnumber`
+
+### 长选项列表要能搜索
+
+- 分类：表单 ｜ 平台：全端 ｜ 严重级别：中
+- 主归属：`select`
+- 问题：上百个选项塞进原生下拉，用户只能滚；移动端还会被系统选择器限制样式。
+- 建议：选项超过 15 个时提供搜索或分组；移动端改用底部面板，并保留已选项可见。
+- 该做：超过 15 项加搜索框；按分组或最近使用排序；移动端用底部选择面板
+- 别做：把所有城市塞进一个原生 select；搜索只匹配开头字符，不支持拼音或别名
+- 关联组件：`select`、`combobox`、`autocomplete`
+
+### 验证码与密码字段可用
+
+- 分类：表单 ｜ 平台：App ｜ 严重级别：中
+- 主归属：`input`
+- 问题：验证码不自动跳格、密码没有可见切换，会让登录流程多出不必要的失败。
+- 建议：验证码支持整段粘贴与填满自动提交；密码提供可见切换，切换不改变字段值和光标位置。
+- 该做：粘贴 6 位验证码自动分配；填满后自动提交或聚焦主按钮；密码切换可见时保留焦点
+- 别做：逐格输入且禁用粘贴；切换密码可见后清空输入
+- 关联组件：`input`、`form`、`login`
+
+### 多行输入自适应高度并显示字数
+
+- 分类：表单 ｜ 平台：全端 ｜ 严重级别：低
+- 主归属：`textarea`
+- 问题：固定两行的多行输入会隐藏内容，没有字数提示则让用户在提交时才发现超限。
+- 建议：多行输入随内容增高到上限再滚动，接近上限时显示计数与剩余字数。
+- 该做：内容超过可视高度时增高，到上限后滚动；接近上限再显示计数；超限时禁止输入并说明原因
+- 别做：全程隐藏计数，提交时才报超长；用固定 height 加滚动条承载长文本
+- 关联组件：`textarea`、`input`、`field`
+
+<!-- 反馈与状态 · 7 条 -->
 
 ### 区分空数据、加载失败与无权限
 
-- 分类：错误用法
-- 严重级别：高严重级别
+- 分类：反馈与状态 ｜ 平台：全端 ｜ 严重级别：高
+- 主归属：`empty`
 - 问题：三种情况都显示空白或同一张插图，会让用户误以为内容丢失，也会阻断正确的重试路径。
-- 建议：空数据提供创建或清除筛选，加载失败提供重试，无权限说明申请方式或返回入口；状态码与文案保持一致。
+- 建议：空数据提供创建或清除筛选，加载失败提供重试，无权限说明申请方式；状态码与文案保持一致。
+- 该做：空数据给创建入口；筛选无结果给清除筛选；加载失败给重试并保留筛选条件
+- 别做：三种情况共用「暂无数据」；把 403 显示成空列表
 - 关联组件：`empty`、`result`、`listpage`、`button`
 
 ### 不可逆操作先确认且默认安全
 
-- 分类：错误用法
-- 严重级别：高严重级别
-- 问题：删除、发布、审批通过等操作若即时执行或默认聚焦确认，容易造成不可恢复的业务结果。
-- 建议：明确说明影响范围，默认聚焦取消或安全选项；高风险操作要求二次确认，成功后给出可验证的结果反馈。
+- 分类：反馈与状态 ｜ 平台：全端 ｜ 严重级别：严重
+- 主归属：`modal`
+- 问题：删除、发布、审批通过若即时执行或默认聚焦确认，容易造成不可恢复的业务结果。
+- 建议：说明影响范围，默认聚焦取消或安全项；低风险操作用就地气泡确认，别一律弹全屏对话框。
+- 该做：标题写清对象，例如「删除 3 个文件」；默认焦点放在取消上；成功后给出可验证的结果反馈
+- 别做：默认焦点落在「删除」上；用「确定 / 取消」这种看不出后果的文案
+- 最小对照：✓ `<button autofocus>取消</button><button class="danger">删除</button>` ／ ✗ `<button class="danger" autofocus>删除</button>`
 - 关联组件：`modal`、`button`、`message`、`actionsheet`
 
-### 状态不能只靠颜色区分
+### 加载与状态切换不引起布局跳动
 
-- 分类：错误用法
-- 严重级别：高严重级别
-- 问题：仅用红绿、深浅或透明度表达错误、选中和禁用，会同时误导色觉障碍用户与快速浏览者。
-- 建议：颜色配合图标、文字、勾选标记或线型变化；选中态明确展示当前值，错误态说明原因而非只标红。
-- 关联组件：`tag`、`checkbox`、`radio`、`table`
-
-### 状态切换不要引起布局跳动
-
-- 分类：错误用法
-- 严重级别：中严重级别
+- 分类：反馈与状态 ｜ 平台：全端 ｜ 严重级别：高
+- 主归属：`skeleton`
 - 问题：加载完成后内容突然撑开、按钮文案变长或错误信息挤动字段，会中断视觉追踪并造成误点。
-- 建议：为加载与错误区域预留空间，固定主操作尺寸，优先原地更新内容；必须改变布局时提供连续过渡。
-- 关联组件：`skeleton`、`loading`、`button`、`form`
+- 建议：为加载与错误区域预留空间，固定主操作尺寸，优先原地更新内容。
+- 该做：骨架屏与最终内容同尺寸；按钮 loading 时宽度不变，只换左侧图标；错误文案预留一行高度
+- 别做：loading 时把按钮文案换成「加载中…」导致宽度跳变；内容加载后把列表整体下推
+- 最小对照：✓ `<button style="min-width:120px" aria-busy="true">保存</button>` ／ ✗ `<button>加载中，请稍候…</button>`
+- 关联组件：`skeleton`、`loading`、`button`、`card`
 
-### 移动端不能把关键操作藏在 Hover
+### 一次性提示要能撤销或重试
 
-- 分类：平台边界
-- 严重级别：高严重级别
-- 问题：触屏没有稳定的指针悬停，依赖 hover 展开的菜单、提示和次级按钮会变得不可发现。
-- 建议：移动端提供可见入口、长按的可发现提示或操作 sheet；hover 仅作为桌面增强，并保留点击与键盘等价路径。
-- 关联组件：`button`、`dropdown`、`actionsheet`、`list`
+- 分类：反馈与状态 ｜ 平台：全端 ｜ 严重级别：中
+- 主归属：`message`
+- 问题：提示消失后，用户既无法撤销也无法重试，只能自己回想刚才发生了什么。
+- 建议：可逆操作带「撤销」，失败操作提供「重试」，重要结果留在页面里而不是只飘一下。
+- 该做：删除后给 5–8 秒撤销窗口；失败提示带重试按钮；关键结果同时写入页面状态
+- 别做：「已删除」飘 2 秒就消失；把登录失败只做成 toast
+- 关联组件：`message`、`notification`、`alert`
 
-### App 底部与顶部避让系统安全区
+### 禁用操作要说明原因
 
-- 分类：平台边界
-- 严重级别：中严重级别
-- 问题：底部标签栏、悬浮按钮和输入键盘紧贴屏幕边缘，可能被 Home Indicator、刘海或键盘遮挡。
-- 建议：使用 safe-area-inset 调整固定栏内边距，键盘弹出时确保输入框和主操作可见，并验证小屏与横屏。
-- 关联组件：`bottomtabbar`、`fab`、`navbar`、`form`
+- 分类：反馈与状态 ｜ 平台：全端 ｜ 严重级别：中
+- 主归属：`button`
+- 问题：灰色按钮能表达不可点，却无法解释是缺权限、未保存还是前置条件不满足。
+- 建议：在操作附近用短文案说明缺失条件并提供解决入口；只读说明需可聚焦或被辅助技术读取。
+- 该做：按钮旁写「需先选择 2 项」；用 aria-describedby 关联原因；给出直达条件的链接
+- 别做：只把按钮置灰，不写任何原因；把原因藏进 hover tooltip
+- 关联组件：`button`、`tooltip`、`formpage`
+
+### 超过一秒的任务给出进度
+
+- 分类：反馈与状态 ｜ 平台：全端 ｜ 严重级别：中
+- 主归属：`progress`
+- 问题：长任务只显示转圈，用户无法判断是卡住还是在进行，也不知道要不要等。
+- 建议：可估算时给百分比，不可估算时给阶段文案；超过 10 秒提供取消入口。
+- 该做：用 role="progressbar" 暴露当前值；不可估算时写「正在解析第 3 个文件」；提供取消并说明取消后的状态
+- 别做：上传 200MB 文件只转圈；进度条走完却停在 99% 不动
+- 最小对照：✓ `<div role="progressbar" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100">` ／ ✗ `<div class="spinner" />`
+- 关联组件：`progress`、`loading`、`upload`
+
+### 错误说明发生了什么和下一步
+
+- 分类：反馈与状态 ｜ 平台：全端 ｜ 严重级别：高
+- 主归属：`result`
+- 问题：「操作失败，请稍后重试」既没说原因也没给下一步，用户只能反复点同一个按钮。
+- 建议：说明发生了什么、影响范围和下一步动作；不可恢复时给替代路径或联系方式。
+- 该做：写清是网络、权限还是数据问题；给出重试或返回的具体入口；不可恢复时给人工通道
+- 别做：只显示错误码 500；用「系统繁忙」覆盖所有失败原因
+- 关联组件：`result`、`alert`、`message`、`empty`
+
+<!-- 导航与层级 · 6 条 -->
 
 ### 尊重平台返回与页面层级
 
-- 分类：平台边界
-- 严重级别：高严重级别
-- 问题：Web 浏览器返回、Android 系统返回与 iOS 边缘返回对弹层和临时页面的预期并不完全相同。
-- 建议：先关闭最上层弹层或临时视图，再退出当前流程；不要用返回按钮直接跳出登录、审批等未完成流程而不提示。
+- 分类：导航与层级 ｜ 平台：App ｜ 严重级别：高
+- 主归属：`navbar`
+- 问题：Web 浏览器返回、Android 系统返回与 iOS 边缘返回对弹层和临时页面的预期并不相同。
+- 建议：先关闭最上层弹层或临时视图，再退出当前流程；不要在未保存时静默跳出。
+- 该做：返回先关弹层，再退页面；未保存时提示并保留草稿；iOS 保留边缘返回手势
+- 别做：用自定义手势覆盖系统返回；返回直接跳出登录或审批流程
 - 关联组件：`navbar`、`modal`、`drawer`、`bottomsheet`
 
-### 桌面密度不能直接压缩到移动端
+### 主导航始终标出当前位置
 
-- 分类：平台边界
-- 严重级别：高严重级别
-- 问题：多列表格、紧凑筛选和悬停工具提示依赖大屏与指针，直接缩小会让内容不可读、不可点。
-- 建议：桌面保留表格与批量操作，移动端改为卡片列表、抽屉筛选和底部操作；按内容优先级重排，而非整体缩放。
+- 分类：导航与层级 ｜ 平台：App ｜ 严重级别：中
+- 主归属：`bottomtabbar`
+- 问题：底部标签栏或侧栏没有明确的当前项，用户在多层级页面里会失去位置。
+- 建议：当前项同时用颜色、字重与图标填充表达；二级页面保持所属一级项高亮。
+- 该做：图标填充 + 文字加粗 + 主色；二级页仍高亮所属一级项；角标与选中态互不遮挡
+- 别做：只换文字颜色；进入详情后所有标签都变灰
+- 关联组件：`bottomtabbar`、`menu`、`breadcrumb`、`tabs`
+
+### 标签溢出时可滚动且可键盘切换
+
+- 分类：导航与层级 ｜ 平台：Web ｜ 严重级别：中
+- 主归属：`tabs`
+- 问题：标签超过容器宽度时被压缩或换行，文字全部截断，方向键也无法切换。
+- 建议：标签横向滚动并保留渐隐边缘；键盘用左右方向键切换，焦点跟随选中项。
+- 该做：容器 overflow-x: auto 且隐藏滚动条；roving tabindex + 左右方向键；当前标签滚入可视区
+- 别做：把 8 个标签压成等宽小字；Tab 键遍历每个标签
+- 关联组件：`tabs`、`segmented`、`menu`
+
+### 深层级面包屑要折叠中间层
+
+- 分类：导航与层级 ｜ 平台：Web ｜ 严重级别：低
+- 主归属：`breadcrumb`
+- 问题：层级深的页面显示完整面包屑会挤掉标题，只显示省略号又看不出自己在哪。
+- 建议：中间层级折叠，首尾保留；移动端只显示上一级与当前页。
+- 该做：保留首页、上一级、当前页；中间层折叠为可展开菜单；当前页不加链接
+- 别做：把所有层级平铺，末尾被裁切；当前页也做成可点击链接
+- 关联组件：`breadcrumb`、`navbar`、`pagination`
+
+### 按任务选分页或无限滚动
+
+- 分类：导航与层级 ｜ 平台：全端 ｜ 严重级别：中
+- 主归属：`pagination`
+- 问题：无限滚动用在需要回看、对比或分享位置的列表上，用户很难回到刚才那一条。
+- 建议：浏览为主用无限滚动并记住位置，查找与对比为主用分页；两种都要能回到顶部。
+- 该做：无限滚动保留滚动位置与已加载数据；分页把页码写进 URL；加载更多显示剩余数量
+- 别做：后台表格用无限滚动；返回列表后回到顶部
+- 关联组件：`pagination`、`list`、`table`
+
+### 命令面板关闭后归还焦点
+
+- 分类：导航与层级 ｜ 平台：Web ｜ 严重级别：中
+- 主归属：`commandpalette`
+- 问题：命令面板关闭后焦点丢回 body，键盘用户要重新 Tab 一整轮才能回到原处。
+- 建议：打开时焦点进入搜索框，关闭时还给触发元素；Esc 关闭且不执行。
+- 该做：记住打开前的 activeElement；Esc 只关闭不提交；方向键移动选中项并滚动到可见
+- 别做：关闭后 focus() 到 body；Enter 同时执行默认项和当前项
+- 关联组件：`commandpalette`、`dropdown`、`modal`
+
+<!-- 布局与响应式 · 6 条 -->
+
+### 桌面密度不能直接压到移动端
+
+- 分类：布局与响应式 ｜ 平台：全端 ｜ 严重级别：高
+- 主归属：`table`
+- 问题：多列表格、紧凑筛选和悬停提示依赖大屏与指针，直接缩小会让内容不可读、不可点。
+- 建议：桌面保留表格与批量操作，移动端改为卡片列表、抽屉筛选和底部操作；按优先级重排而非整体缩放。
+- 该做：移动端每行只留 3–4 个关键字段；筛选收进底部抽屉；批量操作移到底部操作条
+- 别做：把 9 列表格横向滚动当移动方案；用 transform: scale 缩小整页
 - 关联组件：`table`、`listpage`、`drawer`、`tooltip`
+
+### App 底部与顶部避让系统安全区
+
+- 分类：布局与响应式 ｜ 平台：App ｜ 严重级别：高
+- 主归属：`bottomtabbar`
+- 问题：底部标签栏、悬浮按钮和输入框紧贴屏幕边缘，会被 Home Indicator、刘海或键盘遮挡。
+- 建议：用 env(safe-area-inset-*) 调整固定栏内边距，键盘弹出时确保输入框与主操作可见。
+- 该做：固定底栏 padding-bottom 加安全区；悬浮按钮避开 Home Indicator；横屏与小屏各验一次
+- 别做：底栏写死 56px 高度；悬浮按钮固定在 bottom: 16px
+- 最小对照：✓ `.tabbar { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }` ／ ✗ `.tabbar { height: 56px; }`
+- 关联组件：`bottomtabbar`、`fab`、`navbar`、`form`
+
+### 吸顶导航不遮挡锚点目标
+
+- 分类：布局与响应式 ｜ 平台：Web ｜ 严重级别：中
+- 主归属：`navbar`
+- 问题：吸顶导航盖住锚点目标或首行内容，点击目录后看到的是「半行标题」。
+- 建议：锚点目标加 scroll-margin-top，吸顶高度变化时同步更新偏移量。
+- 该做：给锚点目标设置 scroll-margin-top；吸顶高度变化时同步改偏移；滚动时导航不闪动高度
+- 别做：只用 scroll-behavior: smooth；大标题折叠后偏移仍按展开高度算
+- 关联组件：`navbar`、`anchor`、`tabs`
+
+### 网格子项要给 min-width: 0
+
+- 分类：布局与响应式 ｜ 平台：Web ｜ 严重级别：中
+- 主归属：`grid`
+- 问题：网格子项内容比轨道宽时会把整页撑出横向滚动，移动端尤其明显。
+- 建议：子项加 min-width: 0，长文本用截断或换行，横向滚动只发生在明确的容器里。
+- 该做：grid 子项统一 min-width: 0；长标题用 line-clamp 或 break-words；横向滚动容器加 overflow-x: auto
+- 别做：靠 body overflow-x: hidden 掩盖问题；在网格里放固定宽度的表格
+- 最小对照：✓ `.grid > * { min-width: 0; }` ／ ✗ `.grid { overflow-x: hidden; }`
+- 关联组件：`grid`、`card`、`table`
+
+### 正文栏宽控制在 60–75 字符
+
+- 分类：布局与响应式 ｜ 平台：Web ｜ 严重级别：中
+- 主归属：`typography`
+- 问题：正文铺满宽屏后每行超过 100 个字符，眼睛回行时容易串行。
+- 建议：正文栏宽 60–75ch，宽屏用栏宽或分栏限制，不要靠放大字号解决。
+- 该做：正文容器 max-width: 68ch；宽屏改双栏或加侧栏；表格与正文分别控制宽度
+- 别做：正文跟着 1440px 容器铺满；用 20px 字号掩盖行长问题
+- 最小对照：✓ `article { max-width: 68ch; }` ／ ✗ `article { width: 100%; }`
+- 关联组件：`typography`、`card`、`detailpage`
+
+### 表单限制宽度，短字段才并排
+
+- 分类：布局与响应式 ｜ 平台：Web ｜ 严重级别：低
+- 主归属：`form`
+- 问题：字段横跨 1600px，标签和输入框隔得太远，填写时视线来回跳。
+- 建议：单列表单限制在 480–640px；只有成组的短字段才并排，并把相关字段放在同一行。
+- 该做：表单容器 max-width: 640px；省/市/区这类短字段并排；长文本字段独占一行
+- 别做：所有字段两栏平铺；标签左对齐、输入框贴右边
+- 关联组件：`form`、`field`、`grid`
+
+<!-- 动效 · 5 条 -->
 
 ### 为减弱动效偏好提供降级
 
-- 分类：平台边界
-- 严重级别：中严重级别
-- 问题：无限循环、视差和大距离位移动画可能引发不适，也会拖慢低性能设备的操作节奏。
-- 建议：响应 prefers-reduced-motion，关闭非必要循环与视差，用透明度或即时状态切换替代；动效不得成为信息出现的唯一线索。
-- 关联组件：`loading`、`skeleton`、`progress`、`notification`
+- 分类：动效 ｜ 平台：全端 ｜ 严重级别：高
+- 主归属：`carousel`
+- 问题：无限轮播、视差和大距离位移动画可能引发不适，也会拖慢低性能设备。
+- 建议：响应 prefers-reduced-motion，关闭非必要循环与视差，用透明度或即时切换替代。
+- 该做：减弱动效下停止自动轮播；用淡入替代位移；动效不是信息出现的唯一线索
+- 别做：用 JS 定时器轮播且无视系统偏好；把 400ms 位移原样保留
+- 最小对照：✓ `@media (prefers-reduced-motion: reduce) { .carousel { animation: none; scroll-behavior: auto; } }` ／ ✗ `setInterval(next, 3000)`
+- 关联组件：`carousel`、`progress`、`notification`、`skeleton`
+
+### 退场比入场快一半
+
+- 分类：动效 ｜ 平台：全端 ｜ 严重级别：低
+- 主归属：`modal`
+- 问题：关闭弹层比打开还慢，连续操作时会被上一层的退场动画挡住。
+- 建议：退场时长约为入场的一半，退场期间不阻塞下一次点击。
+- 该做：入场 240ms、退场 120ms；退场时 pointer-events: none；同一层级只用一种缓动
+- 别做：关闭也播 400ms 弹性动画；退场期间还拦截点击
+- 关联组件：`modal`、`drawer`、`popover`、`dropdown`
+
+### 移动端不能把操作藏在 hover
+
+- 分类：动效 ｜ 平台：App ｜ 严重级别：高
+- 主归属：`dropdown`
+- 问题：触屏没有稳定的指针悬停，依赖 hover 展开的菜单、提示和次级按钮会变得不可发现。
+- 建议：移动端提供可见入口或长按提示；hover 只作桌面增强，并保留点击与键盘等价路径。
+- 该做：行内操作常驻或用「更多」按钮；长按给出可发现的提示；hover 效果有 focus 等价
+- 别做：桌面靠 hover 显示删除按钮，移动端直接消失；只给 :hover 写样式
+- 关联组件：`dropdown`、`button`、`actionsheet`、`list`
+
+### 动效只动 transform 与 opacity
+
+- 分类：动效 ｜ 平台：Web ｜ 严重级别：中
+- 主归属：`collapse`
+- 问题：用 height、top、width 做展开动画会触发整页重排，长列表上明显掉帧。
+- 建议：优先动画 transform 与 opacity；高度变化用 grid-template-rows 或 max-height 配合，必要时用 FLIP。
+- 该做：位移用 translate，缩放用 scale；展开用 grid-template-rows: 0fr → 1fr；给动画元素加 will-change 要克制
+- 别做：transition: height 400ms 展开大列表；同时动 top 与 margin
+- 最小对照：✓ `.panel { transition: transform 180ms ease-out; }` ／ ✗ `.panel { transition: height 400ms ease; }`
+- 关联组件：`collapse`、`drawer`、`list`
+
+### 手势操作要有非手势替代
+
+- 分类：动效 ｜ 平台：App ｜ 严重级别：中
+- 主归属：`pullrefresh`
+- 问题：下拉刷新、左滑删除只提供手势，运动障碍用户和键盘用户无法完成同一操作。
+- 建议：每个手势操作都有按钮或菜单替代，手势只作为加速路径。
+- 该做：左滑删除同时提供行内菜单；下拉刷新同时提供顶部按钮；拖拽排序提供上移/下移
+- 别做：只有左滑能删除；只有长按能多选
+- 关联组件：`pullrefresh`、`swipecell`、`table`
+
+<!-- 平台边界 · 5 条 -->
+
+### 动作面板与确认框按平台习惯
+
+- 分类：平台边界 ｜ 平台：App ｜ 严重级别：中
+- 主归属：`actionsheet`
+- 问题：把 iOS 的底部动作面板直接搬到 Android，或用系统 Alert 承载多选项，都会让用户找不到熟悉的取消位置。
+- 建议：选项列表用平台原生动作面板，确认用平台对话框，取消固定在可预期位置且不具破坏性。
+- 该做：iOS 用 Action Sheet，Android 用 Bottom Sheet；取消项固定在底部或最左；破坏性选项标红并二次确认
+- 别做：用 Alert 放五个选项；Android 上照搬 iOS 的取消胶囊
+- 关联组件：`actionsheet`、`bottomsheet`、`modal`、`alert`
+
+### 键盘弹出时输入框保持可见
+
+- 分类：平台边界 ｜ 平台：App ｜ 严重级别：高
+- 主归属：`form`
+- 问题：键盘弹出后输入框被遮住，用户看不到输入内容，也看不到错误提示。
+- 建议：聚焦时把字段滚到键盘上方，底部操作条随键盘上移，同时计算安全区高度。
+- 该做：监听键盘高度并调整滚动位置；底部主按钮随键盘上移；切换字段时重新计算可见区
+- 别做：只给页面加 padding-bottom；用固定 300px 估算键盘高度
+- 关联组件：`form`、`input`、`textarea`、`bottomtabbar`
+
+### 返回列表时恢复滚动位置
+
+- 分类：平台边界 ｜ 平台：Web ｜ 严重级别：中
+- 主归属：`listpage`
+- 问题：从列表进入详情再返回，列表回到顶部，用户丢失浏览位置和筛选条件。
+- 建议：返回时恢复滚动位置与筛选状态，用 history state 或缓存列表数据。
+- 该做：筛选与页码写进 URL；返回时恢复 scrollTop；缓存已加载的分页数据
+- 别做：每次进入列表都重新请求第一页；返回后重置所有筛选
+- 关联组件：`listpage`、`pagination`、`tabs`
+
+### 悬停只是增强，不是唯一入口
+
+- 分类：平台边界 ｜ 平台：Web ｜ 严重级别：中
+- 主归属：`card`
+- 问题：编辑、删除只放在 hover 出现的浮层里，触屏和键盘用户根本发现不了。
+- 建议：操作入口常驻或可通过聚焦展开，hover 只负责视觉提示。
+- 该做：卡片操作常驻或聚焦可见；hover 提升对比度而非显示新元素；触屏设备用媒体查询降级
+- 别做：hover 才显示删除按钮；用 opacity: 0 隐藏操作
+- 关联组件：`card`、`table`、`menu`
+
+### 输入框字号不小于 16px
+
+- 分类：平台边界 ｜ 平台：App ｜ 严重级别：低
+- 主归属：`input`
+- 问题：iOS 上小于 16px 的输入框获得焦点时会自动放大页面，布局跟着跳。
+- 建议：输入框字号不小于 16px；不要用 viewport 禁用缩放来绕过，那会伤害可访问性。
+- 该做：input / textarea / select 字号 ≥ 16px；需要小字号时用缩放后的设计稿核对；保留用户缩放能力
+- 别做：用 user-scalable=no 阻止放大；把 14px 输入框直接放到移动端
+- 最小对照：✓ `input, textarea, select { font-size: 16px; }` ／ ✗ `<meta name="viewport" content="user-scalable=no" />`
+- 关联组件：`input`、`typography`、`detailpage`
 
 ## 九、命名对照体系
 

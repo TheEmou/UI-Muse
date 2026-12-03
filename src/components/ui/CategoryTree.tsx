@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChevronRight, LayoutGrid } from 'lucide-react'
 import type { CategoryId } from '@/types'
 import { categories } from '@/data/categories'
@@ -17,9 +17,14 @@ interface CategoryTreeProps {
 export function CategoryTree({ activeCategory, activeSub, onSelect }: CategoryTreeProps) {
   const { t, lang } = useI18n()
   const labels = labelsFor(lang)
-  const [expanded, setExpanded] = useState<CategoryId[]>(() =>
-    activeCategory === 'all' ? ['general', 'form'] : [activeCategory],
+  const [openId, setOpenId] = useState<CategoryId | null>(() =>
+    activeCategory === 'all' ? null : activeCategory,
   )
+
+  // 外部分类（URL、搜索、快捷入口）变了就展开对应分组；手风琴只留一个
+  useEffect(() => {
+    if (activeCategory !== 'all') setOpenId(activeCategory)
+  }, [activeCategory])
 
   const counts = useMemo(() => {
     const byCategory: Record<string, number> = {}
@@ -31,13 +36,15 @@ export function CategoryTree({ activeCategory, activeSub, onSelect }: CategoryTr
     return { byCategory, bySub }
   }, [])
 
-  const toggle = (id: CategoryId) =>
-    setExpanded((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+  const toggle = (id: CategoryId) => setOpenId((prev) => (prev === id ? null : id))
 
   return (
     <nav aria-label={t('ui.categoryNav')} className="space-y-0.5">
       <button
-        onClick={() => onSelect('all')}
+        onClick={() => {
+          onSelect('all')
+          setOpenId(null)
+        }}
         className={cn(
           'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] transition',
           activeCategory === 'all'
@@ -52,7 +59,7 @@ export function CategoryTree({ activeCategory, activeSub, onSelect }: CategoryTr
 
       {categories.map((category) => {
         const isActive = activeCategory === category.id
-        const isOpen = expanded.includes(category.id)
+        const isOpen = openId === category.id
         return (
           <div key={category.id}>
             <div
@@ -64,7 +71,7 @@ export function CategoryTree({ activeCategory, activeSub, onSelect }: CategoryTr
               <button
                 onClick={() => {
                   onSelect(category.id)
-                  if (!isOpen) toggle(category.id)
+                  setOpenId(category.id)
                 }}
                 className={cn(
                   'flex flex-1 items-center gap-2 px-2.5 py-2 text-[13px]',
@@ -89,7 +96,7 @@ export function CategoryTree({ activeCategory, activeSub, onSelect }: CategoryTr
                     key={child.id}
                     onClick={() => {
                       onSelect(category.id, child.id)
-                      if (!isOpen) toggle(category.id)
+                      setOpenId(category.id)
                     }}
                     className={cn(
                       'flex w-full items-center gap-1 rounded-md px-2 py-1.5 text-left text-[12px] transition',

@@ -183,6 +183,36 @@ export const stylesEn: Record<string, StyleTextEn> = {
     avoid: 'Dense data consoles, or campaign pages that need heavy motion and saturated brand colour.',
     fontHint: 'Source Serif 4 / Noto Serif SC for headings, Inter / Noto Sans SC for body, about 62ch measure',
   },
+  claymorphism: {
+    tagline: 'Soft moulded blocks lit from the front',
+    description:
+      'Every control is wrapped in an inner and an outer glow, like thumb-pressed clay: rounded, desaturated, and responding to press with a shift instead of a colour swap.',
+    features: ['Dual inner and outer glow', '20–36px radii', 'Desaturated pastels', 'Press displacement feedback'],
+    keywords: ['Friendly', 'Playful', 'Sculpted', 'Pastel'],
+    bestFor: ['Kids and education products', 'Lightweight to-dos and habit apps', 'Approachable marketing pages'],
+    avoid: 'Data-dense consoles, or finance tools that need a sharp professional tone.',
+    fontHint: 'Baloo 2 for headings, Nunito for body; 700 / 500 weights',
+  },
+  bauhaus: {
+    tagline: 'Primary colours, geometry and black outlines',
+    description:
+      'The interface is reduced to circle, square and triangle in red, yellow and blue: black outlines hold the boundaries and each geometric form carries one meaning, so decoration becomes structure.',
+    features: ['Red, yellow and blue', '2px black outlines', 'Meaningful geometry', 'Zero radius'],
+    keywords: ['Composition', 'Geometry', 'Modernist', 'Poster'],
+    bestFor: ['Exhibitions and cultural events', 'Design studio sites', 'Education and publishing'],
+    avoid: 'Enterprise consoles that need soft hierarchy, or dark image-led media interfaces.',
+    fontHint: 'Jost / Futura throughout; 800 headings, 400 body',
+  },
+  terminal: {
+    tagline: 'Black ground, phosphor accent, monospaced rhythm',
+    description:
+      'The terminal is the metaphor: monospaced type, a block cursor and a single phosphor accent, with information advancing line by line and decoration reduced to rules.',
+    features: ['Monospaced type', 'Single phosphor accent', 'Block cursor', 'Line-by-line density'],
+    keywords: ['Developer', 'CLI', 'Restrained', 'Data'],
+    bestFor: ['Developer tools and CLI products', 'Log and monitoring interfaces', 'Minimal utility sites'],
+    avoid: 'Consumer e-commerce, or pages that depend on imagery and saturated brand colour.',
+    fontHint: 'IBM Plex Mono / JetBrains Mono, 13–14px body, 1.6 line height',
+  },
 }
 
 export interface CategoryTextEn {

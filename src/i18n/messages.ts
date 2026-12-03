@@ -68,6 +68,7 @@ const zhBase = {
     chipComponents: '{n} 个组件',
     chipStyles: '{n} 种风格',
     chipCategories: '{n} 大分类',
+    downloadSkill: '下载 Agent Skill',
   },
   home: {
     badge: '个组件',
@@ -156,6 +157,8 @@ const zhBase = {
     },
     ctaWizard: '用向导配一个页面',
     ctaBrowse: '先逛逛组件库',
+    ctaDownloadSkill: '下载 Agent Skill',
+    skillHint: '让 Agent 边追问边打开具体示例，逐步敲定前端设计。',
     capabilities: {
       namingTitle: '命名一次对齐',
       namingDesc: '标准 PascalCase 英文名 + 中文名 + 别名，一键复制，避免「弹窗还是对话框」的沟通成本。',
@@ -306,6 +309,7 @@ const enBase: typeof zhBase = {
     chipComponents: '{n} components',
     chipStyles: '{n} styles',
     chipCategories: '{n} categories',
+    downloadSkill: 'Download Agent Skill',
   },
   home: {
     badge: 'components',
@@ -394,6 +398,8 @@ const enBase: typeof zhBase = {
     },
     ctaWizard: 'Configure a page with the wizard',
     ctaBrowse: 'Browse components first',
+    ctaDownloadSkill: 'Download Agent Skill',
+    skillHint: 'Let the agent ask follow-up questions and open concrete examples to shape the design.',
     capabilities: {
       namingTitle: 'One aligned name',
       namingDesc: 'Canonical PascalCase name, Chinese name and aliases — copy in one click and stop arguing about "modal vs dialog".',

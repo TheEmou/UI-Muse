@@ -33,9 +33,9 @@ UI Muse 是面向前端开发者与设计师的**组件可视化参考站**，�
 | 维度 | 数量 | 说明 |
 | --- | ---: | --- |
 | 组件 | 85 | 覆盖 8 大分类与 Web / iOS / Android |
-| 形态变体 | 55 | 互斥整体形态，覆盖形态、承载、密度、动态、语境 5 个家族 |
-| 可选项 | 43 | 可与兼容变体叠加的能力开关，按输入、密度、数据、动效、内容组织、状态、尺寸与可访问性分类 |
-| 交互模式 | 21 | 包含触发、反馈、参数、取消、键盘替代与减弱动效 |
+| 形态变体 | 57 | 互斥整体形态，覆盖形态、承载、密度、动态、语境 5 个家族 |
+| 可选项 | 46 | 可与兼容变体叠加的能力开关，按形态 18、状态 7、能力 21 三轴分类 |
+| 交互模式 | 21 | 包含触发、反馈、结构化时序（duration / easing / threshold）、取消、键盘替代与减弱动效 |
 | 设计风格 | 17 | 区分设计体系、视觉美学与产品调性 |
 | 组件状态 | 9 | 默认、悬停、聚焦、按下、禁用、加载、错误、空、选中 |
 | 页面范式 | 9 | 登录、列表、详情、设置、审批、搜索、通知、引导、权限异常 |
@@ -94,7 +94,7 @@ scripts/
 
 - 变体是同一组件的互斥整体形态，同一时刻只能选一种。
 - 可选项是叠加在变体之上的能力开关，只改「有没有这个能力」，可与兼容变体共存；数据在 `src/data/options.ts`。
-- 43 个可选项各有独立示意，注册在 `src/components/preview/options.tsx`；向导第 4 步与组件详情用 `PreviewThumb kind="option"` 渲染，新增可选项必须同时补一张预览。
+- 46 个可选项各有独立示意，注册在 `src/components/preview/options.tsx`；向导第 4 步与组件详情用 `PreviewThumb kind="option"` 渲染，新增可选项必须同时补一张预览。
 - 状态是某一时刻的表现（如 loading、error），动效触发方式归交互，都不进变体库。
 - 交互是可跨组件复用的行为。
 - 变体可通过 `interactionId` 关联交互，避免两份内容参数矛盾。
@@ -147,7 +147,7 @@ npm run check      # 类型检查 + 内容校验 + 构建
 最近一次 `npm run check` 已通过，输出：
 
 ```text
-内容校验通过：85 组件 / 55 变体 / 43 可选项 / 21 交互 / 17 风格 / 9 状态 / 9 页面范式 / 15 指南
+内容校验通过：85 组件 / 57 变体 / 46 可选项 / 21 交互 / 20 风格 / 9 状态 / 9 页面范式 / 46 指南
 ```
 
 `scripts/validate-content.mjs` 会检查：
@@ -170,6 +170,7 @@ npm run check      # 类型检查 + 内容校验 + 构建
 2. 在对应 `general.tsx`、`data.tsx`、`feedback.tsx` 或 `mobile.tsx` 中添加同名预览。
 3. 补齐分类、平台、复杂度、别名、使用场景、结构拆解和有效关联组件。
 4. 命名不确定时省略，保持“待核验”；明确无对应时填 `—`。
+5. 有明确键盘交互的组件，在 `src/data/componentSemantics.ts` 补一条同名记录（`role` / `focus` / `keyboard` / `aria` / 可选 `parts`）；语义 key 必须等于组件 id，`npm test` 会校验按键与 aria 条数下限。
 
 ### 新增变体
 
@@ -187,12 +188,12 @@ npm run check      # 类型检查 + 内容校验 + 构建
 ### 新增交互
 
 1. 在 `src/data/interactions.ts` 追加数据。
-2. 必须补齐 `cancellation`、`keyboardAlternative`、`reducedMotion`。
+2. 必须补齐 `cancellation`、`keyboardAlternative`、`reducedMotion`，以及结构化的 `timing`（`duration` / `easing` / `threshold`，至少一项；时长必须写成 `220ms` 这类可直接解析的形式）。
 3. 在 `src/components/preview/interactions.tsx` 添加循环示意。
 
 ### 新增风格
 
-1. 在 `src/data/styles.ts` 追加完整风格对象和 22 个 token。
+1. 在 `src/data/styles.ts` 追加完整风格对象和 26 个 token（22 个基础令牌 + `success` / `warning` / `danger` / `info` 四个语义色）。
 2. 在 `src/data/stylePalettes.ts` 补 2–4 组配色（可先留空，界面会显示「这个风格以单色骨架为主」）。
 3. 不需要逐个组件添加风格记录。
 4. 运行 `npm test` 确认派生配色、预览和代码导出一致。
@@ -251,7 +252,7 @@ git push origin master
 - 尚未建立真实读屏软件和多浏览器自动化测试。
 - SEO 目前依赖运行时页面元信息，没有 SSR / SSG / 预渲染。
 - 配方只保存在当前浏览器，没有云同步、分享链接或多配方管理。
-- 变体预览块目前约 54.5 kB，gzip 约 10.4 kB；43 个可选项各自有独立预览，继续扩变体时仍建议按家族拆分。
+- 变体预览块目前约 54.5 kB，gzip 约 10.4 kB；46 个可选项各自有独立预览，继续扩变体时仍建议按家族拆分。
 - 定调向导第 3 步会同时用到组件、变体、交互三类预览块，首屏按需加载 2–4 个 registry；新增预览卡片时不要再额外引入同步 import。
 - 交互动效尊重 `prefers-reduced-motion`，但复杂交互仍应在真实设备上验证。
 

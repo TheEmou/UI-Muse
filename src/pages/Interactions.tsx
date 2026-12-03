@@ -147,6 +147,26 @@ export function InteractionsPage() {
                 </div>
               </dl>
 
+              {item.timing && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {[
+                    [t('interactions.timingDuration'), item.timing.duration],
+                    [t('interactions.timingEasing'), item.timing.easing],
+                    [t('interactions.timingThreshold'), item.timing.threshold],
+                  ]
+                    .filter(([, value]) => value)
+                    .map(([label, value]) => (
+                      <span
+                        key={label}
+                        className="inline-flex items-baseline gap-1 rounded border border-line bg-surface px-1.5 py-0.5 text-[10px]"
+                      >
+                        <span className="text-faint">{label}</span>
+                        <span className="font-mono text-[10px] text-ink">{value}</span>
+                      </span>
+                    ))}
+                </div>
+              )}
+
               <p className="mt-2 rounded-md bg-elevated px-2 py-1 font-mono text-[10px] leading-4 text-faint">
                 {item.params}
               </p>
