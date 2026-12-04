@@ -28,3 +28,6 @@ node_modules/.tmp/
 
 # local review screenshots
 .screenshots/
+
+# 讲稿与过程材料单独放，不进开源仓库
+docs/
