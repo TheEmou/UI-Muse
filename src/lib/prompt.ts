@@ -10,6 +10,7 @@ import { interactionMap } from '@/data/interactions'
 import { categoryMap, platformLabels } from '@/data/categories'
 import { pagePatternMap } from '@/data/patterns'
 import { semanticsOf } from '@/data/componentSemantics'
+import { buildCssVariables } from '@/lib/styleCode'
 
 const scopeText: Record<PlatformScope, string> = {
   all: 'Web + App（响应式适配 Web / iOS / Android）',
@@ -365,17 +366,25 @@ export const buildOptionPrompt = (optionId: string): string => {
     .join('\n')
 }
 
-/** 单个风格的可复制说明 */
-export const buildStylePrompt = (styleId: string): string => {
-  const style = styleMap[styleId]
-  if (!style) return ''
-  const palette = style.colorPalette
+/** 单个风格的可复制说明；带 paletteId 时替换强调色，并附上关键 CSS 变量参考 */
+export const buildStylePrompt = (styleId: string, paletteId?: string | null): string => {
+  const base = styleMap[styleId]
+  if (!base) return ''
+  const style = getStyle(styleId, paletteId)
+  const palette = getPalette(styleId, paletteId)
+  const colors = style.colorPalette
   return [
-    `## 风格：${style.name}（${style.nameEn}）`,
+    `## 风格：${base.name}（${base.nameEn}）`,
     '',
-    `- 气质：${style.tagline}`,
-    `- 关键特征：${style.features.join('、')}`,
-    `- 设计令牌：主色 \`${palette.primary}\` / 辅助 \`${palette.secondary}\` / 背景 \`${palette.background}\` / 表面 \`${palette.surface}\` / 文字 \`${palette.text}\``,
+    `- 气质：${base.tagline}`,
+    `- 关键特征：${base.features.join('、')}`,
+    `- 设计令牌：主色 \`${colors.primary}\` / 辅助 \`${colors.secondary}\` / 背景 \`${colors.background}\` / 表面 \`${colors.surface}\` / 文字 \`${colors.text}\``,
+    ...(palette
+      ? [
+          `- 强调配色：**${palette.name}**（${palette.nameEn}）—— 主色 \`${palette.primary}\` / 浅底 \`${palette.primarySoft}\` / 主色上的文字 \`${style.tokens.onPrimary}\`；${palette.note}`,
+          '- 换色范围：只替换强调色，圆角、描边、投影、字阶与密度沿用下面的风格令牌，不要因为换色改骨架。',
+        ]
+      : []),
     `- 形态令牌：圆角 \`${style.tokens.radius}\` / 小圆角 \`${style.tokens.radiusSm}\` / 大圆角 \`${style.tokens.radiusLg}\` / 描边 \`${style.tokens.borderWidth}\``,
     `- 语义色：成功 \`${style.tokens.success}\` / 警告 \`${style.tokens.warning}\` / 危险 \`${style.tokens.danger}\` / 信息 \`${style.tokens.info}\`；悬停与浅底按 \`color-mix\` 从基准色派生，不要另写一套色值`,
     `- 层级与材质：阴影 \`${style.tokens.shadow}\` / 浮层阴影 \`${style.tokens.shadowLg}\` / 模糊 \`${style.tokens.blur}\``,
@@ -385,6 +394,14 @@ export const buildStylePrompt = (styleId: string): string => {
     `- 常见误用：${style.antiPatterns.join('；')}`,
     `- 参考产品：${style.representatives.join('、')}`,
     '- 实现要求：全站统一使用这套风格令牌，不要混入其他风格的圆角、描边或投影；换配色时只替换强调色，不改骨架。',
+    '',
+    '### 关键 CSS 参考',
+    '',
+    '> 以下变量可直接作为全局样式基线；组件颜色、圆角、阴影与字体只引用这些变量，不要散落硬编码。',
+    '',
+    '```css',
+    buildCssVariables(style),
+    '```',
     '',
     '### 交付前逐项验收',
     ...style.checklist.map((item) => `- [ ] ${item}`),

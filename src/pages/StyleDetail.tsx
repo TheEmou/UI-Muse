@@ -1,12 +1,13 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, Code2, Download, Gauge, Layers, ListChecks, TriangleAlert, Type } from 'lucide-react'
-import { designStyles, getStyle } from '@/data/styles'
+import { ArrowLeft, ArrowRight, Check, Code2, Download, Gauge, Layers, ListChecks, PaintBucket, TriangleAlert, Type } from 'lucide-react'
+import { designStyles, getPalette, getStyle } from '@/data/styles'
 import { components } from '@/data/components'
 import { ComponentCard } from '@/components/ui/ComponentCard'
 import { ComponentPreview } from '@/components/preview'
 import { CopyButton } from '@/components/ui/CopyButton'
 import { buildStyleCode, styleCodeFormats, type StyleCodeFormatId } from '@/lib/styleCode'
+import { buildStylePrompt } from '@/lib/prompt'
 import { semanticColorSet, semanticKeys } from '@/lib/semanticColor'
 import { useI18n } from '@/i18n'
 import { labelsFor, pickName } from '@/i18n/labels'
@@ -18,6 +19,7 @@ export function StyleDetailPage() {
   const { id = '' } = useParams()
   const style = getStyle(id)
   const [visible, setVisible] = useState(VISIBLE_STEP)
+  const [paletteId, setPaletteId] = useState<string | null>(null)
   const [exportFormat, setExportFormat] = useState<StyleCodeFormatId>('css')
   const [downloadNotice, setDownloadNotice] = useState('')
   const exists = designStyles.some((s) => s.id === id)
@@ -26,6 +28,7 @@ export function StyleDetailPage() {
 
   useEffect(() => {
     setVisible(VISIBLE_STEP)
+    setPaletteId(null)
     setExportFormat('css')
     setDownloadNotice('')
   }, [id])
@@ -43,7 +46,12 @@ export function StyleDetailPage() {
   }
 
   const showcase = ['button', 'input', 'table', 'card']
-  const semantics = semanticColorSet(style.tokens)
+  const palettes = style.palettes ?? []
+  const shown = getStyle(style.id, paletteId)
+  const activePalette = getPalette(style.id, paletteId)
+  const paletteName = (palette: { name: string; nameEn: string }) =>
+    lang === 'en' ? palette.nameEn || palette.name : palette.name
+  const semantics = semanticColorSet(shown.tokens)
   const semanticLabels = {
     success: t('styleDetail.colorSuccess'),
     warning: t('styleDetail.colorWarning'),
@@ -53,8 +61,9 @@ export function StyleDetailPage() {
   const currentIndex = designStyles.findIndex((s) => s.id === style.id)
   const nextStyle = designStyles[(currentIndex + 1) % designStyles.length]
   const activeFormat = styleCodeFormats.find((format) => format.id === exportFormat) ?? styleCodeFormats[0]
-  const code = buildStyleCode(exportFormat, style)
-  const filename = `${style.id}.${activeFormat.fileSuffix}`
+  const code = buildStyleCode(exportFormat, shown)
+  const filename = `${style.id}${paletteId ? `-${paletteId}` : ''}.${activeFormat.fileSuffix}`
+  const promptText = buildStylePrompt(style.id, paletteId)
   const metadata = [
     { label: t('styleDetail.metaCategory'), value: labels.styleCategory[style.category] },
     { label: t('styleDetail.metaPlatforms'), value: style.platforms.map((platform) => labels.platform[platform]).join(' / ') },
@@ -113,10 +122,80 @@ export function StyleDetailPage() {
                 ))}
               </div>
 
+              {palettes.length > 0 && (
+                <div className="mt-5 rounded-xl border border-line bg-canvas/70 p-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <PaintBucket size={12} className="text-accent" />
+                    <span className="text-[11.5px] font-semibold text-ink">{t('styleDetail.paletteSwitch')}</span>
+                    <span className="ml-auto text-[10.5px] text-faint">
+                      {activePalette ? paletteName(activePalette) : t('styleDetail.paletteDefault')}
+                    </span>
+                  </div>
+                  <div
+                    className="mt-2 flex flex-wrap items-center gap-1.5"
+                    role="group"
+                    aria-label={t('styleDetail.paletteSwitch')}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setPaletteId(null)}
+                      aria-pressed={paletteId === null}
+                      title={t('styleDetail.paletteDefault')}
+                      className={`flex h-7 items-center gap-1.5 rounded-full border px-2 transition ${
+                        paletteId === null
+                          ? 'border-accent bg-accent-soft ring-1 ring-accent/30'
+                          : 'border-line bg-surface hover:border-accent/50'
+                      }`}
+                    >
+                      <span className="flex">
+                        {[style.colorPalette.primary, style.colorPalette.secondary, style.colorPalette.background].map(
+                          (color, index) => (
+                            <span
+                              key={index}
+                              className="-ml-1 h-3 w-3 rounded-full border border-white/70 first:ml-0"
+                              style={{ background: color }}
+                            />
+                          ),
+                        )}
+                      </span>
+                      <span className="text-[10.5px] font-medium text-ink">{t('styleDetail.paletteDefault')}</span>
+                    </button>
+                    {palettes.map((palette) => {
+                      const on = paletteId === palette.id
+                      return (
+                        <button
+                          key={palette.id}
+                          type="button"
+                          onClick={() => setPaletteId(palette.id)}
+                          aria-pressed={on}
+                          title={`${paletteName(palette)} — ${lang === 'en' ? palette.noteEn || palette.note : palette.note}`}
+                          className={`flex h-7 items-center gap-1.5 rounded-full border px-2 transition ${
+                            on
+                              ? 'border-accent bg-accent-soft ring-1 ring-accent/30'
+                              : 'border-line bg-surface hover:border-accent/50'
+                          }`}
+                        >
+                          <span className="h-3 w-3 rounded-full border border-black/10" style={{ background: palette.primary }} />
+                          <span className="text-[10.5px] font-medium text-ink">{paletteName(palette)}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <p className="mt-2 text-[10px] leading-4 text-faint">
+                    {activePalette
+                      ? lang === 'en'
+                        ? activePalette.noteEn || activePalette.note
+                        : activePalette.note
+                      : t('styleDetail.paletteScope')}
+                  </p>
+                </div>
+              )}
+
               <div className="mt-6 flex flex-wrap items-center gap-2">
                 <Link to={`/components?style=${style.id}`} className="btn-primary">
                   {t('styleDetail.browseAllComponents')} <ArrowRight size={14} />
                 </Link>
+                <CopyButton text={promptText} label={t('styleDetail.copyPrompt')} />
                 <Link to={`/styles/${nextStyle.id}`} className="btn-ghost">
                   {t('styleDetail.nextStyle', { name: pickName(lang, nextStyle) })}
                 </Link>
@@ -129,7 +208,7 @@ export function StyleDetailPage() {
                   key={componentId}
                   className="relative h-[132px] overflow-hidden rounded-xl border border-line bg-surface/70"
                 >
-                  <ComponentPreview id={componentId} styleId={style.id} scale={0.78} />
+                  <ComponentPreview id={componentId} styleId={style.id} paletteId={paletteId} scale={0.78} />
                 </div>
               ))}
             </div>
@@ -160,8 +239,8 @@ export function StyleDetailPage() {
             style={
               {
                 // 派生色要在页面里也能算：把当前风格的表面与描边挂成变量，color-mix 才有基准
-                '--pv-surface': style.tokens.surface,
-                '--pv-line': style.tokens.line,
+                '--pv-surface': shown.tokens.surface,
+                '--pv-line': shown.tokens.line,
               } as CSSProperties
             }
           >
@@ -171,11 +250,11 @@ export function StyleDetailPage() {
             <div className="mt-3 space-y-2">
               {(
                 [
-                  { label: t('styleDetail.colorPrimary'), color: style.colorPalette.primary, tones: [style.colorPalette.primary] },
-                  { label: t('styleDetail.colorSecondary'), color: style.colorPalette.secondary, tones: [style.colorPalette.secondary] },
-                  { label: t('styleDetail.colorBackground'), color: style.colorPalette.background, tones: [style.colorPalette.background] },
-                  { label: t('styleDetail.colorSurface'), color: style.colorPalette.surface, tones: [style.colorPalette.surface] },
-                  { label: t('styleDetail.colorText'), color: style.colorPalette.text, tones: [style.colorPalette.text] },
+                  { label: t('styleDetail.colorPrimary'), color: shown.colorPalette.primary, tones: [shown.colorPalette.primary] },
+                  { label: t('styleDetail.colorSecondary'), color: shown.colorPalette.secondary, tones: [shown.colorPalette.secondary] },
+                  { label: t('styleDetail.colorBackground'), color: shown.colorPalette.background, tones: [shown.colorPalette.background] },
+                  { label: t('styleDetail.colorSurface'), color: shown.colorPalette.surface, tones: [shown.colorPalette.surface] },
+                  { label: t('styleDetail.colorText'), color: shown.colorPalette.text, tones: [shown.colorPalette.text] },
                   ...semanticKeys.map((key) => ({
                     label: semanticLabels[key],
                     color: semantics[key].base,
@@ -374,7 +453,13 @@ export function StyleDetailPage() {
 
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {components.slice(0, visible).map((component) => (
-            <ComponentCard key={component.id} component={component} styleId={style.id} variant="compact" />
+            <ComponentCard
+              key={component.id}
+              component={component}
+              styleId={style.id}
+              paletteId={paletteId}
+              variant="compact"
+            />
           ))}
         </div>
 

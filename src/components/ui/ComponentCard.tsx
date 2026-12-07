@@ -13,6 +13,8 @@ import { SHOW_FAVORITES } from '@/lib/uiFlags'
 interface ComponentCardProps {
   component: UIComponent
   styleId?: string
+  /** 该风格下选定的配色组，缺省用风格自带配色 */
+  paletteId?: string | null
   variant?: 'default' | 'compact'
   className?: string
   /** 入场/延时的行内样式，例如错峰动画 delay */
@@ -22,6 +24,7 @@ interface ComponentCardProps {
 export function ComponentCard({
   component,
   styleId = 'business',
+  paletteId = null,
   variant = 'default',
   className,
   styleOverride,
@@ -29,7 +32,7 @@ export function ComponentCard({
   const favorites = useAppStore((s) => s.favorites)
   const toggleFavorite = useAppStore((s) => s.toggleFavorite)
   const isFavorite = favorites.includes(component.id)
-  const style = getStyle(styleId)
+  const style = getStyle(styleId, paletteId)
   const compact = variant === 'compact'
   const { t, lang } = useI18n()
   const labels = labelsFor(lang)
@@ -52,7 +55,7 @@ export function ComponentCard({
       >
         <div className={cn('relative overflow-hidden border-b border-line', compact ? 'aspect-[16/10]' : 'aspect-[4/3]')}>
           <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
-            <ComponentPreview id={component.id} styleId={styleId} scale={compact ? 1 : 1.1} />
+            <ComponentPreview id={component.id} styleId={styleId} paletteId={paletteId} scale={compact ? 1 : 1.1} />
           </div>
           <span className="absolute left-2 top-2 rounded-md bg-canvas/70 px-1.5 py-0.5 text-[10px] font-medium text-ink/70">
             {pickName(lang, style)}
